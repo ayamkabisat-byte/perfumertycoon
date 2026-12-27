@@ -18,7 +18,8 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
   const field=(f,value)=>handlers.input({target:{dataset:{field:f},value,matches:()=>true}});
   assert.match(html,/Home Industry/);assert.match(html,/data-testid="cash">3\.500</);assert.doesNotMatch(html,/data-testid="cash">3\.500,/);
-  click('nav',{tab:'lab'});click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');click('trial');assert.equal(get().game.trials.length,1);
+  click('avatar-open');inputs['avatar-name']='Nose';click('avatar-preset',{index:'2'});click('avatar-save');assert.equal(get().avatar.name,'Nose');assert.equal(get().avatar.preset,2);assert.equal(get().game.cash,3500);
+  click('nav',{tab:'lab'});click('ingredient-step',{ul:'2000'});click('shelf-add',{id:'lemon'});assert.deepEqual(get().draft,[{id:'lemon',layer:'top',ul:2000}]);click('clear-draft');click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);
   click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');
   assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');
   click('week');assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
@@ -28,6 +29,6 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   click('nav',{tab:'shop'});inputs['buy-lemon']='10';const before=get().game.inventory.lemon;click('buy',{id:'lemon'});assert.equal(get().game.inventory.lemon,before+10000);
   click('nav',{tab:'research'});click('research',{id:'olfactory_basics'});click('week');assert.ok(get().game.progression.completed.includes('olfactory_basics'));
   for(const tab of ['office','lab','shop','production','catalog','market','research']){click('nav',{tab});assert.equal(get().tab,tab);assert.ok(!html.includes('undefined ml'));}
-  const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);
+  const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);assert.deepEqual(get().avatar,snapshot.avatar);
  }finally{Object.assign(globalThis,old);await rm(dir,{recursive:true,force:true});}
 });

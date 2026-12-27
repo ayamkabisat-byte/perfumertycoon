@@ -39,3 +39,6 @@ Seluruh angka merupakan asumsi balancing game, bukan data industri atau formula 
 
 ## v0.6.1 Studio interface
 The main screen is an original interactive perfume workshop, with four stations and quick Market/R&D access. Financial detail is collapsible; the compact HUD and week control stay on screen. Formula layers are switched independently. The workspace scroll position, visible inputs and open details persist when changing values within the same screen. Currency displays use whole credits, while accounting keeps internal cent precision; material quantities still support decimals. Save key remains unchanged so v0.6 progress is retained.
+
+## v0.6.2 Front-facing visual prototype
+Original front-view illustrated workshop background and separate transparent 4-cell avatar atlas, optimized WebP assets (~336 KB together). A fixed bottom navigation, tappable ingredient bottles (selectable dosage), paginated layer shelves, animated beaker fill, and reaction bubble linked to trial evaluation. Existing exact formula editor remains below the scene. Cosmetic preset/name customization persists under the existing save key and does not affect the simulation. Full modular hair/clothes/expression sprites and tier-specific backgrounds are future work. No private bottle PNG assets have been uploaded. Illustrations were newly generated for the project.
