@@ -36,3 +36,6 @@ Seluruh angka merupakan asumsi balancing game, bukan data industri atau formula 
 
 ## v0.6 Playable Browser Prototype
 `npm run build` produces a no-dependency static browser game in `dist/`. For local play use `npm start` then open http://localhost:8080. Vercel uses the build/output settings in vercel.json. The UI is responsive portrait-first; connects directly to the existing simulation engine. Includes office, formula lab, material shop, production and bottle placeholder, catalogue, news, research, weekly reports and automatic localStorage save. No backend or AI calls. Save is browser/origin-local and not cloud synchronized. Use Next Week to progress; time never runs in background. Private PNG artwork remains outside the repository.
+
+## v0.6.1 Studio interface
+The main screen is an original interactive perfume workshop, with four stations and quick Market/R&D access. Financial detail is collapsible; the compact HUD and week control stay on screen. Formula layers are switched independently. The workspace scroll position, visible inputs and open details persist when changing values within the same screen. Currency displays use whole credits, while accounting keeps internal cent precision; material quantities still support decimals. Save key remains unchanged so v0.6 progress is retained.

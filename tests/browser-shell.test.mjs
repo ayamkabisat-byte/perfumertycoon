@@ -17,8 +17,8 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   const click=(action,extra={})=>handlers.click({target:{closest:()=>({dataset:{action,...extra},disabled:false})}});
   const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
   const field=(f,value)=>handlers.input({target:{dataset:{field:f},value,matches:()=>true}});
-  assert.match(html,/Office/);
-  click('nav',{tab:'lab'});click('example');click('trial');assert.equal(get().game.trials.length,1);
+  assert.match(html,/Home Industry/);assert.match(html,/data-testid="cash">3\.500</);assert.doesNotMatch(html,/data-testid="cash">3\.500,/);
+  click('nav',{tab:'lab'});click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');click('trial');assert.equal(get().game.trials.length,1);
   click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');
   assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');
   click('week');assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
