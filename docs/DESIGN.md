@@ -36,3 +36,6 @@ Dynamic market, six consumer segments, seasonal material/family trend shocks, si
 
 ## v0.4 update
 Added cumulative XP-based career, RP and cash/time/prerequisite research tree, sequential facility upgrades, mastery and skill progression, material/market/trial feedback selectors. Level/finance/research are independent gates. Historical formula profiles remain unchanged. Branch-specific facilities, production batch capacity, full economy balancing and playable browser UI remain pending. See PROGRESSION_DESIGN.md.
+
+## v0.5 update
+Production capacity, raw/finished inventory valuation, cash vs HPP vs gross/net operating profit, ledger, business skill/bulk packaging discounts, facility upkeep/arrears, material liquidation and downgrade implemented. Price sensitivity now accounts for bottle volume and segment affordability. See ECONOMY_DESIGN.md. Next: playable browser prototype using these engines; branch-specific facilities and further balancing remain pending.

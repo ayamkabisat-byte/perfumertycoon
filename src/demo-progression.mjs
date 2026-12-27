@@ -1,5 +1,6 @@
 // Ordinary gameplay from a new game; no fixture, no manual XP or free money.
 import {createGame,runTrial,launch,advanceWeek,career,availableMaterials,buyMaterial,upgradeLab,startResearch,researchCatalog,progressionView,quoteProduction,materialRequirements} from "./engine.mjs";
+import {ECONOMY} from "./economy-config.mjs";
 import {LABS} from "./progression-config.mjs";
 import {INGREDIENTS} from "./materials.mjs";
 const s=createGame(2027),history=[],skipped=[];
@@ -15,7 +16,7 @@ const ensureMaterials=used=>{
 function manage(){
  const v=progressionView(s);
  const next=LABS[v.lab.tier];
- if(next&&v.level>v.lab.tier&&s.cash>=next.cost+reserve)upgradeLab(s);
+ if(next&&v.level>v.lab.tier&&s.cash>=next.cost+reserve+26*ECONOMY.facilities[next.tier-1].weeklyUpkeep)upgradeLab(s);
  if(!s.progression.active){
   const possible=researchCatalog(s).filter(n=>n.status==="available"&&s.cash>=n.cost+reserve);
   const target=priorities.map(id=>possible.find(n=>n.id===id)).find(Boolean);
@@ -48,8 +49,8 @@ for(let w=0;w<104;w++){
   let launched=false;
   if(t)for(let quantity=15;quantity>=3;quantity--){
    const opts={name:"Release "+(s.products.length+1),volume:50,quantity,price:32,components};
-   const q=quoteProduction(t.formula,opts);
-   if(s.cash+1e-7<q.cost+materialPurchaseCost(q.used))continue;
+   const q=quoteProduction(t.formula,opts,s);
+   if(s.cash+1e-7<q.cashCost+materialPurchaseCost(q.used))continue;
    ensureMaterials(q.used);launch(s,t.id,opts);launched=true;break;
   }
   if(!launched)skipped.push(s.week);

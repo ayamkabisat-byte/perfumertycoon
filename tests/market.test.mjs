@@ -52,7 +52,7 @@ test("market demand is finite, stock cannot go negative, competitor supply doesn
    const total=[...s.products,...s.market.rivals].reduce((n,x)=>n+x.demand,0);
    assert.ok(total<=Math.ceil(MARKET.weeklyAudience*1.08));
    assert.ok(p.stock>=0&&p.sold<=opts.quantity);
-   assert.equal(s.cash,Math.round((cash+report.results.reduce((n,x)=>n+x.revenue,0))*100)/100);
+   assert.equal(s.cash,Math.round((cash+report.results.reduce((n,x)=>n+x.revenue,0)-report.upkeep.cashPaid)*100)/100);
  }
  assert.ok(s.market.rivals.length>0);assert.ok(p.unmetDemand>=0);
 });
@@ -80,7 +80,7 @@ test("seasonal trend spark builds momentum for multiple weeks",()=>{
  assert.ok(t.popularity>before+10);assert.ok(t.momentum>0);
 });
 test("old sold-out product can get revival demand without phantom revenue",()=>{
- const {s,p}=game();p.stock=0;p.sold=p.unitsProduced;p.awareness=0;
+ const {s,p}=game();p.stock=0;p.inventoryValue=0;p.sold=p.unitsProduced;p.awareness=0;
  for(const a of Object.values(p.audiences))a.awareness=0;
  s.week=40;p.hype=45;p.lastMedia=39;const cash=s.cash;
  const seq=[.9,.1,.01];const result=tickMarket(s,()=>seq.shift()??.5);

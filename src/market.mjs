@@ -1,3 +1,5 @@
+import {ECONOMY} from './economy-config.mjs';
+import {spend} from './economy.mjs';
 import {INGREDIENTS,SEGMENTS,SEASON_FIT,RULES,JOKERS} from "./config.mjs";
 import {MARKET,INFLUENCERS,RIVALS,CHANNELS,TREND_FAMILIES} from "./market-config.mjs";
 import {scoreFormula} from "./scoring.mjs";
@@ -84,6 +86,7 @@ function trendFit(s,p){
  return {trend:(note+family)/2,saturation};
 }
 export function audienceFit(s,p,seg){initMarket(s);initProductMarket(p);return fitInternal(s,p,seg);}
+function relativePrice(p,seg){return p.price/(seg.priceTarget*Math.pow((p.volume??50)/50,ECONOMY.priceVolumeExponent));}
 function fitInternal(s,p,seg){
  const f=p.profile,a=p.audiences[seg.id], market=trendFit(s,p);
  const season=SEASON_FIT[RULES.seasons[Math.floor(s.week/RULES.weeksPerSeason)%4]];
@@ -91,7 +94,7 @@ function fitInternal(s,p,seg){
  const taste=avg(f.families,k=>s.market.segments[seg.id].taste[k]??50);
  const pref=f.mass*(1-seg.nicheWeight)+f.niche*seg.nicheWeight;
  const score=seg.quality*f.quality+seg.novelty*f.originality+(1-seg.quality-seg.novelty)*pref;
- const price=Math.max(0,p.price/seg.priceTarget-1)*20;
+ const price=Math.max(0,relativePrice(p,seg)-1)*20;
  return clamp(score+match*7+(market.trend-45)*(.12+seg.hype*.15)+(taste-50)*.18-market.saturation*.09+a.sentiment*.18+p.packagingPrestige*.035-price);
 }
 function aggregate(p){
@@ -137,7 +140,7 @@ export function campaign(s,p,channelId,random){
  if(p.lifecycle==="discontinued")throw Error("Product discontinued");
  if(s.cash<c.cost)throw Error("Insufficient cash");
  if(s.market.campaigns.some(x=>x.week===s.week&&x.productId===p.id&&x.channelId===channelId))throw Error("Campaign already used this week");
- s.cash=Math.round((s.cash-c.cost)*100)/100;
+ spend(s,"marketing",c.cost,{channelId,productId:p.id});
  const e={week:s.week,productId:p.id,channelId,cost:c.cost};s.market.campaigns.push(e);
  if(channelId==="sample_review"){
    const reviewer=weighted(INFLUENCERS,i=>i.reach*(.5+p.profile.originality/100),random);
@@ -218,7 +221,9 @@ function launchRivals(s,players,random){
 function demandWeight(s,p,seg){
  const fit=fitInternal(s,p,seg), a=p.audiences[seg.id];
  const attention=.07+a.awareness/100+seg.hype*p.hype/100;
- const score=Math.pow(fit/100,2)*attention;
+ const premium=Math.max(0,relativePrice(p,seg)-1);
+ const affordability=1/(1+(ECONOMY.priceSensitivity[seg.id]??1)*premium*premium);
+ const score=Math.pow(fit/100,2)*attention*affordability;
  return {fit,score};
 }
 function allocate(s,products,random){

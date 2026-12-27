@@ -1,8 +1,17 @@
 {
   "name": "perfumertycoon",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
-  "scripts": {"test":"node --test","demo":"node src/demo.mjs","demo:market":"node src/demo-market.mjs","demo:sweep":"node src/demo-sweep.mjs","demo:progression":"node src/demo-progression.mjs"},
-  "engines":{"node":">=20"}
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.mjs",
+    "demo:market": "node src/demo-market.mjs",
+    "demo:sweep": "node src/demo-sweep.mjs",
+    "demo:progression": "node src/demo-progression.mjs",
+    "demo:economy": "node src/demo-economy.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

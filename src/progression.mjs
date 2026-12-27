@@ -1,7 +1,7 @@
+import {spend,initEconomy} from './economy.mjs';
 import {CAREER_TIERS,LABS,LEARNING,RESEARCH} from './progression-config.mjs';
 import {INGREDIENTS,RULES} from './config.mjs';
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
-const money=n=>Math.round(n*100)/100;
 const bounded=n=>Math.max(0,Math.min(LEARNING.maxSkill,n));
 const byId=new Map(RESEARCH.map(r=>[r.id,r]));
 const requiredNode=Object.fromEntries(RESEARCH.flatMap(r=>r.materials.map(m=>[m,r.id])));
@@ -92,7 +92,7 @@ export function startResearch(s,id){
  const p=initProgression(s);
  assert(!p.completed.includes(id),"Research already completed");
  const blockers=researchBlockers(s,n);assert(blockers.length===0,"Research blocked: "+blockers.join(", "));
- s.cash=money(s.cash-n.cost);p.rp-=n.rp;p.active={id,startedWeek:s.week,finishWeek:s.week+n.weeks};
+ spend(s,"research",n.cost,{researchId:id});p.rp-=n.rp;p.active={id,startedWeek:s.week,finishWeek:s.week+n.weeks};
  record(s,"research_started",{researchId:id,finishWeek:p.active.finishWeek});
  return {...p.active};
 }
@@ -115,8 +115,15 @@ export function upgradeLab(s){
  assert(next,"Maximum lab tier reached");
  assert(s.level>=next.level,"Career level too low");
  assert(s.cash>=next.cost,"Insufficient cash");
- s.cash=money(s.cash-next.cost);p.labTier=next.tier;
+ assert(!initEconomy(s).arrears,"Settle overdue upkeep first");
+ spend(s,"lab_upgrade",next.cost,{labTier:next.tier},true);p.labTier=next.tier;
  record(s,"lab_upgraded",{labTier:next.tier,cost:next.cost});return {...next};
+}
+export function downgradeLab(s){
+ const p=initProgression(s),current=playerLab(s);
+ assert(current.tier>1,"Already at minimum lab");
+ assert(!p.active,"Wait for active research to complete");
+ p.labTier--;record(s,"lab_downgraded",{labTier:p.labTier});return {...playerLab(s)};
 }
 export function progressionView(s){
  const p=initProgression(s),tier=CAREER_TIERS.find(t=>t.level===s.level)??CAREER_TIERS[0],next=CAREER_TIERS.find(t=>t.level===s.level+1);

@@ -55,3 +55,9 @@ See MARKET_DESIGN.md for update order, caveats and scope.
 
 ## v0.4: progression
 Career XP (cumulative threshold), RP (earned/spent), labTier (sequential paid unlock), skill practice counters, per-material mastery (0–20), completed research IDs and active research finishWeek. Trial novelty determines reward with diminishing returns; material availability requires level and nonstarter material's research node. Sales milestone and first-time per-product marketing logs prevent repeat reward. Research feedback selectors reveal more detail over time while simulation retains full hidden values. See PROGRESSION_DESIGN.md.
+
+## v0.5: economy
+- Raw carrying value, finished inventory value, ledger cash/income/expense (integer cents), opening baseline for legacy saves; sales COGS weighted on remaining stock.
+- Cash required for production excludes previously purchased raw stock; full HPP includes it. Quotes include stock shortages, funding estimate, theoretical gross profit and shared weekly capacity.
+- Facility capacity, upkeep, arrears, bulk and business-skill packaging discounts, liquidation rate; volume-adjusted price targets and segment-specific affordability conversion.
+- Net operating profit excludes capital investment; no depreciation or taxes modeled. See ECONOMY_DESIGN.md.
