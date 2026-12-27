@@ -1,12 +1,12 @@
-import {RULES,INGREDIENTS,AFFINITY,SEGMENTS,PACKAGING,SEASON_FIT,JOKERS} from './config.mjs';
+import {RULES,INGREDIENTS,SEGMENTS,PACKAGING,SEASON_FIT,JOKERS} from './config.mjs';
+import {scoreFormula} from './scoring.mjs';
 const clamp=(x,a=0,b=100)=>Math.min(b,Math.max(a,x));
 const money=x=>Math.round(x*100)/100;
 const assert=(ok,msg)=>{if(!ok) throw new Error(msg)};
-const ratio=(n,d)=>d?n/d:0;
 const levels=()=>RULES.progression;
 export function createGame(seed=12345){
   assert(Number.isInteger(seed),'Seed must be integer');
-  return {version:1,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,inventory:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,RULES.initialStockUl])),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
+  return {version:1,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,inventory:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,INGREDIENTS[i].unlockLevel===1?RULES.initialStockUl:0])),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
 export function calendar(s){return {year:Math.floor(s.week/52)+1,season:RULES.seasons[Math.floor(s.week/13)%4],weekOfSeason:s.week%13+1};}
@@ -25,24 +25,19 @@ export function validateFormula(formula){
   return totals;
 }
 export function evaluate(formula,blending=45){
-  const amounts=validateFormula(formula), total=20000;
-  const material={},families={};let mass=0,niche=0,projection=0,longevity=0,placement=0;
-  for(const x of formula){
-    const i=INGREDIENTS[x.id], p=x.ul/total;
-    material[x.id]=(material[x.id]??0)+p;
-    families[i.family]=(families[i.family]??0)+p;
-    mass+=p*i.mass;niche+=p*i.niche;projection+=p*i.intensity;longevity+=p*i.persistence;
-    const center={top:82,heart:50,base:20}[x.layer];
-    placement+=p*(100-Math.abs(i.volatility-center));
-  }
-  const weights=Object.entries(families);let affinity=0;
-  for(let a=0;a<weights.length;a++)for(let b=a+1;b<weights.length;b++){
-    const [f,p]=weights[a],[g,q]=weights[b]; affinity+=(AFFINITY[[f,g].sort().join('|')]??0)*p*q*4;
-  }
-  const dominance=Math.max(...Object.values(material));
-  const originality=clamp(30+Object.keys(families).length*5+(niche-mass)*0.55+Math.max(0,dominance-0.5)*20);
-  const quality=clamp(0.48*placement+0.42*blending+10+affinity- Math.max(0,dominance-.8)*20);
-  return {quality,originality,projection,longevity,mass,niche,polarization:clamp(18+Math.abs(niche-mass)*1.15+Math.max(0,dominance-.45)*25),families,material,layerRatios:Object.fromEntries(Object.entries(amounts).map(([k,v])=>[k,v/total]))};
+  validateFormula(formula);
+  return scoreFormula(formula,blending);
+}
+export function availableMaterials(s){
+  return Object.values(INGREDIENTS).filter(i=>i.unlockLevel<=s.level);
+}
+export function buyMaterial(s,id,ul){
+  const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;
+  assert(i&&i.unlockLevel<=s.level,'Ingredient locked');
+  assert(Number.isSafeInteger(ul)&&ul>0,'Invalid purchase quantity');
+  const cost=money(ul/1000*i.cost);
+  assert(cost>0&&s.cash>=cost,'Insufficient cash or invalid purchase');
+  s.inventory[id]=(s.inventory[id]??0)+ul;s.cash=money(s.cash-cost);return cost;
 }
 export function materialRequirements(formula,volume,quantity=1){
   validateFormula(formula);
@@ -58,7 +53,7 @@ export function materialRequirements(formula,volume,quantity=1){
 function ingredientCost(used){return Object.entries(used).reduce((a,[id,ul])=>a+ul/1000*INGREDIENTS[id].cost,0);}
 function afford(s,used,cost){
   assert(s.cash>=cost,'Insufficient cash');
-  for(const [id,ul] of Object.entries(used))assert(s.inventory[id]>=ul,'Insufficient stock: '+id);
+  for(const [id,ul] of Object.entries(used))assert((s.inventory[id]??0)>=ul,'Insufficient stock: '+id);
 }
 function consume(s,used,cost){afford(s,used,cost);for(const [id,ul] of Object.entries(used))s.inventory[id]-=ul;s.cash=money(s.cash-cost);}
 const seasonKey=s=>Math.floor(s.week/RULES.weeksPerSeason);
@@ -66,6 +61,8 @@ export function runTrial(s,formula){
   assert(s.releases<career(s).releases,'Release limit reached');
   const current=s.trials.filter(t=>t.season===seasonKey(s)&&t.project===s.releases);
   assert(current.length<career(s).trials,'Trial budget exhausted for this project');
+  validateFormula(formula);
+  for(const x of formula)assert(INGREDIENTS[x.id].unlockLevel<=s.level,'Ingredient locked: '+x.id);
   const used=materialRequirements(formula,RULES.trialMl);
   const cost=money(ingredientCost(used)+RULES.trialFee+RULES.trialMl*(1-RULES.concentration)*RULES.solventCostPerMl);
   const profile=evaluate(formula,career(s).blending);
@@ -78,7 +75,8 @@ export function quoteProduction(formula,opts){
   const used=materialRequirements(formula,volume,quantity);
   let componentCost=0,prestige=0;
   for(const kind of Object.keys(PACKAGING)){
-    const item=PACKAGING[kind][components?.[kind]];
+    const key=components?.[kind];
+    const item=Object.hasOwn(PACKAGING[kind],key)?PACKAGING[kind][key]:null;
     assert(item,'Invalid '+kind);
     if(kind==='bottles')assert(item.volume===volume,'Bottle/volume mismatch');
     componentCost+=item.cost;prestige+=item.prestige;
@@ -104,12 +102,13 @@ export function segmentFit(s,p,segment){
   const f=p.profile, pref=f.mass*(1-segment.nicheWeight)+f.niche*segment.nicheWeight;
   const season=SEASON_FIT[calendar(s).season];
   const match=Object.entries(f.families).reduce((n,[k,v])=>n+(season.includes(k)?v:0),0);
-  const trend=Object.entries(f.material).reduce((n,[k,v])=>n+v*s.trend[k].popularity,0);
+  const trend=Object.entries(f.perceivedMaterials??f.material).reduce((n,[k,v])=>n+v*(s.trend[k]?.popularity??50),0);
   const base=segment.quality*f.quality+segment.novelty*f.originality+(1-segment.quality-segment.novelty)*pref;
   const pricePenalty=Math.max(0,p.price/segment.priceTarget-1)*20;
   return clamp(base+match*8+(trend-50)*.18+p.sentiment*.15+p.packagingPrestige*.035-pricePenalty);
 }
 function updateTrends(s){
+  for(const id of Object.keys(INGREDIENTS))s.trend[id]??={popularity:50,momentum:0};
   for(const t of Object.values(s.trend)){
     t.momentum=clamp(t.momentum*.6+(random(s)-.5)*13,-15,15);
     t.popularity=clamp(t.popularity+t.momentum+(50-t.popularity)*.05,5,95);

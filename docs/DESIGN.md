@@ -27,3 +27,6 @@ P2: NPC rival, dupe activity, influencer dengan persona/network, tren emergent, 
 P3: visual/workspace upgrade, animasi, audio, PWA, cloud save.
 
 v0.1 hanya subset P0. Tidak ada simulasi rival penuh, live trend dari internet, multiwilayah, awards, unlock otomatis, marketing UI atau browser build. Nama/produk rekaan yang original; tidak memakai aset atau tampilan game lain. Seluruh harga dan nilai harus ditinjau bersama sebelum dikunci.
+
+## v0.2 update
+Scoring now uses 44 material entries and odor facets with progression gating and resource purchase. The trial limit and EDP reference remain unchanged. Formula scores and labels are illustrative models; no physical chemistry or safety guarantees. Genuine ambergris is not currently an inventory item. See MATERIAL_RESEARCH.md for details.

@@ -30,3 +30,16 @@ Technical quality tetap setelah trial; consumer fit berubah dengan segmen. Aware
 
 ## Joker
 Discovery, controversial review, nostalgia revival. Hanya produk dengan kondisi yang sesuai eligible. Maksimum satu kejadian per minggu di seluruh katalog, cooldown empat minggu per produk, peluang per minggu rendah. Efek awareness dan sentiment terpisah; review negatif bisa meningkatkan perhatian. Produk stok nol tetap diperhitungkan sehingga demand yang tidak terpenuhi terlihat. v0.1 belum mengubah tren secara kausal dari event; itu milestone berikutnya.
+
+## v0.2: additional implemented parameters
+| Parameter | Definition | Scope |
+|---|---|---|
+| Material type / facets / unlockLevel | natural, molecule or fictional accord; multidimensional descriptors; access level | data |
+| Diffusion vs intensity | projected reach vs relative odor strength | material |
+| Perceived shares / phase facets | normalized effect by opening, heart and drydown | derived |
+| Harmony, harshness, development, linearity | distinct qualitative gameplay metrics | derived |
+| Dominance, originality, polarization | relative odor contribution and audience divergence | derived |
+| Predicted accords | heuristic facet signatures, not recipes | derived |
+| Material purchase | consumes credits; validates access and quantity | player economy |
+
+See MATERIAL_RESEARCH.md for research limitations. XP unlock automation is still pending.

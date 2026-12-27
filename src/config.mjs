@@ -7,25 +7,12 @@ export const RULES = Object.freeze({
   progression: [
     {level:1, trials:1, releases:1, blending:45, volumes:[50]},
     {level:2, trials:2, releases:1, blending:58, volumes:[50]},
-    {level:3, trials:3, releases:2, blending:70, volumes:[50,100]}
+    {level:3, trials:3, releases:2, blending:70, volumes:[50,100]},
+    {level:4, trials:4, releases:2, blending:82, volumes:[50,100]},
+    {level:5, trials:5, releases:2, blending:92, volumes:[50,100]}
   ]
 });
-// [id, family, volatility, intensity, persistence, mass, niche, cost/ ml]
-export const INGREDIENTS = Object.fromEntries([
-  ["lemon","citrus",90,55,18,78,45,0.7],
-  ["orange","citrus",85,52,20,82,43,0.8],
-  ["bergamot_accord","citrus",78,54,25,84,63,1.1],
-  ["lavender","aromatic",65,58,48,72,65,1.2],
-  ["geranium","floral",52,66,53,57,67,1.1],
-  ["jasmine_accord","floral",43,76,57,70,68,1.5],
-  ["rose_accord","floral",48,65,55,72,65,1.3],
-  ["green_tea_accord","tea",63,40,32,69,79,1.4],
-  ["cedarwood_accord","woody",24,57,78,66,72,1.2],
-  ["patchouli","woody",20,79,86,44,80,1.6],
-  ["vanillin","gourmand",17,72,85,87,59,1.0],
-  ["clean_musk_accord","musk",15,45,92,85,60,1.1]
-].map(([id,family,volatility,intensity,persistence,mass,niche,cost])=>[id,{id,family,volatility,intensity,persistence,mass,niche,cost}]));
-export const AFFINITY = {"aromatic|citrus":12,"citrus|tea":9,"floral|musk":10,"gourmand|woody":8,"aromatic|gourmand":-5,"citrus|gourmand":-3};
+export {INGREDIENTS,AFFINITY,ACCORDS,MATERIAL_SOURCES} from "./materials.mjs";
 export const SEGMENTS = [
   {id:"casual",weight:0.50,nicheWeight:0.1,quality:0.28,priceTarget:24,hype:0.10,novelty:0.08},
   {id:"enthusiast",weight:0.30,nicheWeight:0.5,quality:0.35,priceTarget:34,hype:0.15,novelty:0.12},
