@@ -1,7 +1,8 @@
+import {setupCareerFixture} from "./dev-scenarios.mjs";
 // Illustrative deterministic scenario, not a prediction of real fragrance demand.
 import {createGame,runTrial,launch,advanceWeek,buyMaterial,promote,marketSnapshot} from "./engine.mjs";
 const seed=Number(process.argv[2]??42),s=createGame(seed);
-s.level=3; // developer-only test scenario; experience progression not yet implemented.
+setupCareerFixture(s,3); // developer-only test scenario; experience progression not yet implemented.
 const components={bottles:"basic50",caps:"plastic",labels:"paper",sprayers:"basic",boxes:"none"};
 const fresh=launch(s,runTrial(s,[{id:"lemon",layer:"top",ul:10000},{id:"clean_musk_accord",layer:"base",ul:10000}]).id,{name:"Daybreak",volume:50,quantity:24,price:23,components});
 for(const id of ["oud_accord","animalic_accord","petrichor_accord"])buyMaterial(s,id,65000);

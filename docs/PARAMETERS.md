@@ -52,3 +52,6 @@ See MATERIAL_RESEARCH.md for research limitations. XP unlock automation is still
 - Rivals: house style, reputation, price, skill, trend-follow, dupe propensity, fictional catalog and origin ID.
 - Independent weekly market demand and fulfilled sales; stockout/discontinued discount. No phantom sales.
 See MARKET_DESIGN.md for update order, caveats and scope.
+
+## v0.4: progression
+Career XP (cumulative threshold), RP (earned/spent), labTier (sequential paid unlock), skill practice counters, per-material mastery (0–20), completed research IDs and active research finishWeek. Trial novelty determines reward with diminishing returns; material availability requires level and nonstarter material's research node. Sales milestone and first-time per-product marketing logs prevent repeat reward. Research feedback selectors reveal more detail over time while simulation retains full hidden values. See PROGRESSION_DESIGN.md.

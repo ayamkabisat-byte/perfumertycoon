@@ -33,3 +33,6 @@ Scoring now uses 44 material entries and odor facets with progression gating and
 
 ## v0.3 update
 Dynamic market, six consumer segments, seasonal material/family trend shocks, six influencer personas, four marketing channels, three rival houses with dupe behavior, and cascading Joker/viral/legacy effects implemented. Player can reprice, restock and discontinue. Still headless; full XP, facility research, supplier systems, NPC financial simulation, forum/awards and visual prototype remain future work. See MARKET_DESIGN.md.
+
+## v0.4 update
+Added cumulative XP-based career, RP and cash/time/prerequisite research tree, sequential facility upgrades, mastery and skill progression, material/market/trial feedback selectors. Level/finance/research are independent gates. Historical formula profiles remain unchanged. Branch-specific facilities, production batch capacity, full economy balancing and playable browser UI remain pending. See PROGRESSION_DESIGN.md.
