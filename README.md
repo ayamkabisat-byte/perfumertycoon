@@ -1,4 +1,4 @@
-# Perfume Tycoon — Simulation Foundation v0.2
+# Perfume Tycoon — Simulation Foundation v0.3
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -9,11 +9,16 @@ Butuh Node.js 20+; tidak ada dependency eksternal.
 ```sh
 npm test
 npm run demo
+npm run demo:market
+npm run demo:sweep
 ```
 - `docs/DESIGN.md`: visi, keputusan desain dan roadmap.
 - `docs/PARAMETERS.md`: kamus parameter, aliran simulasi dan batas.
 - `docs/MATERIAL_RESEARCH.md`: riset, sumber dan metode adaptasi.
 - `src/materials.mjs`: 44 bahan dan accords dengan facet, rarity dan unlock.
+- `docs/MARKET_DESIGN.md`: mekanisme pasar, media, rival dan Joker.
+- `src/market-config.mjs`: parameter pasar, persona, kanal, rival.
+- `src/market.mjs`: simulation engine pasar mingguan, tren, persaingan dan media.
 - `src/scoring.mjs`: profil aroma, fase persepsi dan pengenalan accord.
 - `src/config.mjs`: bahan, segmen pasar, progression, packaging, ekonomi, tren dan Joker.
 - `src/engine.mjs`: formulasi, evaluasi, trial, produksi, pasar mingguan.

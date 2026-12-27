@@ -14,9 +14,12 @@ export const RULES = Object.freeze({
 });
 export {INGREDIENTS,AFFINITY,ACCORDS,MATERIAL_SOURCES} from "./materials.mjs";
 export const SEGMENTS = [
-  {id:"casual",weight:0.50,nicheWeight:0.1,quality:0.28,priceTarget:24,hype:0.10,novelty:0.08},
-  {id:"enthusiast",weight:0.30,nicheWeight:0.5,quality:0.35,priceTarget:34,hype:0.15,novelty:0.12},
-  {id:"collector",weight:0.20,nicheWeight:0.9,quality:0.35,priceTarget:48,hype:0.05,novelty:0.25}
+  {id:"casual",weight:0.30,nicheWeight:0.1,quality:0.28,priceTarget:24,hype:0.10,novelty:0.08},
+  {id:"enthusiast",weight:0.21,nicheWeight:0.5,quality:0.35,priceTarget:34,hype:0.15,novelty:0.12},
+  {id:"collector",weight:0.13,nicheWeight:0.9,quality:0.35,priceTarget:48,hype:0.05,novelty:0.25},
+  {id:"hype",weight:.15,nicheWeight:.2,quality:.20,priceTarget:30,hype:.65,novelty:.12},
+  {id:"budget",weight:.13,nicheWeight:.12,quality:.25,priceTarget:17,hype:.22,novelty:.06},
+  {id:"artistic",weight:.08,nicheWeight:.95,quality:.30,priceTarget:45,hype:.10,novelty:.30}
 ];
 export const PACKAGING = {
   bottles:{basic50:{volume:50,cost:2.5,prestige:20},premium50:{volume:50,cost:5,prestige:60},basic100:{volume:100,cost:4,prestige:30}},

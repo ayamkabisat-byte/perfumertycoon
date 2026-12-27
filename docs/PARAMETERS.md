@@ -43,3 +43,12 @@ Discovery, controversial review, nostalgia revival. Hanya produk dengan kondisi 
 | Material purchase | consumes credits; validates access and quantity | player economy |
 
 See MATERIAL_RESEARCH.md for research limitations. XP unlock automation is still pending.
+
+## v0.3: market model additions
+- Each topic: popularity, momentum, saturation, peak, phase, impulse, shockWeeks, shockStrength.
+- Each consumer segment: taste by fragrance family; per-product audience awareness, sentiment, fit, lastDemand. Segment weights and thresholds in config.
+- Each product: hype, lastMedia, lastViral, lastJoker, peakDemand, recent demand/review history, unitsProduced, missed demand, availability, lifecycle, recognition status.
+- Influencers: persona, reach, credibility, audience IDs, quality/novelty/performance preference; reviewed product can receive negative sentiment and positive awareness.
+- Rivals: house style, reputation, price, skill, trend-follow, dupe propensity, fictional catalog and origin ID.
+- Independent weekly market demand and fulfilled sales; stockout/discontinued discount. No phantom sales.
+See MARKET_DESIGN.md for update order, caveats and scope.

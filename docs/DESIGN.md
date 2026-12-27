@@ -30,3 +30,6 @@ v0.1 hanya subset P0. Tidak ada simulasi rival penuh, live trend dari internet, 
 
 ## v0.2 update
 Scoring now uses 44 material entries and odor facets with progression gating and resource purchase. The trial limit and EDP reference remain unchanged. Formula scores and labels are illustrative models; no physical chemistry or safety guarantees. Genuine ambergris is not currently an inventory item. See MATERIAL_RESEARCH.md for details.
+
+## v0.3 update
+Dynamic market, six consumer segments, seasonal material/family trend shocks, six influencer personas, four marketing channels, three rival houses with dupe behavior, and cascading Joker/viral/legacy effects implemented. Player can reprice, restock and discontinue. Still headless; full XP, facility research, supplier systems, NPC financial simulation, forum/awards and visual prototype remain future work. See MARKET_DESIGN.md.

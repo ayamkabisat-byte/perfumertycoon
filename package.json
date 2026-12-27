@@ -1,8 +1,8 @@
 {
   "name": "perfumertycoon",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "scripts": {"test":"node --test","demo":"node src/demo.mjs"},
+  "scripts": {"test":"node --test","demo":"node src/demo.mjs","demo:market":"node src/demo-market.mjs","demo:sweep":"node src/demo-sweep.mjs"},
   "engines":{"node":">=20"}
 }
