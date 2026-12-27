@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,cp,symlink,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {resolve,join} from 'node:path';
+test('UI shell drives real engine through trial, launch, sale, restock, research and reload data',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'perfume-ui-'));
+ const state=new Map(),handlers={},inputs={};
+ let html='';
+ const app={set innerHTML(s){html=s;},get innerHTML(){return html;},querySelector(){return null;},addEventListener(k,fn){handlers[k]=fn;}};
+ const old={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,confirm:globalThis.confirm};
+ Object.assign(globalThis,{document:{querySelector:sel=>sel==='#app'?app:null,getElementById:id=>inputs[id]?{value:inputs[id]}:null},window:{scrollTo(){}},localStorage:{getItem:k=>state.get(k)??null,setItem:(k,v)=>state.set(k,v)},confirm:()=>true});
+ try{
+  await cp(resolve('web/app.mjs'),join(dir,'app.mjs'));await symlink(resolve('src'),join(dir,'src'),'dir');
+  await import(pathToFileURL(join(dir,'app.mjs')));
+  const click=(action,extra={})=>handlers.click({target:{closest:()=>({dataset:{action,...extra},disabled:false})}});
+  const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
+  const field=(f,value)=>handlers.input({target:{dataset:{field:f},value,matches:()=>true}});
+  assert.match(html,/Office/);
+  click('nav',{tab:'lab'});click('example');click('trial');assert.equal(get().game.trials.length,1);
+  click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');
+  assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');
+  click('week');assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
+  click('nav',{tab:'catalog'});inputs['restock-P1']='10';click('restock',{id:'P1'});assert.equal(get().game.products[0].unitsProduced,22);
+  inputs['price-P1']='29';click('reprice',{id:'P1'});assert.equal(get().game.products[0].price,29);
+  inputs['channel-P1']='community';click('promote',{id:'P1'});
+  click('nav',{tab:'shop'});inputs['buy-lemon']='10';const before=get().game.inventory.lemon;click('buy',{id:'lemon'});assert.equal(get().game.inventory.lemon,before+10000);
+  click('nav',{tab:'research'});click('research',{id:'olfactory_basics'});click('week');assert.ok(get().game.progression.completed.includes('olfactory_basics'));
+  for(const tab of ['office','lab','shop','production','catalog','market','research']){click('nav',{tab});assert.equal(get().tab,tab);assert.ok(!html.includes('undefined ml'));}
+  const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);
+ }finally{Object.assign(globalThis,old);await rm(dir,{recursive:true,force:true});}
+});

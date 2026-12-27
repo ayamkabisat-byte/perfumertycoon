@@ -39,3 +39,6 @@ Added cumulative XP-based career, RP and cash/time/prerequisite research tree, s
 
 ## v0.5 update
 Production capacity, raw/finished inventory valuation, cash vs HPP vs gross/net operating profit, ledger, business skill/bulk packaging discounts, facility upkeep/arrears, material liquidation and downgrade implemented. Price sensitivity now accounts for bottle volume and segment affordability. See ECONOMY_DESIGN.md. Next: playable browser prototype using these engines; branch-specific facilities and further balancing remain pending.
+
+## v0.6 update
+Playable, dependency-free browser frontend using the existing engine. Portrait-first mobile layout with seven tabs, trial/production flow, weekly report, product actions, market news and gated research, local autosave. Bottle preview is a CSS placeholder, not the private PNG set. Player's brand is persisted; no Supabase or cloud saves yet. Production estimate recomputes before release; restock confirmation includes shortages purchase. New-game reset requires confirmation.

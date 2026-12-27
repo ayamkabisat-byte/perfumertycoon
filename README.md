@@ -1,8 +1,8 @@
-# Perfume Tycoon — Simulation Foundation v0.5
+# Perfume Tycoon — Simulation Foundation v0.6
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
-**Status:** prototype headless, belum game browser. Fokus gameplay dahulu; artwork, Phaser, database dan deployment menyusul.
+**Status:** playable browser prototype. Fokus gameplay dahulu; artwork, Phaser, database dan deployment menyusul.
 
 ## Menjalankan
 Butuh Node.js 20+; tidak ada dependency eksternal.
@@ -33,3 +33,6 @@ npm run demo:economy
 - `src/demo.mjs`: demonstrasi simulasi.
 
 Seluruh angka merupakan asumsi balancing game, bukan data industri atau formula parfum dunia nyata. Tidak ada LLM atau panggilan API saat simulasi berjalan. Semua desain visual asli tetap di luar repo publik sampai ada persetujuan untuk memasukkannya.
+
+## v0.6 Playable Browser Prototype
+`npm run build` produces a no-dependency static browser game in `dist/`. For local play use `npm start` then open http://localhost:8080. Vercel uses the build/output settings in vercel.json. The UI is responsive portrait-first; connects directly to the existing simulation engine. Includes office, formula lab, material shop, production and bottle placeholder, catalogue, news, research, weekly reports and automatic localStorage save. No backend or AI calls. Save is browser/origin-local and not cloud synchronized. Use Next Week to progress; time never runs in background. Private PNG artwork remains outside the repository.
