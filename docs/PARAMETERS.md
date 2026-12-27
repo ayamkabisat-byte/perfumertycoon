@@ -1,0 +1,32 @@
+# Master Parameter Dictionary (draft)
+
+Nilai statistik 0–100 kecuali disebutkan lain. Parameter input berbeda dari hasil turunan; jangan menghitung faktor sama dua kali. Harga dalam unit mata uang fiktif (credit), bukan rupiah. Takaran bahan adalah penyederhanaan game, bukan petunjuk produksi parfum nyata.
+
+| Kelompok | Parameter | Jenis / update | Dampak | Visibilitas / fase |
+|---|---|---|---|---|
+| Internal - perfumer | XP, level, blending, creativity, material knowledge, business acumen, reputation | setelah trial/season | kemampuan, batas trial, unlock | terlihat; blending/level v0.1, lainnya P1 |
+| Internal - ingredient | family, volatility, intensity, persistence, mass/niche preference, rarity, cost per ml | konfigurasi; harga eksternal nanti | komposisi aroma, biaya, performa, appeal | sebagian; v0.1 |
+| Internal - relationship | pair affinity/clash, dominance, dosage | formula | harmony, harshness | sebagian; affinity v0.1, lainnya P1 |
+| Internal - formulation | proportions, layers, concentration, technical quality, originality, longevity, projection, polarization | saat trial | profil produk | input terlihat; nilai evaluasi terbatas; v0.1 |
+| Internal - production | volume, batch, bottle, cap, label, sprayer, box, defects, QC, capacity | launch / batch | HPP, stok, persepsi | biaya & stok terlihat; HPP v0.1, QC P1 |
+| Internal - brand | cash, trust, prestige, awareness, loyalty, identity, marketing | transaksi/minggu | akses pasar, konversi | cash/awareness v0.1; lainnya P1 |
+| External - consumers | segment size, note preferences, price sensitivity, novelty, quality, hype, seasonal preference | season | penilaian per segmen, demand | sebagian; v0.1 |
+| External - trends | popularity, momentum, saturation, phase, duration, revival | season / week | market fit, fatigue | ringkasan; v0.1 note popularity |
+| External - rivals | prestige, release cadence, DNA, price, market share, dupe activity | season | competition/trend pressure | P2 |
+| External - media | reach, credibility, audience fit, sentiment, engagement, awareness decay | week | awareness & conversion terpisah | awareness v0.1; influencer network P2 |
+| External - economy | season/weather, buying power, supply, inflation | season | demand, HPP | season v0.1; ekonomi P2 |
+| Joker | base chance, trigger, weight, severity, duration, cooldown, cascade, persistent effects | week | discovery, viral, backlash, revival | event terlihat; peluang tersembunyi; discovery/controversy/revival v0.1 |
+| Output | sales, revenue, margin, audience rating, stock, product status | week | feedback & next decision | sales/stock/status v0.1; awards P2 |
+
+## Pemisahan hasil
+Technical quality tetap setelah trial; consumer fit berubah dengan segmen. Awareness bukan sentiment. Sales dibatasi stok; demand tidak dibatasi stok. Originality dan polarization tidak otomatis buruk. Nilai marketing tidak mengubah kualitas blending.
+
+## Update order
+1. Validasi input dan stok; simpan formula serta biaya aktual trial.
+2. Evaluasi dengan profil bahan dan interaksi, bukan sekadar banyaknya note.
+3. Pada launch, kurangi biaya batch dan bahan secara atomik, buat record katalog.
+4. Per minggu: awareness decay, tren saat pergantian musim, Joker berbobot dan cooldown, hitung demand per segmen dari kualitas + preferensi + situasi pasar, penjualan dibatasi stok, catat revenue dan event.
+5. Simpan state, seed dan counter agar bisa direplay. No real-time timer.
+
+## Joker
+Discovery, controversial review, nostalgia revival. Hanya produk dengan kondisi yang sesuai eligible. Maksimum satu kejadian per minggu di seluruh katalog, cooldown empat minggu per produk, peluang per minggu rendah. Efek awareness dan sentiment terpisah; review negatif bisa meningkatkan perhatian. Produk stok nol tetap diperhitungkan sehingga demand yang tidak terpenuhi terlihat. v0.1 belum mengubah tren secara kausal dari event; itu milestone berikutnya.
