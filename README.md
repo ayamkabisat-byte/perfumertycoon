@@ -60,3 +60,6 @@ One ingredient tray owns note tabs, dosage, ingredient selection, active-layer r
 
 ## v0.10.0 Modular Packaging Artwork
 50 original user-provided, transparent 800×800 PNG designs have been integrated with permission to publish resized WebP copies only: 20 50ml bottles, 10 100ml bottles, 15 caps and 5 optional labels. Four 400px-cell transparent atlases preserve the shared canvas registration; the source PNGs remain in Drive. The designer uses large horizontal scroll-snap cards, arrows and separate Bottle/Cap/Label/Sprayer tabs. The assembled preview uses independent bottle, cap, label and printed text layers; sprayer art is a temporary CSS placeholder shown when inspecting the sprayer tab. Existing packaging IDs and costs are preserved for legacy saves; new item costs and unlock levels follow provisional file-order tiers. Catalog and release review use the same layered artwork. No external image requests.
+
+## v0.10.1 Production navigation fix
+All six primary navigation tabs fit without horizontal scrolling. Laboratory has a direct Production shortcut; older save files with incomplete packaging fields are migrated without resetting progress. Versioned stylesheet and app URLs force a fresh UI load.

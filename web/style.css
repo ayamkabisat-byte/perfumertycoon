@@ -134,3 +134,13 @@ html,body,#app{height:100%;overflow:hidden}body{background:#263833}
 .pack-carousel{position:relative;display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;overscroll-behavior-inline:contain;padding:4px 3px 7px;min-width:0;max-width:100%;touch-action:pan-x pan-y}.pack-carousel .pack-tile{flex:0 0 clamp(136px,42vw,180px);scroll-snap-align:start;grid-template-rows:132px auto auto;padding:7px 6px;min-height:176px;font-size:.78rem}.pack-carousel .pack-tile small{font-size:.69rem}
 .art-thumb{display:block;width:120px;height:120px;position:relative;overflow:hidden}.art-thumb>.art-sprite{position:absolute;inset:0;width:100%;transform-origin:50% 50%}.pack-tile.locked .art-thumb .art-sprite{filter:brightness(0) opacity(.88)}.no-label{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:#96825e}.sprayer-thumb{position:absolute;left:28%;top:40%;width:44%;height:32%;border-radius:4px;background:linear-gradient(90deg,#a59a81,#f5e8c9,#9e8d6c);border:1px solid #766849}.sprayer-thumb:before{content:"";position:absolute;left:25%;bottom:100%;height:65%;width:50%;background:inherit;border:1px solid #766849;border-radius:3px 3px 0 0}.sprayer-thumb.fine{background:linear-gradient(90deg,#a17f43,#f4d895,#a17f43)}.pack-arrows{display:flex;align-items:center;justify-content:space-between}.pack-arrows button{min-width:42px}
 @media(min-width:650px){.designer-preview:not(.release-modal .designer-preview){grid-template-columns:1fr 1fr;text-align:left}.designer-preview .layered-bottle{width:225px}}
+
+/* v0.10.1: the six primary destinations never require horizontal scrolling. */
+.shell{grid-template-columns:minmax(0,1fr)}
+.main,.nav,.footer{min-width:0}
+.nav{grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;gap:3px}
+.nav .nav-game{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px 1px;line-height:1.1}
+.nav .nav-game span:last-child{text-align:center;max-width:100%;overflow-wrap:anywhere}
+.lab-heading-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.lab-heading-actions button{white-space:nowrap}
+@media(max-width:380px){.nav{gap:2px;padding-inline:3px}.nav .nav-game{font-size:.59rem}.lab-heading-actions button{font-size:.68rem;padding-inline:6px}}

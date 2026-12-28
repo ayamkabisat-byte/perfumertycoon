@@ -15,6 +15,10 @@ const avatarDefault=()=>({preset:0,name:'Perfumer'});
 const fresh=()=>({avatar:avatarDefault(),game:E.createGame(Math.floor(Math.random()*2**32)),brand:'My Perfume House',draft:[],opts:defaults(),trialId:null,report:null,tab:'office'});
 let data=fresh(),storageOK=true,notice='',error=false,activeLayer='top',avatarOpen=false,ingredientStep=1000,trayPage=0,trayFamily="all",showLocked=false,practiceResult=null,releaseReveal=null,activePack='bottles';
 try{const saved=localStorage.getItem(KEY);if(saved){const x=JSON.parse(saved);if(x?.game?.economy&&x.game.progression&&Array.isArray(x.draft)&&x.opts&&tabs[x.tab])data=x;else throw Error('Save tidak kompatibel');}}catch(e){storageOK=false;notice='Save lama tidak dapat dimuat. Progres sesi baru dapat dimainkan.';error=true;}
+// Merge optional fields from older saves without touching formulas, products, or progression.
+const oldOpts=data.opts??{};
+data.opts={...defaults(),...oldOpts,name:typeof oldOpts.name==='string'?oldOpts.name:'',components:{...defaults().components,...(oldOpts.components??{})}};
+data.brand=typeof data.brand==='string'?data.brand:'My Perfume House';
 data.avatar={...avatarDefault(),...(data.avatar??{})};
 if(!Number.isInteger(data.avatar.preset)||data.avatar.preset<0||data.avatar.preset>=AVATARS.length)data.avatar.preset=0;
 const G=()=>data.game;
@@ -172,7 +176,7 @@ ${report()}
 <details class="card drawer"><summary>Aktivitas terkini</summary>${G().events.slice(-5).reverse().map(eventText).join('')||'<p>Belum ada aktivitas.</p>'}</details>
 <details class="card drawer"><summary>Pengaturan</summary><div class="inline"><label>Nama brand<input id="brand" maxlength="50" value="${esc(data.brand)}"></label>${btn('Simpan','brand','','secondary')}</div><p class="save-note">${storageOK?'Progres tersimpan otomatis di browser ini.':'Penyimpanan lokal tidak tersedia; jangan tutup tab.'}</p>${btn('Mulai game baru','reset','','danger small')}</details>`;}
 function lab(){const c=E.career(G()),total=data.draft.reduce((n,x)=>n+x.ul,0),available=E.availableMaterials(G()),ts=candidates(),state=blendReadiness(),blocked=['season','trial'].includes(state.code);
-return `<section class="lab-play"><div class="between lab-heading"><h2>Laboratory</h2>${pill(ts.length+'/'+c.trials+' trial',blocked?'warn':'')}</div>
+return `<section class="lab-play"><div class="between lab-heading"><h2>Laboratory</h2><div class="lab-heading-actions">${pill(ts.length+'/'+c.trials+' trial',blocked?'warn':'')}${btn('Production →','nav','data-tab="production"','secondary small')}</div></div>
 <div class="lab-stage">${studioScene('lab')}${ingredientTray(available,total,state)}</div></section>
 <details class="card drawer" id="trial-results"><summary>Trial proyek ini (${ts.length})</summary>${ts.length?ts.map(t=>{const f=E.trialFeedback(G(),t);return `<div class="line"><div class="between"><strong>${t.id} · ${esc(f.reaction)}</strong>${pill(t.status)}</div><p>Quality: ${f.quality} · Projection: ${f.projection} · Longevity: ${f.longevity}</p>${f.accords?`<p>Accords: ${esc(f.accords.join(', '))||'—'} · Harmony: ${f.harmony}</p>`:''}${f.technicalQuality!==undefined?`<p>Quality ${f.technicalQuality} · Originality ${f.originality} · Harshness ${f.harshness}</p>`:''}<p>Biaya total: ${money(t.cost)} kredit.</p>${btn('Pilih untuk produksi','choose',`data-id="${t.id}"`,'secondary block')}</div>`;}).join(''):'<p>Belum ada trial pada proyek ini.</p>'}</details>
 <details class="card drawer"><summary>Formula Book</summary>${G().trials.filter(t=>t.status!=='candidate').slice().reverse().map(t=>`<details><summary>${t.id} · ${esc(t.status)} · Musim ${t.season+1}</summary><p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p>${btn('Salin ke draft','copy',`data-id="${t.id}"`,'secondary small')}</details>`).join('')||'<p>Formula lama akan muncul setelah rilis atau pergantian musim.</p>'}</details>`;}
@@ -183,6 +187,7 @@ function production(){
  if(!E.packagingAccess(G(),'bottles',o.components.bottles)){o.components.bottles='basic50';o.volume=50;}
  if(!E.packagingAccess(G(),'caps',o.components.caps))o.components.caps='plastic';
  if(!E.packagingAccess(G(),'labels',o.components.labels))o.components.labels='paper';
+ for(const kind of ['sprayers','boxes'])if(!E.packagingAccess(G(),kind,o.components[kind]))o.components[kind]=defaults().components[kind];
  o.volume=PACKAGING.bottles[o.components.bottles].volume;
  let q;if(t)try{q=E.quoteProduction(t.formula,o,G());}catch{}
  return head('Production','Rancang botol, identitas dan batch.')+`<section class="card packaging-designer"><div class="designer-preview"><div class="bottle-stage">${bottle(o)}</div><div class="titlegroup"><h3 id="preview-name">${esc(o.name||'Parfum belum dinamai')}</h3><p>${esc(data.brand)} · EDP ${o.volume} ml</p></div></div>
@@ -228,7 +233,7 @@ function render({resetScroll=false,anchor=null}={}){
  const expanded=Array.from(oldDetails).map(d=>d.open);
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s),fac=E.facilityView(s);
- app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.10.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
+ app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.10.1</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>id!=='office').map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${({lab:'⚗',shop:'▣',production:'▤',catalog:'▥',market:'▰',research:'✦'})[id]}</span><span>${id==='shop'?'Inventory':label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}">${!storageOK?'<div class="status warning">Autosave tidak tersedia pada sesi ini.</div>':''}${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
@@ -236,8 +241,6 @@ function render({resetScroll=false,anchor=null}={}){
  const main=app.querySelector('.main');
  if(main&&!resetScroll){Array.from(main.querySelectorAll('details')).forEach((d,i)=>{if(expanded[i])d.open=true;});for(const [id,value] of previousInputs){const el=document.getElementById(id);if(el)el.value=value;}main.scrollTop=oldTop;}
  const track=app.querySelector('.pack-carousel');if(track){if(!resetScroll&&oldPackKind===track.dataset.kind)track.scrollLeft=packScroll;else{const selected=track.querySelector('.selected');if(selected)track.scrollLeft=Math.max(0,selected.offsetLeft-track.offsetLeft);}}
- const nav=app.querySelector('.nav'),active=app.querySelector('.nav .active');
- if(nav&&active){nav.scrollLeft=Math.max(0,active.offsetLeft-nav.clientWidth/2+active.offsetWidth/2);}
 }
 const input=id=>document.getElementById(id)?.value;
 const number=id=>Number(input(id));
