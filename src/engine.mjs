@@ -109,11 +109,17 @@ export function quoteProduction(formula,opts,s=null){
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null||money(opts.price)<=0?null:Math.ceil(cost/money(opts.price))};
 }
+// Packaging unlocks govern new releases only; existing catalog items keep their original design.
+export function packagingAccess(s,kind,id){
+  const items=PACKAGING[kind],item=items&&Object.hasOwn(items,id)?items[id]:null;
+  return Boolean(item&&s.level>=(item.unlockLevel??1)&&(kind!=='bottles'||career(s).volumes.includes(item.volume)));
+}
 export function launch(s,trialId,opts){
   assert(s.releases<career(s).releases,'Release limit reached');
   const t=s.trials.find(t=>t.id===trialId);
   assert(t&&t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases,'Select an available trial this season');
   assert(career(s).volumes.includes(opts.volume),'Volume locked');
+  for(const kind of Object.keys(PACKAGING))assert(packagingAccess(s,kind,opts.components?.[kind]),'Packaging locked: '+kind);
   assert(typeof opts.name==='string'&&opts.name.trim().length>0&&opts.name.length<=80,'Name required');
   assert(Number.isFinite(opts.price)&&money(opts.price)>0&&opts.price<=10000,'Invalid price');
   const capacity=checkCapacity(s,opts.volume,opts.quantity);

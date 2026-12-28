@@ -48,3 +48,6 @@ Laboratory artwork and avatar stay independent of the ingredient controls. Six i
 
 ## v0.7.1 Blend feedback hotfix
 Both blend controls share preflight readiness checks for seasonal releases, trial budget, formula volume, material access, stock and cash. The scene shows the reason directly above the workbench, provides a production shortcut after the trial budget is used, and explains the next season wait. Simulation limits and saves remain unchanged.
+
+## v0.8.0 Practice Blend & Packaging Designer
+Test Blend evaluates unlocked-material 20 ml formulas without stock, cash, XP, RP, time, candidate or release changes, even after the seasonal release limit. It is a temporary preview, not a sellable trial. Official trial/launch limits still apply. Production now opens as a design workspace before a trial is available. Bottle and cap cards show black silhouettes for locked options; Level 1 basic 50 ml/plastic, Level 2 premium 50 ml/metal, Level 3 plus Workshop 100 ml. New releases enforce packaging access in the engine; existing products keep their packaging. The preview and individual cards are lightweight CSS placeholders, ready for later modular PNG replacement. The existing save key is unchanged.

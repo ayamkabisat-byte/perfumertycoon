@@ -22,8 +22,8 @@ export const SEGMENTS = [
   {id:"artistic",weight:.08,nicheWeight:.95,quality:.30,priceTarget:45,hype:.10,novelty:.30}
 ];
 export const PACKAGING = {
-  bottles:{basic50:{volume:50,cost:2.5,prestige:20},premium50:{volume:50,cost:5,prestige:60},basic100:{volume:100,cost:4,prestige:30}},
-  caps:{plastic:{cost:0.6,prestige:15},metal:{cost:2.5,prestige:65}},
+  bottles:{basic50:{volume:50,cost:2.5,prestige:20,unlockLevel:1},premium50:{volume:50,cost:5,prestige:60,unlockLevel:2},basic100:{volume:100,cost:4,prestige:30,unlockLevel:3}},
+  caps:{plastic:{cost:0.6,prestige:15,unlockLevel:1},metal:{cost:2.5,prestige:65,unlockLevel:2}},
   labels:{none:{cost:0,prestige:0},paper:{cost:0.4,prestige:20},metal:{cost:1.5,prestige:60}},
   sprayers:{basic:{cost:0.8,prestige:20},fine:{cost:1.6,prestige:55}},
   boxes:{none:{cost:0,prestige:0},paper:{cost:1.2,prestige:25}}
