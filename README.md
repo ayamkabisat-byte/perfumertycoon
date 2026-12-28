@@ -45,3 +45,6 @@ Original front-view illustrated workshop background and separate transparent 4-c
 
 ## v0.7.0 Ingredient Tray
 Laboratory artwork and avatar stay independent of the ingredient controls. Six icon-based tiles per page, family filtering, unlocked/all toggle, dosage selector, recipe-layer ordering without restricting combinations, draft amounts, actual inventory, material type, mastery and integer price per 10 ml. Locked ingredients are silhouettes; trend indicators require Market Observation. Stock checking on the tray uses the 5 ml trial scaling, not the normalized 20 ml concentrate recipe. Emoji are temporary placeholders for a future consistent illustrated icon pack; per-stock quality is not simulated. All engine and save formats remain unchanged.
+
+## v0.7.1 Blend feedback hotfix
+Both blend controls share preflight readiness checks for seasonal releases, trial budget, formula volume, material access, stock and cash. The scene shows the reason directly above the workbench, provides a production shortcut after the trial budget is used, and explains the next season wait. Simulation limits and saves remain unchanged.

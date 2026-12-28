@@ -107,3 +107,7 @@ html,body,#app{height:100%;overflow:hidden}body{background:#263833}
 .ingredient-tile strong{font-size:.7rem;overflow-wrap:anywhere;font-weight:750;align-self:center}.ingredient-tile small{font-size:.59rem;color:#7b725e;overflow-wrap:anywhere}.tile-stock{font-size:.65rem;color:#4e6550;font-weight:650}.tile-bottom{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:.59rem;color:#796341;min-height:13px}.tile-bottom b{font-size:.72rem;color:#355c3d}.tray-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.tray-footer button{min-height:30px;background:#547353;padding:3px 14px}.tray-hint{font-size:.65rem;line-height:1.25}.tray-empty{grid-column:1/-1;padding:16px 6px;text-align:center}
 @media(min-width:650px){.lab-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px}.lab-stage .front-scene{max-width:100%}.ingredient-tile strong{font-size:.77rem}.ingredient-tile{padding:8px}.ingredient-tray{padding:10px}}
 @media(max-width:380px){.lab-stage .front-scene{max-width:235px}.ingredient-tile{padding:4px}.ingredient-tile strong{font-size:.66rem}}
+/* Blend readiness is visible before the scene, even without scrolling. */
+.blend-status{font-size:.76rem;font-weight:650;line-height:1.35;padding:8px 10px;border-radius:7px;border:1px solid #c9ad76;background:#fff0d0;color:#785423}
+.blend-status.ready{border-color:#91aa80;background:#e7efd9;color:#38583b}
+.scene-lab-controls .gold-key{max-width:60%;font-size:.77rem;padding:7px 9px;white-space:normal;line-height:1.2}

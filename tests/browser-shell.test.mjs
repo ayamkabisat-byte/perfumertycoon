@@ -20,7 +20,7 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   assert.match(html,/Home Industry/);assert.match(html,/data-testid="cash">3\.500</);assert.doesNotMatch(html,/data-testid="cash">3\.500,/);
   click('avatar-open');inputs['avatar-name']='Nose';click('avatar-preset',{index:'2'});click('avatar-save');assert.equal(get().avatar.name,'Nose');assert.equal(get().avatar.preset,2);assert.equal(get().game.cash,3500);
   click('nav',{tab:'lab'});
-  assert.match(html,/v0.7.0/);assert.match(html,/Ingredient Tray/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.7.1/);assert.match(html,/Ingredient Tray/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('tray-next');assert.match(html,/2\/3 · 16 bahan/);click('tray-prev');
   click('tray-locked');assert.match(html,/1\/8 · 44 bahan/);
   handlers.change({target:{value:'leather',matches:s=>s==='[data-tray-filter]'}});
@@ -31,9 +31,9 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   click('ingredient-step',{ul:'2000'});click('ingredient-add',{id:'lemon'});assert.deepEqual(get().draft,[{id:'lemon',layer:'top',ul:2000}]);assert.match(html,/in-formula/);
   click('ingredient-step',{ul:'5000'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});
   assert.equal(get().draft.reduce((n,x)=>n+x.ul,0),17000);assert.match(html,/Sisa formula 3 ml/);
-  click('clear-draft');click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);
+  click('clear-draft');click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');assert.match(html,/Formula siap/);assert.match(html,/aria-label="Blend formula">Blend</);click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);assert.match(html,/Trial sudah digunakan \(1\/1\)/);assert.match(html,/Pilih untuk produksi/);click('trial');assert.equal(get().game.trials.length,1);
   click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');
-  assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');
+  assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');click('nav',{tab:'lab'});click('example');assert.match(html,/Kuota rilis musim ini sudah habis/);assert.match(html,/Musim penuh/);click('trial');assert.equal(get().game.trials.length,1);
   click('week');assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
   click('nav',{tab:'catalog'});inputs['restock-P1']='10';click('restock',{id:'P1'});assert.equal(get().game.products[0].unitsProduced,22);
   inputs['price-P1']='29';click('reprice',{id:'P1'});assert.equal(get().game.products[0].price,29);
