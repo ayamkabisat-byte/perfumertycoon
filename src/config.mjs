@@ -21,11 +21,26 @@ export const SEGMENTS = [
   {id:"budget",weight:.13,nicheWeight:.12,quality:.25,priceTarget:17,hype:.22,novelty:.06},
   {id:"artistic",weight:.08,nicheWeight:.95,quality:.30,priceTarget:45,hype:.10,novelty:.30}
 ];
+// Existing IDs remain stable for old saves. Asset IDs identify the original artwork.
+const pad=n=>String(n).padStart(2,'0');
+const bottle50=Object.fromEntries(Array.from({length:20},(_,i)=>{
+ const n=i+1,level=n===2?2:Math.min(5,Math.ceil(n/4));
+ const id=n===1?'basic50':n===2?'premium50':'bot50_'+pad(n);
+ return [id,{name:'Bottle 50 · '+pad(n),asset:'Bot50_'+pad(n),volume:50,unlockLevel:level,cost:n===2?5:2.5+(level-1)*1.1,prestige:n===2?60:20+(level-1)*15}];
+}));
+const bottle100=Object.fromEntries(Array.from({length:10},(_,i)=>{
+ const n=i+1,level=Math.min(5,3+Math.floor(i/4)),id=n===1?'basic100':'bot100_'+pad(n);
+ return [id,{name:'Bottle 100 · '+pad(n),asset:'Bot100_'+pad(n),volume:100,unlockLevel:level,cost:4+(level-3)*1.5,prestige:30+(level-3)*20}];
+}));
+const caps=Object.fromEntries(Array.from({length:15},(_,i)=>{
+ const n=i+1,level=n===2?2:Math.min(5,Math.ceil(n/3)),id=n===1?'plastic':n===2?'metal':'cap_'+pad(n);
+ return [id,{name:'Cap '+pad(n),asset:'Cap_'+pad(n),unlockLevel:level,cost:n===2?2.5:.6+(level-1)*.5,prestige:n===2?65:15+(level-1)*18}];
+}));
 export const PACKAGING = {
-  bottles:{basic50:{volume:50,cost:2.5,prestige:20,unlockLevel:1},premium50:{volume:50,cost:5,prestige:60,unlockLevel:2},basic100:{volume:100,cost:4,prestige:30,unlockLevel:3}},
-  caps:{plastic:{cost:0.6,prestige:15,unlockLevel:1},metal:{cost:2.5,prestige:65,unlockLevel:2}},
-  labels:{none:{cost:0,prestige:0},paper:{cost:0.4,prestige:20},metal:{cost:1.5,prestige:60}},
-  sprayers:{basic:{cost:0.8,prestige:20},fine:{cost:1.6,prestige:55}},
+  bottles:{...bottle50,...bottle100},
+  caps,
+  labels:{none:{name:'Tanpa label',cost:0,prestige:0},paper:{name:'Silver',asset:'Label_001',cost:.4,prestige:20},metal:{name:'Gold',asset:'Label_002',cost:1.5,prestige:60},label_003:{name:'Black',asset:'Label_003',cost:1.5,prestige:60,unlockLevel:2},label_004:{name:'Teal',asset:'Label_004',cost:1.8,prestige:65,unlockLevel:3},label_005:{name:'Leather',asset:'Label_005',cost:2,prestige:70,unlockLevel:3}},
+  sprayers:{basic:{name:'Basic sprayer',cost:0.8,prestige:20},fine:{name:'Fine sprayer',cost:1.6,prestige:55}},
   boxes:{none:{cost:0,prestige:0},paper:{cost:1.2,prestige:25}}
 };
 export const SEASON_FIT = {Spring:["floral","tea"],Summer:["citrus","tea","musk"],Fall:["woody","aromatic"],Winter:["gourmand","woody"]};
