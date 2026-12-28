@@ -66,3 +66,6 @@ All six primary navigation tabs fit without horizontal scrolling. Laboratory has
 
 ## v0.10.2 Production release flow
 Production explains each lock (trial, seasonal limit, product name, quantity, price, capacity and cash). A valid draft can be officially blended directly in Production. If materials are missing but the full batch is affordable, an explicit Buy & Release action purchases exactly the shortage and launches atomically. The launch button commits the fixed batch without a browser confirmation popup; organic review and weekly sales are unchanged.
+
+## v0.11.0 Permanent material collection
+Raw ingredient quantities, purchases by volume, liquidation and shortage gates are removed. Sixteen starter materials are granted. Level and research make new types purchasable once, with provisional access prices (20 × per-ml cost + 15 × level above one, minimum 15 credits). Owned types never run out; trial fees and actual ingredient/solvent/packaging costs are paid automatically, with finished stock and COGS preserved. Legacy remaining raw book value converts once to cash and previously acquired or used materials stay owned. Existing save key, products, progress and seasonal caps are retained.

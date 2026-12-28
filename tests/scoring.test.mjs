@@ -2,7 +2,7 @@ import {setupCareerFixture} from "../src/dev-scenarios.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {INGREDIENTS,MATERIAL_SOURCES} from "../src/materials.mjs";
-import {createGame,evaluate,runTrial,availableMaterials,buyMaterial,segmentFit} from "../src/engine.mjs";
+import {createGame,evaluate,runTrial,availableMaterials,materialAccessPrice,buyMaterial,segmentFit} from "../src/engine.mjs";
 import {SEGMENTS} from "../src/config.mjs";
 const fresh=[{id:"lemon",layer:"top",ul:10000},{id:"clean_musk_accord",layer:"base",ul:10000}];
 const odd=[{id:"oud_accord",layer:"base",ul:10000},{id:"animalic_accord",layer:"heart",ul:5000},{id:"petrichor_accord",layer:"top",ul:5000}];
@@ -14,9 +14,9 @@ test("catalog schema: unique IDs, valid ranges, provenance keys",()=>{
  }
 });
 test("rare materials locked at start, buy after unlock",()=>{
- const s=createGame();assert.ok(availableMaterials(s).every(i=>i.unlockLevel===1));assert.equal(s.inventory.oud_accord,0);
- const before=structuredClone(s);assert.throws(()=>buyMaterial(s,"oud_accord",1000));assert.throws(()=>runTrial(s,odd));assert.deepEqual(s,before);
- setupCareerFixture(s,3);const cost=buyMaterial(s,"oud_accord",2000);assert.equal(cost,6.4);assert.equal(s.inventory.oud_accord,2000);
+ const s=createGame();assert.ok(availableMaterials(s).every(i=>i.unlockLevel===1));assert.ok(!s.materialCollection.includes("oud_accord"));
+ const before=structuredClone(s);assert.throws(()=>buyMaterial(s,"oud_accord"));assert.throws(()=>runTrial(s,odd));assert.deepEqual(s,before);
+ setupCareerFixture(s,3);const cost=buyMaterial(s,"oud_accord");assert.equal(cost,materialAccessPrice("oud_accord"));assert.ok(s.materialCollection.includes("oud_accord"));
 });
 test("perceived phases shift and normalized weights sum to one",()=>{
  const p=evaluate(fresh);assert.ok(p.phases.opening.facets.citrus>p.phases.drydown.facets.citrus);

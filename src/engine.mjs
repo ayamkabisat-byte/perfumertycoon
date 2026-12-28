@@ -2,15 +2,15 @@ import {RULES,INGREDIENTS,PACKAGING} from './config.mjs';
 import {scoreFormula} from './scoring.mjs';
 import {initMarket,initProductMarket,audienceFit,campaign,launchReviews,tickMarket,marketSnapshot} from './market.mjs';
 export {marketSnapshot};
-import {initEconomy,transact,purchaseRaw,rawCost,consumeRaw,packagingDiscount,checkCapacity,useCapacity,addFinished,sellFinished,settleUpkeep,facilityView} from './economy.mjs';
-export {financeView,facilityView,liquidateMaterial} from './economy.mjs';
+import {initEconomy,transact,rawCost,packagingDiscount,checkCapacity,useCapacity,addFinished,sellFinished,settleUpkeep,facilityView} from './economy.mjs';
+export {financeView,facilityView} from './economy.mjs';
 import {initProgression,capability,materialAccess,learnTrial,learnRelease,learnSales,learnMarketing,finishResearchWeek} from './progression.mjs';
 export {startResearch,researchCatalog,upgradeLab,downgradeLab,progressionView,materialInsight,trialFeedback,marketResearchReport} from './progression.mjs';
 const money=x=>Math.round(x*100)/100;
 const assert=(ok,msg)=>{if(!ok) throw new Error(msg)};
 export function createGame(seed=12345){
   assert(Number.isInteger(seed),'Seed must be integer');
-  const game={version:3,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,inventory:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,INGREDIENTS[i].unlockLevel===1?RULES.initialStockUl:0])),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
+  const game={version:3,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,materialCollection:Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
   initMarket(game);initProgression(game);initEconomy(game);return game;
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
@@ -33,16 +33,22 @@ export function evaluate(formula,blending=45){
   validateFormula(formula);
   return scoreFormula(formula,blending);
 }
-export function availableMaterials(s){
-  initProgression(s);return Object.values(INGREDIENTS).filter(i=>materialAccess(s,i.id));
+export function materialCatalog(s){
+ initProgression(s);initEconomy(s);
+ return Object.values(INGREDIENTS).map(i=>({...i,owned:s.materialCollection.includes(i.id),eligible:materialAccess(s,i.id),accessPrice:materialAccessPrice(i.id)}));
 }
-export function buyMaterial(s,id,ul){
-  initProgression(s);const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;
-  assert(i&&materialAccess(s,id),'Ingredient locked');
-  assert(Number.isSafeInteger(ul)&&ul>0,'Invalid purchase quantity');
-  const cost=money(ul/1000*i.cost);
-  assert(cost>0&&s.cash>=cost,'Insufficient cash or invalid purchase');
-  assert(Number.isSafeInteger((s.inventory[id]??0)+ul),"Inventory limit exceeded");purchaseRaw(s,id,ul,cost);return cost;
+export function materialAccessPrice(id){
+ const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;assert(i,'Unknown material');
+ return i.unlockLevel===1?0:Math.max(15,Math.round(i.cost*20+(i.unlockLevel-1)*15));
+}
+export function availableMaterials(s){return materialCatalog(s).filter(i=>i.owned);}
+export function buyMaterial(s,id){
+ initProgression(s);initEconomy(s);
+ assert(materialAccess(s,id),'Ingredient locked');
+ assert(!s.materialCollection.includes(id),'Ingredient already owned');
+ const cost=materialAccessPrice(id);assert(s.cash>=cost,'Insufficient cash');
+ transact(s,'material_access',{cash:-cost*100,expense:cost*100,details:{materialId:id}});
+ s.materialCollection.push(id);return cost;
 }
 export function materialRequirements(formula,volume,quantity=1){
   validateFormula(formula);
@@ -55,16 +61,18 @@ export function materialRequirements(formula,volume,quantity=1){
   }
   return used;
 }
-function ingredientCost(used){return Object.entries(used).reduce((a,[id,ul])=>a+ul/1000*INGREDIENTS[id].cost,0);}
-function afford(s,used,cost){
-  assert(s.cash>=cost,'Insufficient cash');
-  for(const [id,ul] of Object.entries(used))assert((s.inventory[id]??0)>=ul,'Insufficient stock: '+id);
-}
 function consume(s,used,cashCost,type,productId=null){
-  afford(s,used,cashCost);
-  const raw=consumeRaw(s,used),cash=Math.round(cashCost*100);
-  transact(s,type,{cash:-cash,expense:type==='trial'?raw+cash:0,productId,details:{rawCost:raw}});
-  return raw+cash;
+ initEconomy(s);
+ for(const id of Object.keys(used))assert(s.materialCollection.includes(id),'Ingredient not owned: '+id);
+ const raw=rawCost(used),cash=Math.round(cashCost*100)+raw;
+ assert(Math.round(s.cash*100)>=cash,'Insufficient cash');
+ transact(s,type,{cash:-cash,expense:type==='trial'?cash:0,productId,details:{rawCost:raw}});
+ return cash;
+}
+export function quoteTrial(formula){
+ const used=materialRequirements(formula,RULES.trialMl);
+ const fees=money(RULES.trialFee+RULES.trialMl*(1-RULES.concentration)*RULES.solventCostPerMl);
+ return {used,fees,cashCost:money(fees+rawCost(used)/100)};
 }
 const seasonKey=s=>Math.floor(s.week/RULES.weeksPerSeason);
 export function runTrial(s,formula){
@@ -72,11 +80,11 @@ export function runTrial(s,formula){
   const current=s.trials.filter(t=>t.season===seasonKey(s)&&t.project===s.releases);
   assert(current.length<career(s).trials,'Trial budget exhausted for this project');
   validateFormula(formula);
-  for(const x of formula)assert(materialAccess(s,x.id),'Ingredient locked: '+x.id);
-  const used=materialRequirements(formula,RULES.trialMl);
-  const cashCost=money(RULES.trialFee+RULES.trialMl*(1-RULES.concentration)*RULES.solventCostPerMl);
+  initEconomy(s);
+  for(const x of formula)assert(s.materialCollection.includes(x.id),'Ingredient not owned: '+x.id);
+  const {used,fees,cashCost}=quoteTrial(formula);
   const profile=evaluate(formula,career(s).blending);
-  const cost=consume(s,used,cashCost,"trial")/100;
+  const cost=consume(s,used,fees,"trial")/100;
   const t={id:'T'+(s.trials.length+1),season:seasonKey(s),project:s.releases,formula:structuredClone(formula),profile,cost,cashCost,status:'candidate'};
   s.trials.push(t);learnTrial(s,t);return t;
 }
@@ -94,18 +102,15 @@ export function quoteProduction(formula,opts,s=null){
   const discount=packagingDiscount(s,quantity);
   const solvent=money(volume*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
   const packaging=money(quantity*componentCost*(1-discount.total));
-  const cashCost=money(solvent+packaging);
-  const available=s&&Object.entries(used).every(([id,ul])=>(s.inventory[id]??0)>=ul);
-  const raw=available?rawCost(s,used)/100:money(ingredientCost(used));
-  const cost=money(raw+cashCost);
-  const shortages=s?Object.fromEntries(Object.entries(used).filter(([id,ul])=>(s.inventory[id]??0)<ul).map(([id,ul])=>[id,ul-(s.inventory[id]??0)])):null;
-  const missingMaterialCost=s?money(Object.entries(shortages).reduce((n,[id,ul])=>n+money(ul/1000*INGREDIENTS[id].cost),0)):null;
+  const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=money(raw+fees);
+  if(s)initEconomy(s);
+  const missingMaterials=s?Object.keys(used).filter(id=>!s.materialCollection.includes(id)):[];
   const capacity=s?facilityView(s):null;
   const expectedRevenue=Number.isFinite(opts.price)&&money(opts.price)>0&&opts.price<=10000?money(quantity*money(opts.price)):null;
-  return {cost,cashCost,rawCost:raw,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,estimatedRaw:!available,
-    capacity,capacityRequired:volume/50*quantity,shortages,missingMaterialCost,
-    fundingNeeded:s?money(cashCost+missingMaterialCost):null,
-    canProduceNow:s?available&&capacity.remaining>=volume/50*quantity&&s.cash>=cashCost&&career(s).volumes.includes(volume):null,
+  return {cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
+    capacity,capacityRequired:volume/50*quantity,missingMaterials,
+    fundingNeeded:s?cost:null,
+    canProduceNow:s?missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null||money(opts.price)<=0?null:Math.ceil(cost/money(opts.price))};
 }
@@ -125,7 +130,7 @@ export function launch(s,trialId,opts){
   const capacity=checkCapacity(s,opts.volume,opts.quantity);
   const q=quoteProduction(t.formula,opts,s);
   const id='P'+(s.products.length+1);
-  const value=consume(s,q.used,q.cashCost,'production',id);
+  const value=consume(s,q.used,q.fees,'production',id);
   useCapacity(s,capacity);
   for(const candidate of s.trials)if(candidate.season===seasonKey(s)&&candidate.project===s.releases&&candidate.status==='candidate')candidate.status='archived';
   s.releases++;t.status='released';
@@ -142,7 +147,7 @@ export function restock(s,id,quantity){
   assert(career(s).volumes.includes(p.volume),'Volume locked');
   const capacity=checkCapacity(s,p.volume,quantity);
   const q=quoteProduction(p.formula,{volume:p.volume,quantity,components:p.components},s);
-  const value=consume(s,q.used,q.cashCost,'production',p.id);useCapacity(s,capacity);
+  const value=consume(s,q.used,q.fees,'production',p.id);useCapacity(s,capacity);
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }
 export function advanceWeek(s){

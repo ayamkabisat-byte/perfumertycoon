@@ -1,17 +1,16 @@
 // Ordinary gameplay, identical seed and formula: cautious vs large inventory bet.
-import {createGame,runTrial,launch,advanceWeek,quoteProduction,buyMaterial,financeView,restock,promote} from './engine.mjs';
+import {createGame,runTrial,launch,advanceWeek,quoteProduction,financeView,restock,promote} from './engine.mjs';
 const formula=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];
 const components={bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'};
 function play(quantity,price){
  const s=createGame(42),t=runTrial(s,formula),opts={name:'First Light',volume:50,quantity,price,components};
- function stock(q){for(const [id,ul] of Object.entries(q.shortages))buyMaterial(s,id,ul);}
- stock(quoteProduction(formula,opts,s));const launchQuote=quoteProduction(formula,opts,s),p=launch(s,t.id,opts);
+ const launchQuote=quoteProduction(formula,opts,s),p=launch(s,t.id,opts);
  promote(s,p.id,'community');
  const weeks=[];
  for(let i=0;i<26;i++){
   if(p.stock<5&&p.demand>=3){
    const batch=quantity,q=quoteProduction(formula,{...opts,quantity:batch},s);
-   if(s.cash>=q.fundingNeeded+150&&q.capacity.remaining>=batch){stock(q);restock(s,p.id,batch);}
+   if(s.cash>=q.fundingNeeded+150&&q.capacity.remaining>=batch){restock(s,p.id,batch);}
   }
   const r=advanceWeek(s);if(s.week%13===0)weeks.push({week:s.week,cash:s.cash,sold:p.sold,stock:p.stock,missed:p.unmetDemand,netProfit:financeView(s).netProfit});
  }

@@ -5,15 +5,28 @@ const credits=n=>n/100;
 const assert=(ok,m)=>{if(!ok)throw Error(m);};
 const nominal=(id,ul)=>cents(ul/1000*INGREDIENTS[id].cost);
 export function initEconomy(s){
- if(s.economy)return s.economy;
- // Opening snapshot, including granted starting stock; legacy costs are best estimates.
- s.economy={version:1,openingWeek:s.week,openingCash:cents(s.cash),
-  rawValue:Object.fromEntries(Object.entries(s.inventory).filter(([id])=>Object.hasOwn(INGREDIENTS,id)).map(([id,ul])=>[id,nominal(id,ul)])),
-  ledger:[],arrears:0,capacityWeek:s.week,capacityUsed:0};
- for(const p of s.products){
-  p.inventoryValue=cents(p.stock*p.unitCost);p.accountedRevenue=0;p.costOfSales=0;
+ if(!s.economy){
+  s.economy={version:1,openingWeek:s.week,openingCash:cents(s.cash),
+   rawValue:Object.fromEntries(Object.entries(s.inventory??{}).filter(([id])=>Object.hasOwn(INGREDIENTS,id)).map(([id,ul])=>[id,nominal(id,ul)])),
+   ledger:[],arrears:0,capacityWeek:s.week,capacityUsed:0};
+  for(const p of s.products){p.inventoryValue=cents(p.stock*p.unitCost);p.accountedRevenue=0;p.costOfSales=0;}
  }
- return s.economy;
+ const e=s.economy;
+ if(!Array.isArray(s.materialCollection)){
+  const owned=new Set(Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id));
+  for(const [id,ul] of Object.entries(s.inventory??{}))if(Object.hasOwn(INGREDIENTS,id)&&ul>0)owned.add(id);
+  for(const x of e.ledger)if(x.type==='material_purchase'&&Object.hasOwn(INGREDIENTS,x.materialId))owned.add(x.materialId);
+  for(const t of [...(s.trials??[]),...s.products])for(const x of t.formula??[])if(Object.hasOwn(INGREDIENTS,x.id))owned.add(x.id);
+  s.materialCollection=[...owned];
+ }
+ // Old raw inventory is converted once at book value; finished product stock is untouched.
+ if(e.version<2){
+  const value=Object.values(e.rawValue??{}).reduce((a,b)=>a+b,0);
+  if(value>0){s.cash=credits(cents(s.cash)+value);e.ledger.push({week:s.week,type:'material_migration',cash:value,income:0,expense:0,productId:null});}
+  e.version=2;
+ }
+ delete s.inventory;delete e.rawValue;
+ return e;
 }
 export function transact(s,type,{cash=0,income=0,expense=0,productId=null,details={}}={}){
  const e=initEconomy(s);
@@ -25,36 +38,7 @@ export function transact(s,type,{cash=0,income=0,expense=0,productId=null,detail
 export function spend(s,type,amount,details={},capital=false){
  const n=cents(amount);return transact(s,type,{cash:-n,expense:capital?0:n,details});
 }
-export function rawCost(s,used){
- const e=initEconomy(s);let n=0;
- for(const [id,ul] of Object.entries(used)){
-  const stock=s.inventory[id]??0;
-  assert(stock>=ul,'Insufficient stock: '+id);
-  n+=ul===stock?(e.rawValue[id]??0):Math.round((e.rawValue[id]??0)*ul/stock);
- }
- return n;
-}
-export function consumeRaw(s,used){
- const e=initEconomy(s),total=rawCost(s,used);
- for(const [id,ul] of Object.entries(used)){
-  const stock=s.inventory[id],value=e.rawValue[id]??0;
-  e.rawValue[id]=value-(ul===stock?value:Math.round(value*ul/stock));s.inventory[id]-=ul;
- }
- return total;
-}
-export function purchaseRaw(s,id,ul,cost){
- const e=initEconomy(s),n=cents(cost);
- transact(s,'material_purchase',{cash:-n,details:{materialId:id,ul}});
- e.rawValue[id]=(e.rawValue[id]??0)+n;s.inventory[id]=(s.inventory[id]??0)+ul;
-}
-export function liquidateMaterial(s,id,ul){
- assert(Object.hasOwn(INGREDIENTS,id)&&Number.isSafeInteger(ul)&&ul>0,'Invalid liquidation');
- const value=rawCost(s,{[id]:ul}), proceeds=Math.floor(value*ECONOMY.liquidationRate);
- assert(proceeds>0,'Stock value too small');
- consumeRaw(s,{[id]:ul});
- transact(s,'material_liquidation',{cash:proceeds,income:proceeds,expense:value,details:{materialId:id,ul}});
- return credits(proceeds);
-}
+export function rawCost(used){return Object.entries(used).reduce((n,[id,ul])=>n+nominal(id,ul),0);}
 export function facilityView(s){
  const e=initEconomy(s),tier=s.progression?.labTier??1,f=ECONOMY.facilities[tier-1];
  const used=e.capacityWeek===s.week?e.capacityUsed:0;
@@ -105,7 +89,7 @@ export function financeView(s,{fromWeek}={}){
  return {cash:s.cash,openingWeek:e.openingWeek,openingCash:credits(e.openingCash),cashFlow:credits(sum(entries,'cash')),
   revenue:credits(revenue),cogs:credits(cogs),grossProfit:credits(revenue-cogs),
   netProfit:credits(sum(entries,'income')-sum(entries,'expense')),
-  rawInventory:credits(Object.values(e.rawValue).reduce((a,b)=>a+b,0)),
+  
   finishedInventory:credits(s.products.reduce((n,p)=>n+p.inventoryValue,0)),
   arrears:credits(e.arrears),lowCash:s.cash<ECONOMY.lowCashWarning,facility:facilityView(s),
   categories:Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([a,b])=>[a,credits(b)]))])),

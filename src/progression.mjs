@@ -127,7 +127,7 @@ export function downgradeLab(s){
 }
 export function progressionView(s){
  const p=initProgression(s),tier=CAREER_TIERS.find(t=>t.level===s.level)??CAREER_TIERS[0],next=CAREER_TIERS.find(t=>t.level===s.level+1);
- return {level:s.level,title:tier.name,xp:p.xp,nextXP:next?.xp??null,rp:p.rp,skills:{...p.skills},lab:{...playerLab(s)},capabilities:capability(s),research:{completed:[...p.completed],active:p.active?{...p.active}:null},materialCount:Object.keys(INGREDIENTS).filter(id=>materialAccess(s,id)).length};
+ return {level:s.level,title:tier.name,xp:p.xp,nextXP:next?.xp??null,rp:p.rp,skills:{...p.skills},lab:{...playerLab(s)},capabilities:capability(s),research:{completed:[...p.completed],active:p.active?{...p.active}:null},materialCount:(initEconomy(s),s.materialCollection.length)};
 }
 const band=n=>n>=75?"High":n>=45?"Medium":"Low";
 export function materialInsight(s,id){

@@ -144,3 +144,8 @@ html,body,#app{height:100%;overflow:hidden}body{background:#263833}
 .lab-heading-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .lab-heading-actions button{white-space:nowrap}
 @media(max-width:380px){.nav{gap:2px;padding-inline:3px}.nav .nav-game{font-size:.59rem}.lab-heading-actions button{font-size:.68rem;padding-inline:6px}}
+
+/* Material collection replaces raw stock management. */
+.collection-grid{display:grid;gap:6px;margin-top:8px}
+.collection-tile{min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid #d4c7ad;background:#f9f0db;border-radius:8px}
+.collection-icon{font-size:1.6rem;text-align:center}.collection-tile strong{font-size:.85rem;overflow-wrap:anywhere}.collection-tile p{font-size:.7rem}.collection-tile.locked{opacity:.7}.collection-tile.owned{background:#eef0df}

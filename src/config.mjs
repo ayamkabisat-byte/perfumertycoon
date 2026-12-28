@@ -2,7 +2,7 @@
 export const RULES = Object.freeze({
   initialCash: 3500, referenceMl: 100, trialMl: 5, concentration: 0.20,
   weeksPerSeason: 13, seasons: ["Spring","Summer","Fall","Winter"],
-  stepUl: 500, initialStockUl: 150000, solventCostPerMl: 0.08,
+  stepUl: 500, solventCostPerMl: 0.08,
   trialFee: 8, awarenessDecay: 0.94, jokerBaseChance: 0.055, jokerCooldown: 4,
   progression: [
     {level:1, trials:1, releases:1, blending:45, volumes:[50]},

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame,runTrial,launch,advanceWeek,career,availableMaterials,buyMaterial,upgradeLab,startResearch,researchCatalog,progressionView,materialInsight,trialFeedback,marketResearchReport,promote} from "../src/engine.mjs";
+import {createGame,runTrial,launch,advanceWeek,career,availableMaterials,materialCatalog,buyMaterial,upgradeLab,startResearch,researchCatalog,progressionView,materialInsight,trialFeedback,marketResearchReport,promote} from "../src/engine.mjs";
 import {CAREER_TIERS,LABS,RESEARCH,LEARNING} from "../src/progression-config.mjs";
 import {INGREDIENTS} from "../src/materials.mjs";
 import {setupCareerFixture} from "../src/dev-scenarios.mjs";
@@ -37,10 +37,10 @@ test("natural progression: successful trial, launch, sales, second season unlock
  advance(s,12);runTrial(s,second);launch(s,s.trials.at(-1).id,{...opts,name:"Second"});
  assert.ok(s.level>=2);assert.equal(career(s).trials,1);assert.equal(progressionView(s).lab.tier,1);
  upgradeLab(s);assert.equal(career(s).trials,2);assert.equal(progressionView(s).lab.tier,2);
- assert.equal(availableMaterials(s).length,16);assert.throws(()=>buyMaterial(s,"hinoki_accord",1000));
- startResearch(s,"tea_woods");advance(s,1);assert.throws(()=>buyMaterial(s,"hinoki_accord",1000));
- advance(s,1);assert.ok(availableMaterials(s).some(i=>i.id==="hinoki_accord"));assert.equal(s.inventory.hinoki_accord,0);buyMaterial(s,"hinoki_accord",1000);
- assert.equal(s.inventory.hinoki_accord,1000);
+ assert.equal(availableMaterials(s).length,16);assert.throws(()=>buyMaterial(s,"hinoki_accord"));
+ startResearch(s,"tea_woods");advance(s,1);assert.throws(()=>buyMaterial(s,"hinoki_accord"));
+ advance(s,1);assert.ok(materialCatalog(s).some(i=>i.id==="hinoki_accord"&&i.eligible&&!i.owned));buyMaterial(s,"hinoki_accord");
+ assert.ok(availableMaterials(s).some(i=>i.id==="hinoki_accord"));
 });
 test("research requires level, prerequisites, slot, points, money and lab; failed action atomic",()=>{
  const s=createGame();const copy=structuredClone(s);
@@ -79,12 +79,12 @@ test("market intelligence requires completed research and exposes summarized tre
 });
 test("level alone is not research access; master rare materials still need project",()=>{
  const s=createGame();setupCareerFixture(s,5);s.progression.completed=s.progression.completed.filter(x=>x!=="rare_materials");s.progression.rp=100;
- assert.throws(()=>buyMaterial(s,"orris_butter",1000));startResearch(s,"rare_materials");advance(s,4);assert.throws(()=>buyMaterial(s,"orris_butter",1000));advance(s,1);assert.ok(availableMaterials(s).some(x=>x.id==="orris_butter"));
+ assert.throws(()=>buyMaterial(s,"orris_butter"));startResearch(s,"rare_materials");advance(s,4);assert.throws(()=>buyMaterial(s,"orris_butter"));advance(s,1);assert.ok(materialCatalog(s).some(x=>x.id==="orris_butter"&&x.eligible&&!x.owned));buyMaterial(s,"orris_butter");assert.ok(availableMaterials(s).some(x=>x.id==="orris_butter"));
 });
 test("upgrade does not recalculate historic trial quality",()=>{
  const s=createGame();const t=runTrial(s,base),q=t.profile.quality;setupCareerFixture(s,2);assert.ok(career(s).blending>=58);assert.equal(t.profile.quality,q);
 });
 test("former v0.3 saves migrate access without losing product and known level",()=>{
  const s=createGame();s.version=2;s.level=3;delete s.progression;
- const view=progressionView(s);assert.equal(view.level,3);assert.equal(view.lab.tier,3);assert.ok(availableMaterials(s).some(x=>x.id==="oud_accord"));assert.equal(s.version,3);
+ const view=progressionView(s);assert.equal(view.level,3);assert.equal(view.lab.tier,3);assert.ok(materialCatalog(s).some(x=>x.id==="oud_accord"&&x.eligible));assert.equal(s.version,3);
 });

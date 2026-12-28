@@ -5,7 +5,7 @@ const seed=Number(process.argv[2]??42),s=createGame(seed);
 setupCareerFixture(s,3); // developer-only test scenario; experience progression not yet implemented.
 const components={bottles:"basic50",caps:"plastic",labels:"paper",sprayers:"basic",boxes:"none"};
 const fresh=launch(s,runTrial(s,[{id:"lemon",layer:"top",ul:10000},{id:"clean_musk_accord",layer:"base",ul:10000}]).id,{name:"Daybreak",volume:50,quantity:24,price:23,components});
-for(const id of ["oud_accord","animalic_accord","petrichor_accord"])buyMaterial(s,id,65000);
+for(const id of ["oud_accord","animalic_accord","petrichor_accord"])buyMaterial(s,id);
 const odd=launch(s,runTrial(s,[{id:"oud_accord",layer:"base",ul:10000},{id:"animalic_accord",layer:"heart",ul:5000},{id:"petrichor_accord",layer:"top",ul:5000}]).id,{name:"After the Rain",volume:50,quantity:12,price:39,components});
 promote(s,fresh.id,"social");
 promote(s,odd.id,"community");
