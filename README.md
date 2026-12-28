@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.13.0
+# Perfume Tycoon — v0.13.1
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -82,3 +82,7 @@ Time advances automatically at 12, 6 or 3 seconds per week. The footer has pause
 ## v0.13.0 Mobile workbench
 
 The Racik screen keeps the perfumer, beaker, volume and dose controls in view. Tap Formula to adjust any layer or use a sample. Swipe the ingredient shelf or use the arrow buttons. The notebook holds trial results and the formula archive. Production separates packaging design from pricing and batch release. Existing saves, simulation rules and registered packaging artwork are unchanged. Run npm test and npm run build. Check the workspace at 320 × 640, 360 × 740 and desktop widths. Short windows allow scrolling to preserve access to controls.
+
+## v0.13.1 Compact batch form
+
+Show the trial selector only when there are multiple candidates. Expand the selected trial summary to read the formula. Keep the release action visible while entering a price. Added regression coverage for swipe direction and changing trial selection.
