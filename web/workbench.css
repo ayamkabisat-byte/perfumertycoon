@@ -189,3 +189,6 @@
 @media(min-width:650px) and (min-height:620px){
  .atelier .bench-mixer{width:min(31cqw,26cqh)}
 }
+.office-scene .office-bench{bottom:2.4%;gap:5px;padding:4px 6px}
+.office-scene .office-bench button{padding:5px 2px;font-size:clamp(.76rem,4.1cqw,.93rem);min-height:44px;white-space:nowrap}
+.office-scene .office-bench .gold-key{flex:1.35}

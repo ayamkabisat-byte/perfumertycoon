@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.1
+# Perfume Tycoon — v0.14.2
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -94,3 +94,7 @@ Tap the mixer in Racik to inspect the beaker and replay the motion without spend
 ## v0.14.1 Bench spacing
 
 Move the nameplate above the mixer on the Studio screen. Leave more room for the perfumer on short portrait screens.
+
+## v0.14.2 Small Studio controls
+
+Keep the Studio launch controls on one line below the equipment on 320px phones.
