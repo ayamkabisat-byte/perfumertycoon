@@ -63,3 +63,6 @@ One ingredient tray owns note tabs, dosage, ingredient selection, active-layer r
 
 ## v0.10.1 Production navigation fix
 All six primary navigation tabs fit without horizontal scrolling. Laboratory has a direct Production shortcut; older save files with incomplete packaging fields are migrated without resetting progress. Versioned stylesheet and app URLs force a fresh UI load.
+
+## v0.10.2 Production release flow
+Production explains each lock (trial, seasonal limit, product name, quantity, price, capacity and cash). A valid draft can be officially blended directly in Production. If materials are missing but the full batch is affordable, an explicit Buy & Release action purchases exactly the shortage and launches atomically. The launch button commits the fixed batch without a browser confirmation popup; organic review and weekly sales are unchanged.

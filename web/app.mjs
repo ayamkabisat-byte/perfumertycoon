@@ -182,6 +182,27 @@ return `<section class="lab-play"><div class="between lab-heading"><h2>Laborator
 <details class="card drawer"><summary>Formula Book</summary>${G().trials.filter(t=>t.status!=='candidate').slice().reverse().map(t=>`<details><summary>${t.id} · ${esc(t.status)} · Musim ${t.season+1}</summary><p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p>${btn('Salin ke draft','copy',`data-id="${t.id}"`,'secondary small')}</details>`).join('')||'<p>Formula lama akan muncul setelah rilis atau pergantian musim.</p>'}</details>`;}
 function shop(){const av=E.availableMaterials(G());return head('Material Shop','Beli bahan baku sesuai kebutuhan, bukan sekadar memenuhi gudang.')+`<section class="card"><div class="between"><h3>Material tersedia</h3>${pill(av.length+'/44')}</div>${av.map(m=>{const insight=E.materialInsight(G(),m.id);return `<div class="line"><div class="stockrow"><div><strong>${esc(m.name)}</strong><p>${num(G().inventory[m.id]/1000)} ml · ${money(m.cost*10)}/10 ml</p></div><input id="buy-${m.id}" aria-label="Jumlah ml ${esc(m.name)}" type="number" min=".5" max="10000" step=".5" value="10">${btn('Beli','buy',`data-id="${m.id}"`,'secondary')}</div><details><summary>Info & jual stok</summary><p>${esc(m.type)} · ${esc(m.family)} · Mastery ${insight.mastery}</p>${insight.facets?`<p>${esc(insight.facets.join(', '))} · Volatility ${insight.volatility} · Persistence ${insight.persistence}</p>`:''}${insight.diffusion?`<p>Diffusion ${insight.diffusion} · Rarity ${insight.rarity}</p>`:''}<div class="inline"><label>Jual (ml)<input id="sell-${m.id}" type="number" min=".5" step=".5" value="10"></label>${btn('Jual stok','sell',`data-id="${m.id}"`,'ghost')}</div><p>Likuidasi mengembalikan 50% nilai stok.</p></details></div>`;}).join('')}</section>`;}
 function quoteMarkup(q){return `<div class="metrics">${metric('HPP per botol',money(q.unitCost))}${metric('Total HPP',money(q.cost))}${metric('Kas produksi',money(q.cashCost))}${metric('Beli bahan kurang',money(q.missingMaterialCost))}${metric('Kebutuhan kas',money(q.fundingNeeded))}${metric('Laba jika sold out',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Kapasitas: ${q.capacityRequired} dari ${q.capacity.remaining} unit · Break-even: ${q.breakEvenUnits??'—'} botol (HPP batch).</p>${Object.keys(q.shortages).length?`<div class="status warning">Bahan kurang: ${Object.entries(q.shortages).map(([id,ul])=>esc(name(id))+' '+num(ul/1000)+' ml').join(', ')}.</div>`:''}${q.capacityRequired>q.capacity.remaining?'<div class="status warning">Kapasitas minggu ini tidak mencukupi.</div>':''}`;}
+// The release action uses the same readiness decision as its visible status.
+function releaseReadiness(t,o,q){
+ const g=G(),c=E.career(g);
+ if(g.releases>=c.releases)return {code:'season',message:'Kuota rilis musim ini habis. Rilis berikutnya tersedia dalam '+(RULES.weeksPerSeason-g.week%RULES.weeksPerSeason)+' minggu.'};
+ if(!t)return {code:'trial',message:'Belum ada trial resmi. Test Blend hanya simulasi; lakukan Blend resmi untuk produksi.'};
+ if(!o.name.trim())return {code:'name',message:'Isi nama parfum terlebih dahulu.'};
+ if(!Number.isSafeInteger(o.quantity)||o.quantity<1||o.quantity>640)return {code:'quantity',message:'Jumlah botol harus bilangan bulat 1–640.'};
+ if(!q||q.expectedRevenue===null)return {code:'price',message:'Isi harga jual 1–10000 kredit dan pastikan kemasan valid.'};
+ if(q.capacityRequired>q.capacity.remaining)return {code:'capacity',message:'Kapasitas minggu ini kurang. Maksimal '+Math.floor(q.capacity.remaining/(o.volume/50))+' botol untuk ukuran ini.'};
+ if(g.cash<q.fundingNeeded)return {code:'cash',message:'Kredit tidak cukup. Dibutuhkan '+money(Math.ceil(q.fundingNeeded))+' kredit (termasuk bahan kurang). Kurangi jumlah botol atau pilih kemasan lain.'};
+ if(Object.keys(q.shortages).length)return {code:'buy',message:'Stok bahan kurang, tetapi kredit cukup. Beli bahan dan langsung rilis batch.',ready:true};
+ if(!q.canProduceNow)return {code:'invalid',message:'Produksi belum memenuhi syarat. Periksa kemasan dan stok.'};
+ return {code:'ready',message:'Siap rilis. Harga dan jumlah botol akan dikunci.',ready:true};
+}
+function productionTrial(t){
+ if(t)return '<div class="status ready">Formula siap produksi · '+esc(t.id)+' · '+esc(E.trialFeedback(G(),t).reaction)+'</div>';
+ const state=blendReadiness();
+ if(state.code==='season')return '<div class="status warning">'+esc(state.message)+'</div>';
+ return '<section class="card"><strong>Formula produksi</strong><p>Desain boleh dicoba sekarang. Test Blend tidak membuat trial resmi.</p><p>'+esc(state.message)+'</p>'+
+ (state.code==='ready'?btn('Blend resmi (1 trial)','trial','','gold-key block'):btn(state.code==='stock'?'Beli bahan trial':'Ke Laboratory','nav','data-tab="'+(state.code==='stock'?'shop':'lab')+'"','secondary block'))+'</section>';
+}
 function production(){
  const t=selectedTrial(),o=data.opts,c=E.career(G());
  if(!E.packagingAccess(G(),'bottles',o.components.bottles)){o.components.bottles='basic50';o.volume=50;}
@@ -190,13 +211,14 @@ function production(){
  for(const kind of ['sprayers','boxes'])if(!E.packagingAccess(G(),kind,o.components[kind]))o.components[kind]=defaults().components[kind];
  o.volume=PACKAGING.bottles[o.components.bottles].volume;
  let q;if(t)try{q=E.quoteProduction(t.formula,o,G());}catch{}
- return head('Production','Rancang botol, identitas dan batch.')+`<section class="card packaging-designer"><div class="designer-preview"><div class="bottle-stage">${bottle(o)}</div><div class="titlegroup"><h3 id="preview-name">${esc(o.name||'Parfum belum dinamai')}</h3><p>${esc(data.brand)} · EDP ${o.volume} ml</p></div></div>
+ const ready=releaseReadiness(t,o,q);
+ return head('Production','Rancang botol, identitas dan batch.')+productionTrial(t)+`<section class="card packaging-designer"><div class="designer-preview"><div class="bottle-stage">${bottle(o)}</div><div class="titlegroup"><h3 id="preview-name">${esc(o.name||'Parfum belum dinamai')}</h3><p>${esc(data.brand)} · EDP ${o.volume} ml</p></div></div>
  ${packagingPicker(o)}
  <label>Nama parfum<input data-field="name" maxlength="80" value="${esc(o.name)}" placeholder="Nama parfum"></label>
  <div class="grid">${['boxes'].map(kind=>`<label>${categories[kind]}${select(Object.entries(PACKAGING[kind]).map(([id,v])=>[id,(componentNames[id]??id)+' · '+money(v.cost*10)+'/10 pcs']),o.components[kind],`data-component="${kind}"`)}</label>`).join('')}</div>
  ${t?`<label>Trial${select(candidates().map(x=>[x.id,x.id+' · '+E.trialFeedback(G(),x).reaction]),t.id,'data-field="trialId"')}</label>`:''}
  <div class="grid"><label>Jumlah botol<input data-field="quantity" type="number" min="1" max="640" value="${o.quantity}"></label><label>Harga jual (kredit)<input data-field="price" type="number" min="1" max="10000" step="1" value="${Math.round(o.price)}"></label></div></section>
- <section class="card" id="quote-panel"><h3>Estimasi produksi</h3>${!t?`<p>Desain boleh dicoba sekarang. Jalankan trial resmi untuk membuka produksi.</p>${btn('Ke Laboratory','nav','data-tab="lab"','secondary')}`:q?quoteMarkup(q):'<div class="status warning">Jumlah produksi atau kemasan tidak valid.</div>'}${q&&Object.keys(q.shortages).length?btn('Beli bahan yang kurang','buy-shortages','','secondary',G().cash<q.missingMaterialCost):''}${btn('Produksi & rilis','launch','','block',!t||!o.name.trim()||!q?.canProduceNow||q.expectedRevenue===null||G().releases>=c.releases)}<p>Biaya kas tidak termasuk bahan yang sudah tersedia. Estimasi bukan jaminan penjualan.</p></section>`;
+ <section class="card" id="quote-panel"><h3>Estimasi produksi</h3>${q?quoteMarkup(q):''}<div class="status ${ready.ready?'ready':'warning'}" role="status">${esc(ready.message)}</div>${btn(ready.code==='buy'?'Beli bahan & rilis':'Produksi & rilis','launch','','gold-key block',!ready.ready)}<p>Biaya kas tidak termasuk bahan yang sudah tersedia. Estimasi bukan jaminan penjualan.</p></section>`;
 }
 const reviewerName=id=>INFLUENCERS.find(i=>i.id===id)?.name??pretty(id);
 const reviewScore=n=>num(n/10);
@@ -233,7 +255,7 @@ function render({resetScroll=false,anchor=null}={}){
  const expanded=Array.from(oldDetails).map(d=>d.open);
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s),fac=E.facilityView(s);
- app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.10.1</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
+ app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.10.2</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>id!=='office').map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${({lab:'⚗',shop:'▣',production:'▤',catalog:'▥',market:'▰',research:'✦'})[id]}</span><span>${id==='shop'?'Inventory':label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}">${!storageOK?'<div class="status warning">Autosave tidak tersedia pada sesi ini.</div>':''}${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
@@ -289,7 +311,7 @@ case 'choose':data.trialId=id;setNotice('');go('production');break;
 case 'buy':mutate(()=>E.buyMaterial(G(),id,readMl('buy-'+id)),cost=>'Pembelian berhasil: '+money(cost)+' kredit.');break;
 case 'sell':if(confirm('Jual bahan baku dengan 50% nilai stok?'))mutate(()=>E.liquidateMaterial(G(),id,readMl('sell-'+id)),cost=>'Stok terjual: '+money(cost)+' kredit.');break;
 case 'buy-shortages':mutate(()=>buyShortages(currentQuote()),'Bahan yang kurang telah dibeli.');break;
-case 'launch':if(!confirm('Rilis batch ini? Harga dan jumlah produksi akan dikunci setelah rilis.'))break;mutate(()=>{const t=selectedTrial();const p=E.launch(G(),t.id,data.opts);releaseReveal=p.id;data.opts=defaults();data.trialId=null;data.draft=[];data.tab='catalog';return p;},'');break;
+case 'launch':mutate(()=>{const t=selectedTrial();let q;if(t)try{q=currentQuote();}catch{}const ready=releaseReadiness(t,data.opts,q);if(!ready.ready)throw Error(ready.message);if(ready.code==='buy')buyShortages(q);const p=E.launch(G(),t.id,data.opts);releaseReveal=p.id;data.opts=defaults();data.trialId=null;data.draft=[];data.tab='catalog';return p;},'');break;
 case 'release-close':releaseReveal=null;setNotice('');render();break;
 case 'research':mutate(()=>E.startResearch(G(),id),'Riset dimulai. Majukan waktu untuk menyelesaikannya.');break;
 case 'upgrade':mutate(()=>E.upgradeLab(G()),'Fasilitas berhasil ditingkatkan.');break;
