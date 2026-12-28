@@ -104,3 +104,20 @@ test('overpricing depresses demand and does not change technical quality',()=>{
  assert.ok(a.results[0].demand>b.results[0].demand);
  assert.deepEqual(s.products[0].profile,other.products[0].profile);
 });
+test('integer charges match preview, cash ledger and profit across every starter batch size',()=>{
+ for(let quantity=1;quantity<=40;quantity++){
+  const s=createGame(456),before=s.cash,quote=quoteTrial(f),t=runTrial(s,f);
+  assert.ok(Number.isInteger(quote.cashCost));assert.equal(before-s.cash,quote.cashCost);
+  const options={...opts,quantity},q=quoteProduction(f,options,s),cash=s.cash;
+  assert.ok(Number.isInteger(q.cost));const p=launch(s,t.id,options);
+  assert.equal(cash-s.cash,q.cost);assert.equal(p.inventoryValue,q.cost*100);
+  assert.equal(sellFinished(s,p,quantity).grossProfit,q.grossProfitIfSoldOut);
+ }
+});
+test('underfunded production and fractional prices cannot debit or consume a trial',()=>{
+ const {s,t}=game(),q=quoteProduction(f,opts,s);
+ s.cash=q.cost-1;const before=structuredClone(s);
+ assert.throws(()=>launch(s,t.id,opts),/cash/);assert.deepEqual(s,before);
+ s.cash=q.cost;assert.throws(()=>launch(s,t.id,{...opts,price:12.2}),/price/);
+ assert.equal(launch(s,t.id,opts).stock,opts.quantity);assert.equal(s.cash,0);
+});

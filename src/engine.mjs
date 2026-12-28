@@ -61,10 +61,12 @@ export function materialRequirements(formula,volume,quantity=1){
   }
   return used;
 }
-function consume(s,used,cashCost,type,productId=null){
+// Round the entire in-game charge once. Quotes and debits share the same amount.
+const charge=(used,fees)=>Math.round((rawCost(used)+Math.round(fees*100))/100);
+function consume(s,used,fees,type,productId=null){
  initEconomy(s);
  for(const id of Object.keys(used))assert(s.materialCollection.includes(id),'Ingredient not owned: '+id);
- const raw=rawCost(used),cash=Math.round(cashCost*100)+raw;
+ const raw=rawCost(used),cash=charge(used,fees)*100;
  assert(Math.round(s.cash*100)>=cash,'Insufficient cash');
  transact(s,type,{cash:-cash,expense:type==='trial'?cash:0,productId,details:{rawCost:raw}});
  return cash;
@@ -72,7 +74,7 @@ function consume(s,used,cashCost,type,productId=null){
 export function quoteTrial(formula){
  const used=materialRequirements(formula,RULES.trialMl);
  const fees=money(RULES.trialFee+RULES.trialMl*(1-RULES.concentration)*RULES.solventCostPerMl);
- return {used,fees,cashCost:money(fees+rawCost(used)/100)};
+ return {used,fees,cashCost:charge(used,fees)};
 }
 const seasonKey=s=>Math.floor(s.week/RULES.weeksPerSeason);
 export function runTrial(s,formula){
@@ -102,17 +104,17 @@ export function quoteProduction(formula,opts,s=null){
   const discount=packagingDiscount(s,quantity);
   const solvent=money(volume*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
   const packaging=money(quantity*componentCost*(1-discount.total));
-  const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=money(raw+fees);
+  const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=charge(used,fees);
   if(s)initEconomy(s);
   const missingMaterials=s?Object.keys(used).filter(id=>!s.materialCollection.includes(id)):[];
   const capacity=s?facilityView(s):null;
-  const expectedRevenue=Number.isFinite(opts.price)&&money(opts.price)>0&&opts.price<=10000?money(quantity*money(opts.price)):null;
+  const expectedRevenue=Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000?money(quantity*money(opts.price)):null;
   return {cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
     capacity,capacityRequired:volume/50*quantity,missingMaterials,
     fundingNeeded:s?cost:null,
-    canProduceNow:s?missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
+    canProduceNow:s?Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
-    breakEvenUnits:expectedRevenue===null||money(opts.price)<=0?null:Math.ceil(cost/money(opts.price))};
+    breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
 // Packaging unlocks govern new releases only; existing catalog items keep their original design.
 export function packagingAccess(s,kind,id){
@@ -126,7 +128,7 @@ export function launch(s,trialId,opts){
   assert(career(s).volumes.includes(opts.volume),'Volume locked');
   for(const kind of Object.keys(PACKAGING))assert(packagingAccess(s,kind,opts.components?.[kind]),'Packaging locked: '+kind);
   assert(typeof opts.name==='string'&&opts.name.trim().length>0&&opts.name.length<=80,'Name required');
-  assert(Number.isFinite(opts.price)&&money(opts.price)>0&&opts.price<=10000,'Invalid price');
+  assert(Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000,'Invalid price');
   const capacity=checkCapacity(s,opts.volume,opts.quantity);
   const q=quoteProduction(t.formula,opts,s);
   const id='P'+(s.products.length+1);

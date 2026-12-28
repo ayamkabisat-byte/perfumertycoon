@@ -149,3 +149,16 @@ html,body,#app{height:100%;overflow:hidden}body{background:#263833}
 .collection-grid{display:grid;gap:6px;margin-top:8px}
 .collection-tile{min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid #d4c7ad;background:#f9f0db;border-radius:8px}
 .collection-icon{font-size:1.6rem;text-align:center}.collection-tile strong{font-size:.85rem;overflow-wrap:anywhere}.collection-tile p{font-size:.7rem}.collection-tile.locked{opacity:.7}.collection-tile.owned{background:#eef0df}
+
+/* Keep controls reachable when status messages or long names fill a phone screen. */
+.toast{position:relative;grid-row:3;inset:auto;border-radius:0;padding:5px 10px;font-size:.77rem;min-width:0;overflow-wrap:anywhere}
+.shell:has(>.toast){grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.shell:has(>.toast)>.nav{grid-row:4}
+.shell:has(>.toast)>.footer{grid-row:5}
+.brandline>div:first-child,.studio-header>div,.collection-tile>div,.designer-preview>div,.review-tile,.release-modal,.catalog-product{min-width:0;overflow-wrap:anywhere}
+.brandline small,.studio-header p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.packaging-designer,.pack-picker,.main,.avatar-backdrop{grid-template-columns:minmax(0,1fr)}
+.pack-picker,.designer-preview,.release-modal .designer-preview{min-width:0}
+.collection-tile summary{font-size:.72rem}
+#storage-warning:not([hidden]){position:sticky;top:0;z-index:8}
+@media(max-height:460px){.topstats,.brandline small,.footer small{display:none}.top{padding-block:3px}.nav .nav-game{min-height:36px}.footer{padding-block:3px}.toast{max-height:44px;overflow:auto}}

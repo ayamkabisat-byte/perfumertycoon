@@ -69,3 +69,6 @@ Production explains each lock (trial, seasonal limit, product name, quantity, pr
 
 ## v0.11.0 Permanent material collection
 Raw ingredient quantities, purchases by volume, liquidation and shortage gates are removed. Sixteen starter materials are granted. Level and research make new types purchasable once, with provisional access prices (20 × per-ml cost + 15 × level above one, minimum 15 credits). Owned types never run out; trial fees and actual ingredient/solvent/packaging costs are paid automatically, with finished stock and COGS preserved. Legacy remaining raw book value converts once to cash and previously acquired or used materials stay owned. Existing save key, products, progress and seasonal caps are retained.
+
+## v0.11.1 Gameplay fixes
+Round trial and batch charges once to whole credits, with the same totals used in the quote and ledger. Disallow fractional launch prices. Retain an edited draft when releasing a different trial. Restore ingredient insights and show research requirements. Preserve unreadable saves and detect conflicting writes from other tabs. Keep notices clear of controls on small screens.

@@ -131,7 +131,7 @@ export function progressionView(s){
 }
 const band=n=>n>=75?"High":n>=45?"Medium":"Low";
 export function materialInsight(s,id){
- initProgression(s);const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;assert(i&&materialAccess(s,id),"Material locked");
+ initProgression(s);const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;assert(i&&(s.materialCollection?.includes(id)||materialAccess(s,id)),"Material locked");
  const p=s.progression,mastery=materialMastery(s,id);
  const result={id,name:i.name,type:i.type,family:i.family,cost:i.cost,mastery};
  if(p.completed.includes("olfactory_basics")||mastery>=LEARNING.masteryInsight||p.skills.materialKnowledge>=10)Object.assign(result,{facets:Object.keys(i.facets).sort((a,b)=>i.facets[b]-i.facets[a]),volatility:band(i.volatility),persistence:band(i.persistence),intensity:band(i.intensity)});

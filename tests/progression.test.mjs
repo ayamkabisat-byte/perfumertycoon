@@ -88,3 +88,9 @@ test("former v0.3 saves migrate access without losing product and known level",(
  const s=createGame();s.version=2;s.level=3;delete s.progression;
  const view=progressionView(s);assert.equal(view.level,3);assert.equal(view.lab.tier,3);assert.ok(materialCatalog(s).some(x=>x.id==="oud_accord"&&x.eligible));assert.equal(s.version,3);
 });
+test('migrated ownership retains access to insight even if research history is incomplete',()=>{
+ const s=createGame();delete s.materialCollection;s.inventory={oud_accord:10};
+ assert.ok(availableMaterials(s).some(i=>i.id==='oud_accord'));
+ assert.equal(materialInsight(s,'oud_accord').id,'oud_accord');
+ assert.throws(()=>materialInsight(s,'orris_butter'),/locked/);
+});
