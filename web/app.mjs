@@ -67,7 +67,7 @@ const typeLabels={natural:'Natural',accord:'Accord',molecule:'Molecule'};
 const draftAmount=id=>data.draft.filter(x=>x.id===id).reduce((sum,x)=>sum+x.ul,0);
 // The recipe is normalized to 100 ml EDP; a 5 ml trial consumes only 5% of the concentrate draft.
 const trialStockEnough=(id,delta=0)=>(G().inventory[id]??0)>=(draftAmount(id)+delta)*RULES.trialMl/RULES.referenceMl;
-function ingredientTray(available,total){
+function ingredientTray(available,total,state){
  const unlocked=new Set(available.map(m=>m.id));
  const pool=(showLocked?Object.values(INGREDIENTS):available).filter(m=>trayFamily==='all'||m.family===trayFamily);
  const ideal={top:85,heart:50,base:15}[activeLayer];
@@ -76,20 +76,32 @@ function ingredientTray(available,total){
  const trends=G().progression.completed.includes('market_observation')?new Set(E.marketResearchReport(G()).topNotes.filter(t=>t.direction==='Rising'||t.popularity==='High').map(t=>t.id)):new Set();
  const tile=m=>{
   const locked=!unlocked.has(m.id),qty=data.draft.find(x=>x.id===m.id&&x.layer===activeLayer)?.ul??0,stock=G().inventory[m.id]??0;
-  const low=!trialStockEnough(m.id,ingredientStep),off=locked||low||total+ingredientStep>20000;
+  const low=!trialStockEnough(m.id,ingredientStep),off=locked||total+ingredientStep>20000;
   const mastery=locked?null:E.materialInsight(G(),m.id).mastery;
   return `<button type="button" class="ingredient-tile ${locked?'locked':''} ${qty?'in-formula':''}" style="--family:${families[m.family]??'#b4a17b'}" data-action="ingredient-add" data-id="${m.id}" aria-label="${locked?'Terkunci: '+esc(m.name):'Tambahkan '+esc(m.name)+' '+num(ingredientStep/1000)+' ml'}" ${disabled(off)}>
     <span class="tile-top"><span class="tile-icon" aria-hidden="true">${materialIcon(m)}</span><span class="tile-flags">${locked?'🔒':trends.has(m.id)?'<span class="trend-flag" title="Tren pasar meningkat">↗ Tren</span>':''}${qty?'<b>'+num(qty/1000)+' ml</b>':''}</span></span>
-    <strong>${esc(m.name)}</strong><small>${locked?'Belum terbuka':esc(typeLabels[m.type]??m.type)+' · M'+mastery}</small>
-    <span class="tile-stock">${locked?'Riset / level':low?'Stok trial kurang':num(stock/1000)+' ml stok'}</span><span class="tile-bottom">${locked?'':money(m.cost*10)+' /10 ml'}${!locked&&!low?'<b>+'+num(ingredientStep/1000)+'</b>':''}</span>
+    <strong>${esc(m.name)}</strong><small>${locked?'Belum terbuka':esc(typeLabels[m.type]??m.type)+' · Mastery '+mastery}</small>
+    <span class="tile-stock">${locked?'Riset / level':low?'Stok trial kurang':num(stock/1000)+' ml stok'}</span><span class="tile-bottom">${locked?'':money(m.cost*10)+' /10 ml'}${!locked?'<b>+'+num(ingredientStep/1000)+'</b>':''}</span>
   </button>`;
  };
  return `<section class="ingredient-tray" aria-label="Ingredient Tray"><div class="between tray-heading"><h3>Ingredient Tray</h3><span>${available.length}/${Object.keys(INGREDIENTS).length} terbuka</span></div>
+ <div class="layer-selector" role="group" aria-label="Bagian formula">${Object.entries(layers).map(([layer,label])=>btn(label.replace(' notes','')+' · '+num(data.draft.filter(x=>x.layer===layer).reduce((n,x)=>n+x.ul,0)/1000)+' ml','layer',`data-layer="${layer}" aria-pressed="${activeLayer===layer}"`,activeLayer===layer?'active':'secondary')).join('')}</div>
  <div class="tray-filters"><label class="sr-only" for="tray-family">Fragrance family</label><select id="tray-family" data-tray-filter aria-label="Fragrance family"><option value="all">Semua family</option>${Object.keys(families).map(f=>`<option value="${f}" ${trayFamily===f?'selected':''}>${pretty(f)}</option>`).join('')}</select>${btn(showLocked?'Semua bahan':'Bahan terbuka','tray-locked',`aria-pressed="${showLocked}" aria-label="Tampilkan bahan terkunci"`,'secondary small')}</div>
  <div class="quantity-selector" role="group" aria-label="Jumlah bahan per ketukan"><small>Takaran</small>${[500,1000,2000,5000].map(ul=>btn(num(ul/1000)+' ml','ingredient-step',`data-ul="${ul}" aria-pressed="${ingredientStep===ul}"`,ingredientStep===ul?'active small':'secondary small')).join('')}</div>
  <div class="ingredient-grid">${pool.slice(trayPage*6,trayPage*6+6).map(tile).join('')||'<p class="tray-empty">Belum ada bahan dalam family ini. Tampilkan bahan terkunci atau pilih family lain.</p>'}</div>
  <div class="tray-footer">${btn('‹','tray-prev','aria-label="Bahan sebelumnya"','small',trayPage===0)}<span>${trayPage+1}/${pages} · ${pool.length} bahan</span>${btn('›','tray-next','aria-label="Bahan selanjutnya"','small',trayPage>=pages-1)}</div>
- <p class="tray-hint">Urutan mengikuti note pilihan, semua bahan tetap boleh dipakai. M = mastery.</p></section>`;
+ ${formulaTray(state,total)}</section>`;
+}
+// Draft controls are part of the ingredient tray; only the tile grid adds ingredients.
+function formulaTray(state,total){
+ const items=data.draft.filter(x=>x.layer===activeLayer),practice=currentPractice();
+ return `<div class="tray-formula" aria-label="Komposisi formula"><div class="between"><strong>${layers[activeLayer]}</strong><small>Sisa formula ${num((20000-total)/1000)} ml</small></div>
+ ${items.length?items.map(x=>`<div class="draft-item"><span aria-hidden="true">${materialIcon(INGREDIENTS[x.id])}</span><strong>${esc(name(x.id))}</strong><b>${num(x.ul/1000)} ml</b>${btn('−','adjust',`data-id="${x.id}" data-layer="${x.layer}" data-delta="-500" aria-label="Kurangi ${esc(name(x.id))} 0,5 ml"`,'secondary small')}${btn('×','remove',`data-id="${x.id}" data-layer="${x.layer}" aria-label="Hapus ${esc(name(x.id))}"`,'ghost small')}</div>`).join(''):'<p>Ketuk ikon bahan untuk menambah komposisi.</p>'}
+ <div class="draft-tools">${btn('Reset formula','clear-draft','','ghost small',!data.draft.length)}${btn('Contoh formula','example','','secondary small')}</div>
+ ${state.code!=='volume'?`<div class="blend-status ${state.code==='ready'?'ready':'warning'}" role="status">${esc(state.message)}</div>`:''}
+ <div class="blend-actions">${blendButton(state,'gold-key')}${state.code==='season'?'':btn('Test Blend','practice','aria-label="Uji formula tanpa biaya"','secondary',!canPractice())}</div>
+ <p class="tray-hint">Test Blend tidak memakai biaya, kuota, atau XP/RP.</p>
+ ${practice?`<div class="practice-result" role="status"><strong>Hasil Test Blend · ${esc(practice.feedback.reaction)}</strong><p>Quality: ${esc(practice.feedback.quality)} · Projection: ${esc(practice.feedback.projection)} · Longevity: ${esc(practice.feedback.longevity)}</p></div>`:''}</div>`;
 }
 // One readiness check for both Blend controls. Do not spend a trial on an invalid draft.
 function blendReadiness(){
@@ -109,14 +121,14 @@ function blendReadiness(){
 const draftSignature=()=>JSON.stringify(data.draft);
 function canPractice(){const available=new Set(E.availableMaterials(G()).map(m=>m.id));try{E.validateFormula(data.draft);return data.draft.every(x=>available.has(x.id));}catch{return false;}}
 function currentPractice(){return practiceResult?.signature===draftSignature()&&practiceResult.week===G().week?practiceResult:null;}
-function blendButton(state,cls,plain=false){
+function blendButton(state,cls){
  if(state.code==='trial')return state.trial?btn('Pilih untuk produksi','choose',`data-id="${state.trial.id}"`,cls):btn('Lihat hasil trial','trial-review','',cls);
  if(state.code==='season')return btn('Test Blend','practice','aria-label="Test Blend tanpa biaya"',cls,!canPractice());
  if(state.code==='stock')return btn('Beli bahan','nav','data-tab="shop"',cls);
- return btn(plain?'Blend & jalankan trial':'Blend','trial','aria-label="Blend formula"',cls,state.code!=='ready');
+ return btn('Blend','trial','aria-label="Blend formula"',cls,state.code!=='ready');
 }
 function studioScene(mode='office'){
- const total=data.draft.reduce((n,x)=>n+x.ul,0),ts=candidates(),state=mode==='lab'?blendReadiness():null;
+ const total=data.draft.reduce((n,x)=>n+x.ul,0),ts=candidates();
  const last=ts.at(-1),practice=mode==='lab'?currentPractice():null,feedback=practice?.feedback??(last?E.trialFeedback(G(),last):null);
  const reply=feedback?({Heavenly:'Luar biasa!',Satisfied:'Aromanya menyenangkan.',Meh:'Hmm, masih biasa saja.',Unpleasant:'Aromanya kurang cocok.'}[feedback.reaction]??feedback.reaction):'';
  return `<div class="front-scene ${mode==='lab'?'blending-scene':'office-scene'}" aria-label="Laboratorium parfum tampak depan">
@@ -126,7 +138,7 @@ function studioScene(mode='office'){
  <div class="scene-character ${feedback?'has-reaction':''}">${avatarSprite()}<span class="character-name">${esc(data.avatar.name)}</span></div>
  ${mode==='lab'&&feedback?`<div class="reaction-bubble" role="status">${practice?'Test · ':''}${esc(feedback.reaction)} · ${esc(reply)}</div>`:''}
  <div class="bench-items" aria-hidden="true"><span class="bench-bottle"><i></i></span><span class="beaker"><span class="beaker-liquid" style="height:${mode==='lab'?Math.max(3,total/20000*78):3}%"></span><i></i><b></b></span><span class="cylinder"><i></i></span></div>
- ${mode==='lab'?`<div class="scene-lab-controls"><div class="bench-bottom"><div class="bench-formula"><b>${num(total/1000)} / 20 ml</b><div class="progress"><i style="width:${total/200}%"></i></div></div>${blendButton(state,'gold-key')}</div></div>`:`<div class="bench-bottom office-bench">${btn('Mulai meracik','nav','data-tab="lab"','gold-key')}${btn('Research','nav','data-tab="research"','scene-key')}</div>`}
+ ${mode==='lab'?`<div class="scene-lab-controls"><div class="bench-bottom"><div class="bench-formula"><b>${num(total/1000)} / 20 ml</b><div class="progress"><i style="width:${total/200}%"></i></div></div></div></div>`:`<div class="bench-bottom office-bench">${btn('Mulai meracik','nav','data-tab="lab"','gold-key')}${btn('Research','nav','data-tab="research"','scene-key')}</div>`}
  </div>`;
 }
 function avatarModal(){
@@ -143,14 +155,9 @@ ${report()}
 <details class="card drawer"><summary>Aktivitas terkini</summary>${G().events.slice(-5).reverse().map(eventText).join('')||'<p>Belum ada aktivitas.</p>'}</details>
 <details class="card drawer"><summary>Pengaturan</summary><div class="inline"><label>Nama brand<input id="brand" maxlength="50" value="${esc(data.brand)}"></label>${btn('Simpan','brand','','secondary')}</div><p class="save-note">${storageOK?'Progres tersimpan otomatis di browser ini.':'Penyimpanan lokal tidak tersedia; jangan tutup tab.'}</p>${btn('Mulai game baru','reset','','danger small')}</details>`;}
 function lab(){const c=E.career(G()),total=data.draft.reduce((n,x)=>n+x.ul,0),available=E.availableMaterials(G()),ts=candidates(),state=blendReadiness(),blocked=['season','trial'].includes(state.code);
-return `<section class="lab-play"><div class="between lab-heading"><h2>Laboratory</h2>${pill(ts.length+'/'+c.trials+' trial',blocked?'warn':'')}</div><div class="layer-selector" role="group" aria-label="Bagian formula">${Object.entries(layers).map(([layer,label])=>btn(label.replace(' notes','')+' · '+num(data.draft.filter(x=>x.layer===layer).reduce((n,x)=>n+x.ul,0)/1000)+' ml','layer',`data-layer="${layer}" aria-pressed="${activeLayer===layer}"`,activeLayer===layer?'active':'secondary')).join('')}</div>
-${state.code!=='volume'?'<div class="blend-status '+(state.code==='ready'?'ready':'warning')+'" role="status">'+esc(state.message)+'</div>':''}<div class="practice-bar"><span>Test Blend: uji coba bebas, tanpa biaya atau XP/RP.</span>${btn('Test Blend','practice','aria-label="Uji formula tanpa biaya"','secondary small',!canPractice())}</div>${currentPractice()?`<div class="practice-result" role="status"><strong>Hasil Test Blend · ${esc(currentPractice().feedback.reaction)}</strong><p>Quality: ${esc(currentPractice().feedback.quality)} · Projection: ${esc(currentPractice().feedback.projection)} · Longevity: ${esc(currentPractice().feedback.longevity)}</p><small>Simulasi bebas; bukan trial produksi.</small></div>`:''}${'<div class="lab-stage">'+studioScene('lab')+ingredientTray(available,total)+'</div>'}</section>
-<section class="card"><div class="between"><h3>Formula</h3><span class="muted">Sisa ${num((20000-total)/1000)} ml</span></div>
-${Object.entries(layers).filter(([layer])=>layer===activeLayer).map(([layer,label])=>`<div class="line"><div class="between"><h3>${label}</h3><span class="muted">${num(data.draft.filter(x=>x.layer===layer).reduce((n,x)=>n+x.ul,0)/1000)} ml</span></div>${data.draft.filter(x=>x.layer===layer).map(x=>`<div class="formula-row"><div><strong>${esc(name(x.id))}</strong><p>${esc(INGREDIENTS[x.id].family)}</p></div><div class="stepper">${btn('−','adjust',`data-id="${x.id}" data-layer="${layer}" data-delta="-500" aria-label="Kurangi ${esc(name(x.id))}"`)}<b>${num(x.ul/1000)} ml</b>${btn('+','adjust',`data-id="${x.id}" data-layer="${layer}" data-delta="500" aria-label="Tambah ${esc(name(x.id))}"`,'',total>=20000)}</div>${btn('×','remove',`data-id="${x.id}" data-layer="${layer}" aria-label="Hapus ${esc(name(x.id))}"`,'ghost small')}</div>`).join('')}<div class="addrow"><div>${select(available.map(m=>[m.id,m.name]),available[0]?.id,`id="material-${layer}" aria-label="Bahan ${label}"`)}</div><input id="amount-${layer}" aria-label="ml ${label}" type="number" min=".5" max="20" step=".5" value="5">${btn('Tambah','add',`data-layer="${layer}"`,'secondary',total>=20000)}</div></div>`).join('')}
-<div class="actions">${btn('Kosongkan','clear-draft','','ghost',!data.draft.length)}${btn('Contoh formula','example','','secondary')}</div>
-${state.code!=='ready'?`<div class="status warning">${esc(state.message)}</div>`:''}
-${blendButton(state,'block',true)}<p>Draft bebas diedit. Trial mengonsumsi material dan biaya, serta memberi XP/RP.</p></section>
-<section class="card" id="trial-results"><h3>Trial proyek ini</h3>${ts.length?ts.map(t=>{const f=E.trialFeedback(G(),t);return `<div class="line"><div class="between"><strong>${t.id} · ${esc(f.reaction)}</strong>${pill(t.status)}</div><p>Quality: ${f.quality} · Projection: ${f.projection} · Longevity: ${f.longevity}</p>${f.accords?`<p>Accords: ${esc(f.accords.join(', '))||'—'} · Harmony: ${f.harmony}</p>`:''}${f.technicalQuality!==undefined?`<p>Quality ${f.technicalQuality} · Originality ${f.originality} · Harshness ${f.harshness}</p>`:''}<p>Biaya total: ${money(t.cost)} kredit.</p>${btn('Pilih untuk produksi','choose',`data-id="${t.id}"`,'secondary block')}</div>`;}).join(''):'<div class="empty"><p>Belum ada trial pada proyek ini.</p></div>'}</section>
+return `<section class="lab-play"><div class="between lab-heading"><h2>Laboratory</h2>${pill(ts.length+'/'+c.trials+' trial',blocked?'warn':'')}</div>
+<div class="lab-stage">${studioScene('lab')}${ingredientTray(available,total,state)}</div></section>
+<details class="card drawer" id="trial-results"><summary>Trial proyek ini (${ts.length})</summary>${ts.length?ts.map(t=>{const f=E.trialFeedback(G(),t);return `<div class="line"><div class="between"><strong>${t.id} · ${esc(f.reaction)}</strong>${pill(t.status)}</div><p>Quality: ${f.quality} · Projection: ${f.projection} · Longevity: ${f.longevity}</p>${f.accords?`<p>Accords: ${esc(f.accords.join(', '))||'—'} · Harmony: ${f.harmony}</p>`:''}${f.technicalQuality!==undefined?`<p>Quality ${f.technicalQuality} · Originality ${f.originality} · Harshness ${f.harshness}</p>`:''}<p>Biaya total: ${money(t.cost)} kredit.</p>${btn('Pilih untuk produksi','choose',`data-id="${t.id}"`,'secondary block')}</div>`;}).join(''):'<p>Belum ada trial pada proyek ini.</p>'}</details>
 <details class="card drawer"><summary>Formula Book</summary>${G().trials.filter(t=>t.status!=='candidate').slice().reverse().map(t=>`<details><summary>${t.id} · ${esc(t.status)} · Musim ${t.season+1}</summary><p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p>${btn('Salin ke draft','copy',`data-id="${t.id}"`,'secondary small')}</details>`).join('')||'<p>Formula lama akan muncul setelah rilis atau pergantian musim.</p>'}</details>`;}
 function shop(){const av=E.availableMaterials(G());return head('Material Shop','Beli bahan baku sesuai kebutuhan, bukan sekadar memenuhi gudang.')+`<section class="card"><div class="between"><h3>Material tersedia</h3>${pill(av.length+'/44')}</div>${av.map(m=>{const insight=E.materialInsight(G(),m.id);return `<div class="line"><div class="stockrow"><div><strong>${esc(m.name)}</strong><p>${num(G().inventory[m.id]/1000)} ml · ${money(m.cost*10)}/10 ml</p></div><input id="buy-${m.id}" aria-label="Jumlah ml ${esc(m.name)}" type="number" min=".5" max="10000" step=".5" value="10">${btn('Beli','buy',`data-id="${m.id}"`,'secondary')}</div><details><summary>Info & jual stok</summary><p>${esc(m.type)} · ${esc(m.family)} · Mastery ${insight.mastery}</p>${insight.facets?`<p>${esc(insight.facets.join(', '))} · Volatility ${insight.volatility} · Persistence ${insight.persistence}</p>`:''}${insight.diffusion?`<p>Diffusion ${insight.diffusion} · Rarity ${insight.rarity}</p>`:''}<div class="inline"><label>Jual (ml)<input id="sell-${m.id}" type="number" min=".5" step=".5" value="10"></label>${btn('Jual stok','sell',`data-id="${m.id}"`,'ghost')}</div><p>Likuidasi mengembalikan 50% nilai stok.</p></details></div>`;}).join('')}</section>`;}
 function quoteMarkup(q){return `<div class="metrics">${metric('HPP per botol',money(q.unitCost))}${metric('Total HPP',money(q.cost))}${metric('Kas produksi',money(q.cashCost))}${metric('Beli bahan kurang',money(q.missingMaterialCost))}${metric('Kebutuhan kas',money(q.fundingNeeded))}${metric('Laba jika sold out',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Kapasitas: ${q.capacityRequired} dari ${q.capacity.remaining} unit · Break-even: ${q.breakEvenUnits??'—'} botol (HPP batch).</p>${Object.keys(q.shortages).length?`<div class="status warning">Bahan kurang: ${Object.entries(q.shortages).map(([id,ul])=>esc(name(id))+' '+num(ul/1000)+' ml').join(', ')}.</div>`:''}${q.capacityRequired>q.capacity.remaining?'<div class="status warning">Kapasitas minggu ini tidak mencukupi.</div>':''}`;}
@@ -202,7 +209,7 @@ function render({resetScroll=false,anchor=null}={}){
  const expanded=Array.from(oldDetails).map(d=>d.open);
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s),fac=E.facilityView(s);
- app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.9.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
+ app.innerHTML=`<div class="shell"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.9.1</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season} W${cal.weekOfSeason}</b></div><div><span>Level</span><b>${s.level} · ${p.rp} RP</b></div><div><span>Kapasitas</span><b>${fac.remaining}/${fac.capacity}</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>id!=='office').map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${({lab:'⚗',shop:'▣',production:'▤',catalog:'▥',market:'▰',research:'✦'})[id]}</span><span>${id==='shop'?'Inventory':label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}">${!storageOK?'<div class="status warning">Autosave tidak tersedia pada sesi ini.</div>':''}${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
@@ -236,7 +243,7 @@ case 'tray-prev':trayPage=Math.max(0,trayPage-1);render();break;
 case 'tray-next':trayPage++;render();break;
 case 'tray-locked':showLocked=!showLocked;trayPage=0;render();break;
 case 'ingredient-step':ingredientStep=Number(b.dataset.ul);render();break;
-case 'ingredient-add':mutate(()=>{if(!E.availableMaterials(G()).some(m=>m.id===id))throw Error('Material belum tersedia.');const left=20000-data.draft.reduce((n,x)=>n+x.ul,0);if(left<ingredientStep)throw Error('Sisa formula '+num(left/1000)+' ml. Pilih takaran lebih kecil.');if(!trialStockEnough(id,ingredientStep))throw Error('Stok kurang untuk trial. Beli bahan di Inventory.');changeDraft(id,activeLayer,ingredientStep);},'');break;
+case 'ingredient-add':mutate(()=>{if(!E.availableMaterials(G()).some(m=>m.id===id))throw Error('Material belum tersedia.');const left=20000-data.draft.reduce((n,x)=>n+x.ul,0);if(left<ingredientStep)throw Error('Sisa formula '+num(left/1000)+' ml. Pilih takaran lebih kecil.');changeDraft(id,activeLayer,ingredientStep);},'');break;
 case 'pack-select':mutate(()=>{const kind=b.dataset.kind;if(!['bottles','caps'].includes(kind)||!E.packagingAccess(G(),kind,id))throw Error('Kemasan belum terbuka.');data.opts.components[kind]=id;if(kind==='bottles')data.opts.volume=PACKAGING.bottles[id].volume;},'');break;
 case 'avatar-open':avatarOpen=true;setNotice('');render();break;
 case 'avatar-close':avatarOpen=false;render();break;
@@ -245,13 +252,12 @@ case 'avatar-save':mutate(()=>{data.avatar.name=(input('avatar-name')??'').trim(
 case 'dismiss':setNotice('');render();break;
 case 'brand':mutate(()=>{const val=input('brand').trim();if(!val)throw Error('Nama brand tidak boleh kosong.');data.brand=val;},'Nama brand disimpan.');break;
 case 'reset':if(confirm('Hapus save lokal dan mulai permainan baru? Tindakan ini tidak dapat dibatalkan.')){data=fresh();practiceResult=null;releaseReveal=null;setNotice('Game baru dimulai.');save();render();}break;
-case 'add':mutate(()=>{const ul=readMl('amount-'+layer);if(ul%500)throw Error('Gunakan kelipatan 0,5 ml.');changeDraft(input('material-'+layer),layer,ul);},'');break;
-case 'adjust':mutate(()=>changeDraft(id,layer,Number(b.dataset.delta)),'');break;
+case 'adjust':mutate(()=>{if(Number(b.dataset.delta)!==-500)throw Error('Tambahkan bahan dari tray.');changeDraft(id,layer,-500);},'');break;
 case 'remove':mutate(()=>{data.draft=data.draft.filter(x=>x.id!==id||x.layer!==layer);},'');break;
 case 'clear-draft':mutate(()=>{data.draft=[];},'Draft dikosongkan.');break;
 case 'example':if(!data.draft.length||confirm('Ganti draft dengan formula contoh?'))mutate(()=>{data.draft=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];},'Formula contoh siap diedit.');break;
 case 'practice':{try{if(!canPractice())throw Error('Isi formula 20 ml dengan bahan yang sudah terbuka.');const profile=E.evaluate(data.draft,E.career(G()).blending);practiceResult={signature:draftSignature(),week:G().week,feedback:E.trialFeedback(G(),{id:'practice',profile})};setNotice('');render();}catch(err){setNotice(err.message,true);render();}break;}
-case 'trial-review':document.getElementById('trial-results')?.scrollIntoView?.({block:'start',behavior:'smooth'});break;
+case 'trial-review':{const panel=document.getElementById('trial-results');if(panel){panel.open=true;panel.scrollIntoView?.({block:'start',behavior:'smooth'});}break;}
 case 'trial':mutate(()=>{const state=blendReadiness();if(state.code!=='ready')throw Error(state.message);const t=E.runTrial(G(),data.draft);practiceResult=null;data.trialId=t.id;return t;},t=>'Trial '+t.id+' selesai. '+E.trialFeedback(G(),t).reaction+'! XP dan RP bertambah.');break;
 case 'copy':mutate(()=>{data.draft=structuredClone(G().trials.find(t=>t.id===id).formula);},'Formula disalin.');break;
 case 'choose':data.trialId=id;setNotice('');go('production');break;

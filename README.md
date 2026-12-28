@@ -54,3 +54,6 @@ Test Blend evaluates unlocked-material 20 ml formulas without stock, cash, XP, R
 
 ## v0.9.0 Release & Read-only Catalog
 A launch commits the chosen price and batch once. The playable Catalog no longer exposes repricing, restock, campaigns or discontinue; those engine methods remain internal for existing regression tests/possible future designs. Three fictional organic first-impression reviewers (technical, niche, value) use the existing review/market simulation with limited launch reach, and their scores are revealed immediately after launch. Review scores and bounded weekly sales history persist; existing older products keep recorded reviews without inventing missing history. Next Week sells only the finite batch stock. Catalog shows remaining units, sold progress, weekly sales, total revenue and optional review/sales history. No new assets or network calls.
+
+## v0.9.1 Unified Mixing Tray
+One ingredient tray owns note tabs, dosage, ingredient selection, active-layer recipe, subtract/remove, reset and Blend/Test Blend actions. The old dropdown formula editor and duplicate blend controls are removed. The laboratory scene shows the beaker and volume only; trial history is collapsible. Drafts can use unlocked ingredients even when low on stock for free practice, but official trials still check stock and budget. No engine or save format change.
