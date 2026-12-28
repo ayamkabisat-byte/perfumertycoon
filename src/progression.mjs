@@ -18,7 +18,7 @@ export function initProgression(s){
 export function playerLab(s){return LABS[(s.progression?.labTier??1)-1]??LABS[0];}
 export function capability(s){
  const tier=RULES.progression.find(v=>v.level===s.level)??RULES.progression[0],lab=playerLab(s);
- return {...tier,trials:Math.min(tier.trials,lab.trials),releases:Math.min(tier.releases,lab.releases),
+ return {...tier,trials:Math.min(tier.trials,lab.trials),releases:s.progression.completed.includes('production_management')?2:1,
   volumes:tier.volumes.filter(v=>lab.volumes.includes(v)),blending:bounded(tier.blending+lab.blending+Math.min(12,s.progression?.skills.blending??0))};
 }
 export function materialAccess(s,id){
@@ -72,6 +72,7 @@ export function learnMarketing(s,id,channel){
 function researchBlockers(s,n){
  const p=s.progression;
  const blockers=[];
+ if(n.id==="production_management"&&!s.products.length)blockers.push("first_release");
  if(s.level<n.level)blockers.push("career_level");
  if(playerLab(s).tier<n.lab)blockers.push("lab_tier");
  if(n.requires.some(id=>!p.completed.includes(id)))blockers.push("prerequisite");

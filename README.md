@@ -1,4 +1,4 @@
-# Perfume Tycoon — Simulation Foundation v0.6
+# Perfume Tycoon — v0.12.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -72,3 +72,9 @@ Raw ingredient quantities, purchases by volume, liquidation and shortage gates a
 
 ## v0.11.1 Gameplay fixes
 Round trial and batch charges once to whole credits, with the same totals used in the quote and ledger. Disallow fractional launch prices. Retain an edited draft when releasing a different trial. Restore ingredient insights and show research requirements. Preserve unreadable saves and detect conflicting writes from other tabs. Keep notices clear of controls on small screens.
+
+## v0.12.0 Monthly launches and automatic time
+
+Each 13-week season has three months of 4, 4 and 5 weeks. Launch one new product per month. After the first launch, Manajemen Produksi costs 12 RP and 65 credits and takes two weeks. Completion permanently raises the monthly limit to two, including the current month. Legacy saves retain earned two-slot access. Pending trials carry over between months in a season. The clock stops for confirmation before archiving pending trials at season end.
+
+Time advances automatically at 12, 6 or 3 seconds per week. The footer has pause, resume and speed controls. Time stops while the page is hidden, when editing a field or viewing a review or avatar dialog, and by default in Laboratory and Production when a launch slot is available. Press play to run time while working. No offline progress is applied.

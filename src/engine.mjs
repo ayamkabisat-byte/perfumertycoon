@@ -10,12 +10,34 @@ const money=x=>Math.round(x*100)/100;
 const assert=(ok,msg)=>{if(!ok) throw new Error(msg)};
 export function createGame(seed=12345){
   assert(Number.isInteger(seed),'Seed must be integer');
-  const game={version:3,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,materialCollection:Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
+  const game={version:3,releaseMonth:0,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,materialCollection:Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
   initMarket(game);initProgression(game);initEconomy(game);return game;
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
-export function calendar(s){return {year:Math.floor(s.week/52)+1,season:RULES.seasons[Math.floor(s.week/13)%4],weekOfSeason:s.week%13+1};}
-export function career(s){initProgression(s);return capability(s);}
+// Each 13-week market season consists of two four-week months and a five-week month.
+export function calendar({week}){
+ const seasonIndex=Math.floor(week/13),offset=week%13,part=offset<4?0:offset<8?1:2;
+ const monthKey=seasonIndex*3+part,weekOfMonth=offset-part*4+1,weeksInMonth=part===2?5:4;
+ return {year:Math.floor(week/52)+1,season:RULES.seasons[seasonIndex%4],weekOfSeason:offset+1,
+  monthKey,month:monthKey%12+1,weekOfMonth,weeksInMonth,weeksUntilReset:weeksInMonth-weekOfMonth+1};
+}
+export function syncReleaseMonth(s){
+ initProgression(s);
+ const cal=calendar(s);
+ if(s.releaseMonth===cal.monthKey)return;
+ const legacy=s.releaseMonth==null;
+ if(legacy&&s.level>=3&&s.progression.labTier>=3&&!s.progression.completed.includes('production_management')){
+  s.progression.completed.push('production_management');
+ }
+ s.releaseMonth=cal.monthKey;
+ s.releases=legacy?s.products.filter(p=>calendar({week:p.launchWeek}).monthKey===cal.monthKey).length:0;
+ // Unreleased trials stay available through this season. Do not mix them with previous launches.
+ for(const t of s.trials)if(t.status==='candidate'){
+  if(t.season!==Math.floor(s.week/RULES.weeksPerSeason))t.status='archived';
+  else t.project=s.releases;
+ }
+}
+export function career(s){syncReleaseMonth(s);return capability(s);}
 export function validateFormula(formula){
   assert(Array.isArray(formula)&&formula.length>0,'Formula required');
   const seen=new Set(), totals={top:0,heart:0,base:0};
@@ -78,8 +100,8 @@ export function quoteTrial(formula){
 }
 const seasonKey=s=>Math.floor(s.week/RULES.weeksPerSeason);
 export function runTrial(s,formula){
-  assert(s.releases<career(s).releases,'Release limit reached');
-  const current=s.trials.filter(t=>t.season===seasonKey(s)&&t.project===s.releases);
+  const limits=career(s);assert(s.releases<limits.releases,'Release limit reached');
+  const current=s.trials.filter(t=>t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases);
   assert(current.length<career(s).trials,'Trial budget exhausted for this project');
   validateFormula(formula);
   initEconomy(s);
@@ -87,7 +109,7 @@ export function runTrial(s,formula){
   const {used,fees,cashCost}=quoteTrial(formula);
   const profile=evaluate(formula,career(s).blending);
   const cost=consume(s,used,fees,"trial")/100;
-  const t={id:'T'+(s.trials.length+1),season:seasonKey(s),project:s.releases,formula:structuredClone(formula),profile,cost,cashCost,status:'candidate'};
+  const t={id:'T'+(s.trials.length+1),season:seasonKey(s),month:s.releaseMonth,project:s.releases,formula:structuredClone(formula),profile,cost,cashCost,status:'candidate'};
   s.trials.push(t);learnTrial(s,t);return t;
 }
 export function quoteProduction(formula,opts,s=null){
@@ -122,7 +144,7 @@ export function packagingAccess(s,kind,id){
   return Boolean(item&&s.level>=(item.unlockLevel??1)&&(kind!=='bottles'||career(s).volumes.includes(item.volume)));
 }
 export function launch(s,trialId,opts){
-  assert(s.releases<career(s).releases,'Release limit reached');
+  const limits=career(s);assert(s.releases<limits.releases,'Release limit reached');
   const t=s.trials.find(t=>t.id===trialId);
   assert(t&&t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases,'Select an available trial this season');
   assert(career(s).volumes.includes(opts.volume),'Volume locked');
@@ -153,12 +175,9 @@ export function restock(s,id,quantity){
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }
 export function advanceWeek(s){
-  initEconomy(s);s.week++;
+  initEconomy(s);syncReleaseMonth(s);s.week++;
   const research=finishResearchWeek(s);
-  if(s.week%RULES.weeksPerSeason===0){
-    s.releases=0;
-    for(const t of s.trials)if(t.status==='candidate')t.status='archived';
-  }
+  syncReleaseMonth(s);
   const {event,results:allocated}=tickMarket(s,()=>random(s)),results=[];
   for(const p of s.products){
     const {fit,demand,bySegment}=allocated.get(p.id);

@@ -1,12 +1,12 @@
 // Ordinary gameplay from a new game; no fixture, no manual XP or free money.
-import {createGame,runTrial,launch,advanceWeek,career,availableMaterials,materialCatalog,buyMaterial,quoteTrial,upgradeLab,startResearch,researchCatalog,progressionView,quoteProduction,materialRequirements} from "./engine.mjs";
+import {createGame,runTrial,launch,advanceWeek,calendar,career,availableMaterials,materialCatalog,buyMaterial,quoteTrial,upgradeLab,startResearch,researchCatalog,progressionView,quoteProduction,materialRequirements} from "./engine.mjs";
 import {ECONOMY} from "./economy-config.mjs";
 import {LABS} from "./progression-config.mjs";
 import {INGREDIENTS} from "./materials.mjs";
 const s=createGame(2027),history=[],skipped=[];
 const reserve=550;
 const components={bottles:"basic50",caps:"plastic",labels:"paper",sprayers:"basic",boxes:"none"};
-const priorities=["olfactory_basics","blending_methods","tea_woods","market_observation","fresh_palette","floral_palette","modern_molecules","dark_accords","avant_garde","gourmand_extracts","olfactory_analysis","natural_absolutes","rare_materials"];
+const priorities=["olfactory_basics","production_management","blending_methods","tea_woods","market_observation","fresh_palette","floral_palette","modern_molecules","dark_accords","avant_garde","gourmand_extracts","olfactory_analysis","natural_absolutes","rare_materials"];
 function manage(){
  const v=progressionView(s);
  for(const m of materialCatalog(s).filter(x=>x.eligible&&!x.owned))if(s.cash>=m.accessPrice+reserve)buyMaterial(s,m.id);
@@ -31,8 +31,8 @@ function makeFormula(){
 }
 for(let w=0;w<104;w++){
  manage();
- if(s.week%13===0){
-  // One release each season for this illustrative conservative player; may use all trial slots.
+ if(calendar(s).weekOfMonth===1){
+  // One release each month for this illustrative conservative player; may use all trial slots.
   let candidates=[];
   for(let j=0;j<career(s).trials;j++){
    const f=makeFormula();

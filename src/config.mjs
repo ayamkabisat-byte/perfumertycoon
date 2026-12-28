@@ -5,11 +5,11 @@ export const RULES = Object.freeze({
   stepUl: 500, solventCostPerMl: 0.08,
   trialFee: 8, awarenessDecay: 0.94, jokerBaseChance: 0.055, jokerCooldown: 4,
   progression: [
-    {level:1, trials:1, releases:1, blending:45, volumes:[50]},
-    {level:2, trials:2, releases:1, blending:58, volumes:[50]},
-    {level:3, trials:3, releases:2, blending:70, volumes:[50,100]},
-    {level:4, trials:4, releases:2, blending:82, volumes:[50,100]},
-    {level:5, trials:5, releases:2, blending:92, volumes:[50,100]}
+    {level:1, trials:1,  blending:45, volumes:[50]},
+    {level:2, trials:2,  blending:58, volumes:[50]},
+    {level:3, trials:3,  blending:70, volumes:[50,100]},
+    {level:4, trials:4,  blending:82, volumes:[50,100]},
+    {level:5, trials:5,  blending:92, volumes:[50,100]}
   ]
 });
 export {INGREDIENTS,AFFINITY,ACCORDS,MATERIAL_SOURCES} from "./materials.mjs";

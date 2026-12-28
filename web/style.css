@@ -162,3 +162,14 @@ html,body,#app{height:100%;overflow:hidden}body{background:#263833}
 .collection-tile summary{font-size:.72rem}
 #storage-warning:not([hidden]){position:sticky;top:0;z-index:8}
 @media(max-height:460px){.topstats,.brandline small,.footer small{display:none}.top{padding-block:3px}.nav .nav-game{min-height:36px}.footer{padding-block:3px}.toast{max-height:44px;overflow:auto}}
+
+/* Weekly simulation controls */
+.footer.clock-bar{gap:8px;padding-inline:10px}
+.footer.clock-bar button.time-key{min-width:42px;padding:6px;font-size:1rem;min-height:40px}
+.footer.clock-bar .clock-data{display:grid;gap:2px;min-width:0}
+.clock-bar .clock-data b,.clock-bar .clock-data small{display:block;font-size:.76rem;line-height:1.2}
+.clock-bar .clock-data small{font-size:.69rem;color:#f2eedb}
+.clock-bar .week-track{height:4px;background:#547260;border-radius:4px;overflow:hidden;flex:none;margin-top:2px}
+.week-track i{display:block;height:100%;background:#edcb75;transition:width .18s linear}
+@media(max-width:365px){.footer.clock-bar{gap:5px;padding-inline:6px}.footer.clock-bar .home-key{min-width:52px;padding:6px;font-size:.78rem}.clock-bar .clock-data b{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){.week-track i{transition:none}}
