@@ -17,11 +17,11 @@
 .shell .clock-bar button{min-height:44px;min-width:44px}
 .workbench,.pack-flow{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);color:var(--ink)}
 .workbench{grid-template-rows:minmax(128px,1fr) clamp(336px,49dvh,460px);background:#b07842}
-.atelier{position:relative;isolation:isolate;overflow:hidden;container-type:size;background:#ad7750 url(./assets/studio-home.webp) 50% 41%/cover no-repeat}
+.atelier{position:relative;isolation:isolate;overflow:hidden;container-type:size;background:#ad7750}
 .atelier:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#50231133,transparent 26%,transparent 74%,#50231133);box-shadow:inset 0 4px 8px #43190655}
 .perfumer{position:absolute;left:50%;top:2%;transform:translateX(-50%);height:100%;aspect-ratio:1;min-height:0;max-width:88%;padding:0;display:grid;align-items:end;background:transparent;filter:drop-shadow(1px 3px 3px #41190970)}
 .perfumer .avatar-sprite{height:100%;width:auto;justify-self:center}
-.counter{position:absolute;inset:75% 0 0;background:#cc9058 url(./assets/studio-home.webp) center 81%/100% auto;box-shadow:0 -2px #7d472b,inset 0 2px #efbf7a,inset 0 -5px #81432b}
+.counter{position:absolute;inset:75% 0 0;background:#cc9058 center 81%/100% auto no-repeat;box-shadow:0 -2px #7d472b,inset 0 2px #efbf7a,inset 0 -5px #81432b}
 .atelier .ledger{position:absolute;bottom:7%;width:29%;max-width:154px;min-height:46px;padding:5px 2px;background:linear-gradient(#fff4d3,#ebc789);color:#4e351c;font-size:clamp(.7rem,3.3cqw,.88rem);border:2px solid #8e5b2e;border-radius:9px;box-shadow:inset 0 0 0 2px #ffe6aa,0 3px 0 #71412b;display:grid;align-content:center;gap:1px}
 .ledger span{font-weight:600}.ledger b{font-size:1.08em}.formula-key{left:3%}.trial-key{right:3%}
 .ledger i{height:5px;margin:2px 9%;border-radius:5px;background:linear-gradient(90deg,#387454 var(--ratio),#b8945e var(--ratio))}
@@ -127,7 +127,6 @@
 }
 @media(min-width:650px) and (min-height:620px){
  .workbench{grid-template-columns:minmax(0,1fr) minmax(340px,1.17fr);grid-template-rows:minmax(0,1fr)}
- .atelier{background-size:cover}
  .perfumer{height:auto;width:98%;top:auto;bottom:22%}
  .atelier .ledger{width:31%;bottom:6%}
  .mix-rack{align-content:center;padding-inline:12px;background:linear-gradient(#d7b27e,#f6e7c6,#f0d3a1);gap:7px;grid-template-rows:54px 50px minmax(124px,260px) 50px auto 52px}
@@ -155,7 +154,6 @@
 }
 @media(min-width:650px) and (min-height:620px){
  .counter{background-size:100% 360%;background-position:center 100%}
- .atelier{background-position:center 35%}
 }
 
 /* Front-facing magnetic stirrer. The control fits between the two ledgers. */

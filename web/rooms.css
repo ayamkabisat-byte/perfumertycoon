@@ -1,0 +1,22 @@
+/* The camera and furniture change together. Color treatments never touch people, controls or the mixer. */
+[data-room]{--backdrop:url("./assets/studio-home.webp");--finish:none;--surface:none}
+[data-room="studio"]{--finish:sepia(.18) saturate(1.14) brightness(.97);--surface:sepia(.1) brightness(.92)}
+[data-room="workshop"]{--finish:saturate(.72) brightness(.84) contrast(1.08);--surface:saturate(.78) brightness(.85)}
+[data-room="modern"]{--finish:grayscale(.83) brightness(1.23) hue-rotate(135deg);--surface:grayscale(.87) brightness(1.2) hue-rotate(135deg)}
+[data-room="advanced"]{--finish:brightness(.74) saturate(1.14) contrast(1.12);--surface:brightness(.7) saturate(1.1)}
+.room-art,.room-art:before,.room-trim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.room-art{z-index:-1}
+.room-art:before{content:"";background:var(--backdrop) center/100% 100% no-repeat;filter:var(--finish)}
+.room-trim{display:var(--trim,block)}
+.atelier .room-art{inset:auto;left:50%;top:var(--crop,41%);width:max(100cqw,75cqh);height:max(133.33333cqw,100cqh);transform:translate(-50%,calc(-1 * var(--crop,41%)))}
+.atelier .counter{background-image:var(--backdrop);filter:var(--surface)}
+@media(min-width:650px) and (min-height:620px){.atelier{--crop:35%}}
+.lab-tour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.lab-tour figure{margin:0;min-width:0}
+.lab-tour figcaption{font-weight:650;font-size:.8rem;line-height:1.3;color:#274537}
+.lab-tour figcaption small{display:block;color:#735634;font-weight:500;margin:4px 0 1px}
+.lab-tour .mini-room{position:relative;isolation:isolate;overflow:hidden;border-radius:8px;border:1px solid #a47c49;aspect-ratio:1.7}
+.mini-room .room-art{height:auto;aspect-ratio:3/4;top:41%;transform:translateY(-41%)}
+.lab-tour figure:only-child{grid-column:1/-1}
+.lab-tour figure:only-child .mini-room{aspect-ratio:3.5}
+

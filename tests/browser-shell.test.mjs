@@ -13,7 +13,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
  const old={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,confirm:globalThis.confirm};
  Object.assign(globalThis,{document:{querySelector:sel=>sel==='#app'?app:null,getElementById:id=>inputs[id]?{value:inputs[id]}:null},window:{scrollTo(){},performance:{now:()=>now},setInterval:fn=>{tick=fn}},localStorage:{getItem:k=>state.get(k)??null,setItem:(k,v)=>state.set(k,v)},confirm:()=>true});
  try{
-  for(const file of ['app.mjs','illustrations.mjs','stirrer.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
+  for(const file of ['app.mjs','illustrations.mjs','stirrer.mjs','rooms.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
   await import(pathToFileURL(join(dir,'app.mjs')));
   const click=(action,extra={})=>handlers.click({target:{closest:()=>({dataset:{action,...extra},disabled:false})}});
   const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
@@ -28,7 +28,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('pack-tab',{kind:'caps'});assert.match(html,/15 pilihan/);assert.match(html,/Cap 02, terkunci Level 2/);click('pack-select',{kind:'caps',id:'metal'});assert.equal(get().opts.components.caps,'plastic');click('pack-select',{kind:'caps',id:'cap_03'});assert.equal(get().opts.components.caps,'cap_03');
   click('pack-tab',{kind:'labels'});assert.match(html,/6 pilihan/);click('pack-select',{kind:'labels',id:'none'});assert.equal(get().opts.components.labels,'none');assert.doesNotMatch(html,/art-sprite label-layer/);
   click('pack-tab',{kind:'sprayers'});assert.match(html,/layered-bottle uncapped/);assert.match(html,/Sprayer sementara/);assert.doesNotMatch(html,/art-sprite cap-layer/);click('pack-select',{kind:'sprayers',id:'fine'});assert.equal(get().opts.components.sprayers,'fine');click('pack-tab',{kind:'bottles'});assert.match(html,/art-sprite cap-layer/);click('nav',{tab:'lab'});
-  assert.match(html,/v0.14.2/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.14.3/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('formula-open');assert.match(html,/id="sheet-name">Formula · 0 ml/);click('sheet-close');
   handlers.touchstart({touches:[{clientX:190,clientY:120}],target:{closest:()=>true}});
   let handled=false;
@@ -63,6 +63,25 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);assert.deepEqual(get().avatar,snapshot.avatar);
   const older={...snapshot,tab:'production',opts:{name:'Legacy design',quantity:10,price:30}};state.set('perfume-tycoon-v06',JSON.stringify(older));await import(pathToFileURL(join(dir,'app.mjs')).href+'?legacy');assert.match(html,/Pilih Bottle/);assert.match(html,/Legacy design/);assert.deepEqual(get().game,snapshot.game);assert.equal(get().opts.components.bottles,'basic50');
   const E=await import(pathToFileURL(resolve('src/engine.mjs')));
+  // Career alone must not change the room. Exercise the actual facilities menu.
+  const rooms=E.createGame(33);rooms.level=5;rooms.progression.xp=3000;rooms.cash=20000;
+  state.set('perfume-tycoon-v06',JSON.stringify({...snapshot,game:rooms,tab:'office'}));
+  await import(pathToFileURL(join(dir,'app.mjs')).href+'?facilities');
+  const sequence=['home','studio','workshop','modern','advanced'];
+  for(const [index,room] of sequence.entries()){
+   click('nav',{tab:'office'});
+   assert.ok(html.includes('office-scene" data-room="'+room+'"'));
+   assert.doesNotMatch(html,/bench-bottle|class="cylinder"/);
+   assert.equal((html.match(/class="stirrer"/g)||[]).length,1);
+   click('nav',{tab:'lab'});assert.ok(html.includes('atelier" data-room="'+room+'"'));
+   click('nav',{tab:'research'});
+   assert.equal((html.match(/class="mini-room"/g)||[]).length,index===4?1:2);
+   if(index<4){
+    assert.ok(html.includes('mini-room" data-room="'+sequence[index+1]+'"'));
+    click('upgrade');assert.equal(get().game.progression.labTier,index+2);
+   }
+  }
+  click('downgrade');click('nav',{tab:'office'});assert.match(html,/office-scene" data-room="modern"/);
   const multi=E.createGame(17);multi.level=2;multi.progression.labTier=2;multi.progression.xp=120;
   for(const id of ['lemon','orange'])E.runTrial(multi,[{id,layer:'top',ul:20000}]);
   state.set('perfume-tycoon-v06',JSON.stringify({...snapshot,game:multi,tab:'production'}));
