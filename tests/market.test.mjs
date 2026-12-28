@@ -92,3 +92,21 @@ test("repricing changes consumer demand fit without changing formula or stock co
  assert.throws(()=>reprice(s,p.id,0));assert.deepEqual(s,before);
  reprice(s,p.id,18);assert.equal(p.price,18);assert.equal(p.profile.quality,quality);assert.equal(p.unitCost,cost);
 });
+test("launch generates three distinct free organic reviews and stable scores",()=>{
+ const s=createGame(93),t=runTrial(s,f),quoteBefore=s.cash;
+ const p=launch(s,t.id,opts);
+ assert.equal(p.launchReviews.length,3);assert.equal(new Set(p.launchReviews.map(r=>r.reviewer)).size,3);
+ assert.ok(p.launchReviews.every(r=>r.type==='launch_review'&&!r.paid&&r.week===s.week&&r.score>=0&&r.score<=100));
+ assert.equal(p.reviewHistory.length,3);assert.equal(s.market.campaigns.length,0);
+ assert.equal(p.stock,opts.quantity);assert.equal(p.sold,0);assert.ok(s.cash<quoteBefore);
+ const {p:copy}=game(93);assert.deepEqual(p.launchReviews,copy.launchReviews);
+});
+test("weekly sales history follows a fixed batch and stops after stock runs out",()=>{
+ const {s,p}=game(9);const price=p.price,qty=p.unitsProduced;
+ for(let i=0;i<80;i++)advanceWeek(s);
+ assert.equal(p.price,price);assert.equal(p.unitsProduced,qty);
+ assert.equal(p.salesHistory.reduce((sum,x)=>sum+x.sold,0),p.sold);
+ assert.equal(p.salesHistory.reduce((sum,x)=>sum+x.revenue,0),p.revenue);
+ assert.equal(p.salesHistory.at(-1).stock,p.stock);
+ if(p.stock===0){const n=p.salesHistory.length;advanceWeek(s);assert.equal(p.salesHistory.length,n);}
+});

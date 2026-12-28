@@ -25,7 +25,7 @@ export function initProductMarket(p){
  p.audiences??={};
  for(const seg of SEGMENTS)p.audiences[seg.id]??={awareness:p.awareness??18,sentiment:p.sentiment??0,fit:0,lastDemand:0};
  p.hype??=0;p.lastMedia??=-999;p.lastViral??=-999;p.peakDemand??=0;p.demandHistory??=[];p.reviewHistory??=[];
- p.unmetDemand??=0;p.lastJoker??=-999;p.unitsProduced??=(p.stock??0)+(p.sold??0);p.lifecycle??="in_production";
+ p.salesHistory??=[];p.unmetDemand??=0;p.lastJoker??=-999;p.unitsProduced??=(p.stock??0)+(p.sold??0);p.lifecycle??="in_production";
  return p;
 }
 export function classifyTrend(t){
@@ -114,7 +114,7 @@ function decay(p){
  for(const a of Object.values(p.audiences)){a.awareness*=MARKET.awarenessDecay;a.sentiment*=MARKET.sentimentDecay;}
  p.hype*=.88;aggregate(p);
 }
-function review(s,p,reviewer,random,type="influencer_review",paid=false){
+function review(s,p,reviewer,random,type="influencer_review",paid=false,impact=1){
  const f=p.profile;
  const audience=SEGMENTS.filter(x=>reviewer.segments.includes(x.id));
  const fit=audience.reduce((n,x)=>n+fitInternal(s,p,x),0)/audience.length;
@@ -124,14 +124,21 @@ function review(s,p,reviewer,random,type="influencer_review",paid=false){
  if(reviewer.id==="counter_note")score+=(f.originality-50)*.18-p.hype*.12;
  score=clamp(score+(random()-.5)*14);
  const sentiment=clamp((score-58)*reviewer.credibility/100,-35,35);
- const reach=reviewer.reach*(.18+random()*.20)*(paid?1.25:1);
- expose(p,reviewer.segments,reach,sentiment);
+ const reach=reviewer.reach*(.18+random()*.20)*(paid?1.25:1)*impact;
+ expose(p,reviewer.segments,reach,sentiment*impact);
  p.lastMedia=s.week;
  const e=log(s,type,{productId:p.id,reviewer:reviewer.id,score:Math.round(score),sentiment:Math.round(sentiment),paid,reach:Math.round(reach)});
  p.reviewHistory.push(e);if(p.reviewHistory.length>MARKET.historyLimit)p.reviewHistory.shift();
  // Negative buzz increases awareness but does not inherently boost trend appeal.
- signal(s,p,Math.max(0,sentiment)*.15+reach*.04,reach*.035);
+ signal(s,p,Math.max(0,sentiment)*.15*impact+reach*.04,reach*.035);
  return e;
+}
+// Three independent fictional reviewer perspectives at launch, with limited organic reach.
+export function launchReviews(s,p,random){
+ initMarket(s);initProductMarket(p);
+ if(p.launchReviews)return p.launchReviews;
+ p.launchReviews=MARKET.launchReviewers.map(id=>INFLUENCERS.find(r=>r.id===id)).filter(Boolean).map(r=>review(s,p,r,random,"launch_review",false,MARKET.launchReviewImpact));
+ return p.launchReviews;
 }
 export function campaign(s,p,channelId,random){
  initMarket(s);initProductMarket(p);

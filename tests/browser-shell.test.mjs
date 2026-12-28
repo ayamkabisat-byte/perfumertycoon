@@ -4,7 +4,7 @@ import {mkdtemp,cp,symlink,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-test('UI shell drives real engine through trial, launch, sale, restock, research and reload data',async()=>{
+test('UI shell drives real engine through trial, launch, sale, reviews, research and reload data',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'perfume-ui-'));
  const state=new Map(),handlers={},inputs={};
  let html='';
@@ -20,7 +20,7 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   assert.match(html,/Home Industry/);assert.match(html,/data-testid="cash">3\.500</);assert.doesNotMatch(html,/data-testid="cash">3\.500,/);
   click('avatar-open');inputs['avatar-name']='Nose';click('avatar-preset',{index:'2'});click('avatar-save');assert.equal(get().avatar.name,'Nose');assert.equal(get().avatar.preset,2);assert.equal(get().game.cash,3500);
   click('nav',{tab:'production'});assert.match(html,/Pilih botol/);assert.match(html,/Pilih tutup botol/);assert.match(html,/Premium 50 ml, terkunci Level 2/);assert.match(html,/Metal, terkunci Level 2/);assert.match(html,/Desain boleh dicoba sekarang/);click('pack-select',{kind:'caps',id:'metal'});assert.equal(get().opts.components.caps,'plastic');click('nav',{tab:'lab'});
-  assert.match(html,/v0.8.0/);assert.match(html,/Ingredient Tray/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.9.0/);assert.match(html,/Ingredient Tray/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('tray-next');assert.match(html,/2\/3 · 16 bahan/);click('tray-prev');
   click('tray-locked');assert.match(html,/1\/8 · 44 bahan/);
   handlers.change({target:{value:'leather',matches:s=>s==='[data-tray-filter]'}});
@@ -32,12 +32,12 @@ test('UI shell drives real engine through trial, launch, sale, restock, research
   click('ingredient-step',{ul:'5000'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});click('ingredient-add',{id:'orange'});
   assert.equal(get().draft.reduce((n,x)=>n+x.ul,0),17000);assert.match(html,/Sisa formula 3 ml/);
   click('clear-draft');click('layer',{layer:'base'});assert.match(html,/Bahan Base notes/);assert.doesNotMatch(html,/Bahan Top notes/);click('layer',{layer:'top'});click('example');assert.match(html,/Formula siap/);assert.match(html,/aria-label="Blend formula">Blend</);const beforePractice=get().game;click('practice');assert.match(html,/Hasil Test Blend/);click('nav',{tab:'lab'});assert.deepEqual(get().game,beforePractice);click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);assert.match(html,/Trial sudah digunakan \(1\/1\)/);assert.match(html,/Pilih untuk produksi/);click('trial');assert.equal(get().game.trials.length,1);
-  click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');
+  click('choose',{id:'T1'});field('name','First Light');field('quantity','12');field('price','30');click('launch');assert.match(html,/Review rilis produk/);assert.equal(get().game.products[0].launchReviews.length,3);click('release-close');assert.doesNotMatch(html,/role="dialog"/);
   assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');click('nav',{tab:'lab'});click('example');assert.match(html,/Kuota rilis musim ini sudah habis/);assert.match(html,/aria-label="Test Blend tanpa biaya">Test Blend</);const fullSeason=get().game;click('practice');assert.match(html,/Hasil Test Blend/);click('nav',{tab:'production'});assert.deepEqual(get().game,fullSeason);assert.match(html,/Pilih botol/);click('nav',{tab:'lab'});click('trial');assert.equal(get().game.trials.length,1);
   click('week');assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
-  click('nav',{tab:'catalog'});inputs['restock-P1']='10';click('restock',{id:'P1'});assert.equal(get().game.products[0].unitsProduced,22);
-  inputs['price-P1']='29';click('reprice',{id:'P1'});assert.equal(get().game.products[0].price,29);
-  inputs['channel-P1']='community';click('promote',{id:'P1'});
+  click('nav',{tab:'catalog'});assert.match(html,/Riwayat penjualan mingguan/);assert.match(html,/Review rilis/);assert.doesNotMatch(html,/Ubah harga|Cek & restock|Promosikan|Discontinue/);
+  const released=get().game;click('restock',{id:'P1'});click('reprice',{id:'P1'});click('promote',{id:'P1'});assert.deepEqual(get().game,released);
+  assert.equal(get().game.products[0].price,30);assert.equal(get().game.products[0].unitsProduced,12);
   click('nav',{tab:'shop'});inputs['buy-lemon']='10';const before=get().game.inventory.lemon;click('buy',{id:'lemon'});assert.equal(get().game.inventory.lemon,before+10000);
   click('nav',{tab:'research'});click('research',{id:'olfactory_basics'});click('week');assert.ok(get().game.progression.completed.includes('olfactory_basics'));
   for(const tab of ['office','lab','shop','production','catalog','market','research']){click('nav',{tab});assert.equal(get().tab,tab);assert.ok(!html.includes('undefined ml'));}

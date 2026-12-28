@@ -1,6 +1,6 @@
 import {RULES,INGREDIENTS,PACKAGING} from './config.mjs';
 import {scoreFormula} from './scoring.mjs';
-import {initMarket,initProductMarket,audienceFit,campaign,tickMarket,marketSnapshot} from './market.mjs';
+import {initMarket,initProductMarket,audienceFit,campaign,launchReviews,tickMarket,marketSnapshot} from './market.mjs';
 export {marketSnapshot};
 import {initEconomy,transact,purchaseRaw,rawCost,consumeRaw,packagingDiscount,checkCapacity,useCapacity,addFinished,sellFinished,settleUpkeep,facilityView} from './economy.mjs';
 export {financeView,facilityView,liquidateMaterial} from './economy.mjs';
@@ -130,7 +130,7 @@ export function launch(s,trialId,opts){
   for(const candidate of s.trials)if(candidate.season===seasonKey(s)&&candidate.project===s.releases&&candidate.status==='candidate')candidate.status='archived';
   s.releases++;t.status='released';
   const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),volume:opts.volume,price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
-  initProductMarket(p);s.products.push(p);learnRelease(s,p.id);return p;
+  initProductMarket(p);s.products.push(p);launchReviews(s,p,()=>random(s));learnRelease(s,p.id);return p;
 }
 export function segmentFit(s,p,segment){return audienceFit(s,p,segment);}
 function productById(s,id){const p=s.products.find(x=>x.id===id);assert(p,'Unknown player product');return p;}
@@ -159,6 +159,7 @@ export function advanceWeek(s){
     p.unmetDemand+=Math.max(0,demand-sold);
     const {revenue,cogs,grossProfit}=sellFinished(s,p,sold);
     if(sold)learnSales(s,p);
+    if(p.stock>0||sold>0){p.salesHistory??=[];p.salesHistory.push({week:s.week,sold,revenue,stock:p.stock});if(p.salesHistory.length>200)p.salesHistory.shift();}
     p.availability=p.stock===0?'Sold Out':p.lifecycle==='discontinued'?'Last Stock':'In Stock';
     results.push({productId:p.id,fit,demand,sold,revenue,cogs,grossProfit,stock:p.stock,bySegment});
   }

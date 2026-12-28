@@ -5,7 +5,7 @@ export const MARKET = {
   rivalDupeChance: .55, trendDecay: .025, saturationDecay: .035,
   awarenessDecay: .96, sentimentDecay: .975, mediaCooldown: 6, jokerCooldown: 8,
   nicheCultThreshold: 78, cultDemandThreshold: 4, mediaMomentumDecay: .75,
-  releaseAttention: 19, historyLimit: 200, trendSparkChance:.68, trendSparkMinWeeks:5, trendSparkMaxWeeks:10
+  releaseAttention: 19, launchReviewers:["nose_notes","odd_bloom","budget_nose"], launchReviewImpact:.35, historyLimit: 200, trendSparkChance:.68, trendSparkMinWeeks:5, trendSparkMaxWeeks:10
 };
 export const INFLUENCERS = [
   {id:"nose_notes",name:"Nose Notes",persona:"Technical Reviewer",reach:40,credibility:85,segments:["enthusiast","collector"],quality:.6,novelty:.15,performance:.25},
