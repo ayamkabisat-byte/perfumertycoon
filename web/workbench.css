@@ -22,10 +22,6 @@
 .perfumer{position:absolute;left:50%;top:2%;transform:translateX(-50%);height:100%;aspect-ratio:1;min-height:0;max-width:88%;padding:0;display:grid;align-items:end;background:transparent;filter:drop-shadow(1px 3px 3px #41190970)}
 .perfumer .avatar-sprite{height:100%;width:auto;justify-self:center}
 .counter{position:absolute;inset:75% 0 0;background:#cc9058 url(./assets/studio-home.webp) center 81%/100% auto;box-shadow:0 -2px #7d472b,inset 0 2px #efbf7a,inset 0 -5px #81432b}
-.atelier .bench-items{inset:auto 0 5%;height:32%;justify-content:center}
-.atelier .beaker{height:100%;width:auto;aspect-ratio:.86;border-color:#546760;border-radius:10% 10% 20% 20%;background:linear-gradient(100deg,#d9faffbc,#f9ffff7d 65%,#b5dcdc99);box-shadow:0 3px 2px #542a1766,inset 4px 1px #fcffffbf}
-.atelier .beaker-liquid{background:linear-gradient(100deg,#f4c657cf,#e1922bdd);border-radius:18% 18% 0 0}
-.atelier .beaker:after{content:"";position:absolute;left:13%;top:22%;height:61%;width:9%;border-radius:3px;background:#fffb}
 .atelier .ledger{position:absolute;bottom:7%;width:29%;max-width:154px;min-height:46px;padding:5px 2px;background:linear-gradient(#fff4d3,#ebc789);color:#4e351c;font-size:clamp(.7rem,3.3cqw,.88rem);border:2px solid #8e5b2e;border-radius:9px;box-shadow:inset 0 0 0 2px #ffe6aa,0 3px 0 #71412b;display:grid;align-content:center;gap:1px}
 .ledger span{font-weight:600}.ledger b{font-size:1.08em}.formula-key{left:3%}.trial-key{right:3%}
 .ledger i{height:5px;margin:2px 9%;border-radius:5px;background:linear-gradient(90deg,#387454 var(--ratio),#b8945e var(--ratio))}
@@ -133,7 +129,6 @@
  .workbench{grid-template-columns:minmax(0,1fr) minmax(340px,1.17fr);grid-template-rows:minmax(0,1fr)}
  .atelier{background-size:cover}
  .perfumer{height:auto;width:98%;top:auto;bottom:22%}
- .atelier .bench-items{height:min(22%,28cqw)}
  .atelier .ledger{width:31%;bottom:6%}
  .mix-rack{align-content:center;padding-inline:12px;background:linear-gradient(#d7b27e,#f6e7c6,#f0d3a1);gap:7px;grid-template-rows:54px 50px minmax(124px,260px) 50px auto 52px}
  .mix-rack .tile-icon{font-size:2.2rem}
@@ -161,4 +156,35 @@
 @media(min-width:650px) and (min-height:620px){
  .counter{background-size:100% 360%;background-position:center 100%}
  .atelier{background-position:center 35%}
+}
+
+/* Front-facing magnetic stirrer. The control fits between the two ledgers. */
+.atelier .bench-mixer{
+ position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(35cqw,55cqh,174px);
+ aspect-ratio:1;min-height:44px;min-width:44px;padding:0;background:none;border:0;box-shadow:none
+}
+.stirrer{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(1px 2px 1px #5225124d)}
+.office-scene .bench-items .stirrer{width:auto;height:137%;max-width:49%;overflow:visible}
+.mixer-view{text-align:center;padding:3px 8px 12px;display:grid;justify-items:center;gap:8px}
+.mixer-view .stirrer,.practice-result .stirrer{
+ margin:0 auto 6px;width:min(100%,39dvh,275px);border-radius:14px;
+ background:radial-gradient(ellipse at center,#fffde8,#edd2a5 75%,#dfad74);
+ border:1px solid #b49268
+}
+.practice-result .stirrer{width:min(100%,24dvh,180px)}
+.mixer-view p{margin:0;max-width:32ch;font-size:.9rem;line-height:1.35}
+.mixer-view strong{font:700 1.32rem Georgia,serif}
+.mixer-view button{min-height:46px;width:min(100%,250px)}
+.mixer-view small{font-size:.76rem;color:#42583b}
+.aroma-art,.menu-art{width:1em;height:1em;display:block;pointer-events:none}
+.mix-rack .tile-icon{height:100%;min-height:0;display:grid;place-items:center;aspect-ratio:1;max-width:100%}
+.mix-rack .tile-icon .aroma-art{width:100%;height:100%;max-width:70px;max-height:70px}
+.mix-rack .ingredient-tile{overflow:hidden}
+.mix-rack .ingredient-tile strong{position:relative}
+.mix-rack .ingredient-tile.locked .tile-icon{filter:brightness(.12);opacity:.55}
+.collection-icon .aroma-art{width:35px;height:35px}
+.draft-item .aroma-art{width:22px;height:22px}
+.nav .nav-icon .menu-art{width:25px;height:25px;filter:drop-shadow(0 1px 1px #180d0b66)}
+@media(min-width:650px) and (min-height:620px){
+ .atelier .bench-mixer{width:min(31cqw,26cqh)}
 }
