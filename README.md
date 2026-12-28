@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.0
+# Perfume Tycoon — v0.14.1
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -90,3 +90,7 @@ Show the trial selector only when there are multiple candidates. Expand the sele
 ## v0.14.0 Magnetic stirrer and illustrated shelf
 
 Tap the mixer in Racik to inspect the beaker and replay the motion without spending a trial. Ingredient additions animate the dose. Test Blend shows the magnetic stirrer in the result sheet and official Blend animates the workbench. Liquid level follows the draft in microliters. Aroma-family tint is illustrative and does not affect scoring. All 44 ingredient icons, six navigation icons and the mixer are original inline SVG. The build also generates a standalone animated sample at /assets/magnetic-stirrer.svg. Motion respects prefers-reduced-motion.
+
+## v0.14.1 Bench spacing
+
+Move the nameplate above the mixer on the Studio screen. Leave more room for the perfumer on short portrait screens.

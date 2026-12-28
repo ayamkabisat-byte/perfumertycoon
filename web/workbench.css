@@ -160,11 +160,12 @@
 
 /* Front-facing magnetic stirrer. The control fits between the two ledgers. */
 .atelier .bench-mixer{
- position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(35cqw,55cqh,174px);
+ position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(35cqw,49cqh,174px);
  aspect-ratio:1;min-height:44px;min-width:44px;padding:0;background:none;border:0;box-shadow:none
 }
 .stirrer{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(1px 2px 1px #5225124d)}
-.office-scene .bench-items .stirrer{width:auto;height:137%;max-width:49%;overflow:visible}
+.office-scene .character-name{bottom:15%}
+.office-scene .bench-items .stirrer{width:auto;height:122%;max-width:49%;overflow:visible}
 .mixer-view{text-align:center;padding:3px 8px 12px;display:grid;justify-items:center;gap:8px}
 .mixer-view .stirrer,.practice-result .stirrer{
  margin:0 auto 6px;width:min(100%,39dvh,275px);border-radius:14px;
