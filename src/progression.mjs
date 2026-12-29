@@ -19,7 +19,7 @@ export function playerLab(s){return LABS[(s.progression?.labTier??1)-1]??LABS[0]
 export function capability(s){
  const tier=RULES.progression.find(v=>v.level===s.level)??RULES.progression[0],lab=playerLab(s);
  return {...tier,trials:Math.min(tier.trials,lab.trials),releases:s.progression.completed.includes('production_management')?2:1,
-  volumes:tier.volumes.filter(v=>lab.volumes.includes(v)),blending:bounded(tier.blending+lab.blending+Math.min(12,s.progression?.skills.blending??0))};
+  blending:bounded(tier.blending+lab.blending+Math.min(12,s.progression?.skills.blending??0))};
 }
 export function materialAccess(s,id){
  const i=Object.hasOwn(INGREDIENTS,id)?INGREDIENTS[id]:null;if(!i)return false;

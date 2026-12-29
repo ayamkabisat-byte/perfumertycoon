@@ -10,10 +10,10 @@ import {PACKAGING_ART} from './src/packaging-art.mjs';
 
 const KEY='perfume-tycoon-v06';
 const tabs={jobs:'Karier',commission:'Kontrak',office:'Office',lab:'Laboratory',shop:'Material Shop',production:'Production',catalog:'Catalog',market:'Market',research:'R&D'};
-const componentNames={basic50:'Basic 50 ml',premium50:'Premium 50 ml',basic100:'Basic 100 ml',plastic:'Plastic',metal:'Metal',none:'Tanpa',paper:'Paper',basic:'Basic',fine:'Fine'};
+const componentNames={plastic:'Plastic',metal:'Metal',none:'Tanpa',paper:'Paper',basic:'Basic',fine:'Fine'};
 const categories={bottles:'Botol',caps:'Cap',labels:'Label',sprayers:'Sprayer',boxes:'Box'};
 const layers={top:'Top notes',heart:'Heart notes',base:'Base notes'};
-const defaults=()=>({name:'',volume:50,quantity:RULES.minimumLaunchBottles,price:28,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}});
+const defaults=()=>({name:'',quantity:RULES.minimumLaunchBottles,price:28,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}});
 const AVATARS=['Ari','Nara','Rafi','Maya'];
 const avatarDefault=()=>({preset:0,name:'Perfumer'});
 const fresh=()=>({avatar:avatarDefault(),game:E.createGame(Math.floor(Math.random()*2**32)),brand:'My Perfume House',draft:[],opts:defaults(),trialId:null,report:null,tab:'office'});
@@ -26,7 +26,7 @@ try{
   if(!g?.economy||!g.progression||!Array.isArray(g.trials)||!Array.isArray(g.products)||
      !Array.isArray(g.economy.ledger)||!Array.isArray(g.progression.completed)||!Number.isFinite(g.cash)||
      !Number.isSafeInteger(g.week)||!Array.isArray(x.draft)||!Object.hasOwn(tabs,x.tab))throw Error('Invalid save');
-  E.materialCatalog(g);E.syncReleaseMonth(g);
+  E.materialCatalog(g);E.syncReleaseMonth(g);E.syncBusiness(g);
   data=x;
  }
 }catch{
@@ -35,6 +35,7 @@ try{
 // Merge optional fields from older saves without touching formulas, products, or progression.
 const oldOpts=data.opts??{};
 data.opts={...defaults(),...oldOpts,name:typeof oldOpts.name==='string'?oldOpts.name:'',components:{...defaults().components,...(oldOpts.components??{})}};
+delete data.opts.volume;
 for(const key of ['quantity','price'])if(!Number.isFinite(data.opts[key]))data.opts[key]=defaults()[key];
 // Migrate only the editable quantity. Already launched stock stays untouched.
 if(data.opts.quantity<RULES.minimumLaunchBottles)data.opts.quantity=RULES.minimumLaunchBottles;
@@ -200,16 +201,16 @@ function bottle(p){
  ${uncapped?'':artSprite(cap,'cap-layer')}${label?artSprite(label,'label-layer'):''}
  <div class="printed-name ${['Label_003','Label_005'].includes(label)?'light-ink':''}" id="${isDraft?'bottle-preview-label':''}">${esc(data.brand.slice(0,35))}<br><b>${esc((p.name||'Untitled').slice(0,35))}</b></div></div>`;
 }
-const packTabs={bottles:'Bottle',caps:'Cap',labels:'Label',sprayers:'Sprayer'};
+const packTabs={bottles:'Botol',caps:'Cap',labels:'Label',sprayers:'Sprayer'};
 function packagingPicker(o){
  const kind=activePack,items=PACKAGING[kind],chosen=o.components[kind];
  return `<section class="pack-picker"><div class="pack-tabs" role="group" aria-label="Komponen desain">${Object.entries(packTabs).map(([id,label])=>btn(label,'pack-tab',`data-kind="${id}" aria-pressed="${kind===id}"`,kind===id?'active':'secondary')).join('')}</div>
  <div class="between pack-heading"><h3>Pilih ${packTabs[kind]}</h3><span>${Object.keys(items).length} pilihan</span></div>
  <div class="pack-carousel" data-kind="${kind}" aria-label="Pilihan ${packTabs[kind]} yang dapat digeser">${Object.entries(items).map(([id,item])=>{
  const unlocked=E.packagingAccess(G(),kind,id),selected=chosen===id;
- const reason=kind==='bottles'&&item.volume===100&&!E.career(G()).volumes.includes(100)?'Level '+(item.unlockLevel??3)+' + Workshop':'Level '+(item.unlockLevel??1);
+ const reason='Level '+(item.unlockLevel??1);
  const title=item.name??componentNames[id]??id;
- return `<button type="button" class="pack-tile ${selected?'selected':''} ${unlocked?'':'locked'}" data-action="pack-select" data-kind="${kind}" data-id="${id}" aria-pressed="${selected}" aria-label="${esc(title)}${unlocked?'':', terkunci '+reason}"${disabled(!unlocked)}><span class="art-thumb" aria-hidden="true">${item.asset?artSprite(item.asset,'',true):kind==='sprayers'?`<span class="sprayer-thumb ${id==='fine'?'fine':''}"></span>`:'<span class="no-label">—</span>'}</span><strong>${esc(title)}</strong><small>${unlocked?money(item.cost*10)+' /10 pcs':'🔒 '+reason}</small></button>`;
+ return `<button type="button" class="pack-tile ${selected?'selected':''} ${unlocked?'':'locked'}" data-action="pack-select" data-kind="${kind}" data-id="${id}" aria-pressed="${selected}" aria-label="${esc(title)}${unlocked?'':', terkunci '+reason}"${disabled(!unlocked)}><span class="art-thumb" aria-hidden="true">${item.asset?artSprite(item.asset,'',true):kind==='sprayers'?`<span class="sprayer-thumb ${id==='fine'?'fine':''}"></span>`:'<span class="no-label">—</span>'}</span><strong>${esc(title)}</strong><small>${!unlocked?'🔒 '+reason:kind==='bottles'?'Bebas pakai':money(item.cost*10)+' /10 pcs'}</small></button>`;
  }).join('')}</div>
  <div class="pack-arrows">${btn('‹','pack-scroll','data-dir="-1" aria-label="Pilihan sebelumnya"','secondary small')}<span>Geser untuk memilih</span>${btn('›','pack-scroll','data-dir="1" aria-label="Pilihan selanjutnya"','secondary small')}</div>
  ${kind==='sprayers'?'<p class="tray-hint">Sprayer sementara; ilustrasi asli menyusul.</p>':''}</section>`;
@@ -290,7 +291,7 @@ function blendReadiness(){
  if(locked)return {code:'locked',message:'Bahan '+name(locked.id)+' belum dimiliki. Beli di Inventory atau ganti bahan.'};
  const fee=E.quoteTrial(desk().draft).cashCost;
  if(g.cash<fee)return {code:'cash',message:'Kredit tidak cukup untuk trial. Perlu '+money(Math.ceil(fee))+' kredit.'};
- const minimum=E.quoteProduction(desk().draft,{volume:50,quantity:RULES.minimumLaunchBottles,components:{...defaults().components,labels:'none'}},g);
+ const minimum=E.quoteProduction(desk().draft,{quantity:RULES.minimumLaunchBottles,components:{...defaults().components,labels:'none'}},g);
  if(g.cash<fee+minimum.cost)return {code:'ready',risk:true,message:'Trial '+money(fee)+' kredit. Modal kurang untuk '+RULES.minimumLaunchBottles+' botol mulai '+money(minimum.cost)+' kredit.'};
  return {code:'ready',message:'Formula siap. Blend memakai 1 trial dan '+money(Math.ceil(fee))+' kredit.'};
 }
@@ -376,7 +377,7 @@ function shop(){
  <details class="card drawer" open><summary>Dimiliki (${owned.length}/${materials.length})</summary><div class="collection-grid">${owned.map(tile).join('')}</div></details>
  <details class="card drawer"><summary>Terkunci (${locked.length})</summary><div class="collection-grid">${locked.map(tile).join('')}</div></details>`;
 }
-function quoteMarkup(q){return `<div class="metrics">${metric('HPP rata-rata ≈',money(q.unitCost))}${metric('Total biaya batch',money(q.cost))}${metric('Laba jika sold out',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Bahan ${money(q.rawCost)} · Kemasan & pelarut ${money(q.cost-Math.round(q.rawCost))}<br>${q.cost>G().cash?'Kurang '+money(q.cost-G().cash):'Sisa kas '+money(G().cash-q.cost)} kredit · Impas ${q.breakEvenUnits??'—'} botol.</p>`;}
+function quoteMarkup(q){return `<div class="metrics">${metric('HPP rata-rata ≈',money(q.unitCost))}${metric('Total biaya batch',money(q.cost))}${metric('Laba jika sold out',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Bahan ${money(q.rawCost)} · Aksesori & pelarut ${money(q.cost-Math.round(q.rawCost))}<br>${q.cost>G().cash?'Kurang '+money(q.cost-G().cash):'Sisa kas '+money(G().cash-q.cost)} kredit · Impas ${q.breakEvenUnits??'—'} botol.</p>`;}
 // The release action uses the same readiness decision as its visible status.
 function releaseReadiness(t,o,q){
  if(G().jobs.bankrupt)return {code:'bankrupt',message:'Brand bangkrut. Ambil kontrak lewat Studio → Karier.'};
@@ -408,21 +409,20 @@ function productionTrial(t){
 }
 function production(){
  const t=selectedTrial(),o=data.opts;
- if(!E.packagingAccess(G(),'bottles',o.components.bottles)){o.components.bottles='basic50';o.volume=50;}
+ if(!E.packagingAccess(G(),'bottles',o.components.bottles))o.components.bottles='basic50';
  if(!E.packagingAccess(G(),'caps',o.components.caps))o.components.caps='plastic';
  if(!E.packagingAccess(G(),'labels',o.components.labels))o.components.labels='paper';
  for(const kind of ['sprayers','boxes'])if(!E.packagingAccess(G(),kind,o.components[kind]))o.components[kind]=defaults().components[kind];
- o.volume=PACKAGING.bottles[o.components.bottles].volume;
  const design=productionStep==='design',multiple=candidates().length>1;
  const ready=blendReadiness(),trialAction=!t&&ready.code==='ready';
  const proceed=t?btn('Harga & rilis →','production-step','data-step="batch"','gold-key'):
   trialAction?btn('Blend resmi (1 trial)','trial','','gold-key'):btn(ready.code==='month'?'Ke R&D':'Ke Racik','nav',`data-tab="${ready.code==='month'?'research':'lab'}"`,'gold-key');
- const hint=t?'Trial '+t.id+' · '+E.trialFeedback(G(),t).reaction+' · EDP '+o.volume+' ml':
+ const hint=t?'Trial '+t.id+' · '+E.trialFeedback(G(),t).reaction+' · EDP':
   ready.code==='month'?'Kuota habis · Slot baru dalam '+weeksForSlot()+' minggu':ready.message;
  return `<div class="pack-flow">
  <div class="pack-steps">${btn('1 · Desain','production-step',`data-step="design" aria-pressed="${design}"`)}${btn('2 · Harga & rilis','production-step',`data-step="batch" aria-pressed="${!design}"`)}</div>
  <section class="design-page" ${design?'':'hidden'}>
- <div class="showroom">${bottle(o)}<strong>${esc(o.name||data.brand)} · ${o.volume} ml</strong></div>
+ <div class="showroom">${bottle(o)}<strong>${esc(o.name||data.brand)}</strong></div>
  ${packagingPicker(o)}
  <div class="next-batch"><span>${esc(hint)}</span>${proceed}</div>
  </section>
@@ -449,7 +449,7 @@ function reviewCards(reviews){return `<div class="review-grid">${reviews.map(r=>
 function releaseModal(){
  const p=G().products.find(x=>x.id===releaseReveal);if(!p)return '';
  const reviews=p.launchReviews??[];
- return `<div class="avatar-backdrop"><section class="avatar-modal release-modal" role="dialog" aria-modal="true" aria-label="Review rilis produk"><div class="release-banner">New Release</div><div class="designer-preview"><div class="bottle-stage">${bottle(p)}</div><div><h2>${esc(p.name)}</h2><p>EDP ${p.volume} ml · ${money(p.price)} kredit</p><p>${p.stock} botol siap dijual</p></div></div><h3>Review organik</h3>${reviewCards(reviews)}<p class="review-summary">Rata-rata ${reviewScore(reviewMean(reviews)??0)} / 10</p><p>Review memengaruhi respons pasar. Penjualan dimulai minggu depan.</p>${btn('Lanjut ke Catalog','release-close','','gold-key block')}</section></div>`;
+ return `<div class="avatar-backdrop"><section class="avatar-modal release-modal" role="dialog" aria-modal="true" aria-label="Review rilis produk"><div class="release-banner">New Release</div><div class="designer-preview"><div class="bottle-stage">${bottle(p)}</div><div><h2>${esc(p.name)}</h2><p>EDP · ${money(p.price)} kredit</p><p>${p.stock} botol siap dijual</p></div></div><h3>Review organik</h3>${reviewCards(reviews)}<p class="review-summary">Rata-rata ${reviewScore(reviewMean(reviews)??0)} / 10</p><p>Review memengaruhi respons pasar. Penjualan dimulai minggu depan.</p>${btn('Lanjut ke Catalog','release-close','','gold-key block')}</section></div>`;
 }
 function catalog(){
  const products=G().products,pages=Math.ceil(products.length/catalogSize);
@@ -461,7 +461,7 @@ function catalog(){
  const last=data.report?.results?.find(x=>x.productId===p.id);
  const soldOut=p.stock===0;
  const other=(p.reviewHistory??[]).filter(r=>r.type!=='launch_review');
- return `<section class="card catalog-product"><div class="product-top">${bottle(p)}<div class="titlegroup"><h3>${esc(p.name)}</h3><p>EDP ${p.volume} ml · ${money(p.price)} kredit</p>${pill(soldOut?'Sold Out':'On sale',soldOut?'':'warn')}</div></div>
+ return `<section class="card catalog-product"><div class="product-top">${bottle(p)}<div class="titlegroup"><h3>${esc(p.name)}</h3><p>EDP · ${money(p.price)} kredit</p>${pill(soldOut?'Sold Out':'On sale',soldOut?'':'warn')}</div></div>
  <div class="catalog-sales"><div class="between"><strong>${p.sold}/${batch} botol terjual</strong><span>${p.stock} tersisa</span></div><div class="progress"><i style="width:${batch?Math.min(100,p.sold/batch*100):0}%"></i></div><div class="catalog-metrics"><div><small>Terjual minggu ini</small><b>${last?.sold??0}</b></div><div><small>Total omzet</small><b>${money(p.revenue??0)}</b></div></div></div>
  ${reviews.length?`<div class="between"><h3>Review rilis</h3>${pill(reviewScore(reviewMean(reviews))+' /10')}</div>${reviewCards(reviews)}`:other.length?'':'<p>Belum ada review tercatat pada produk ini.</p>'}
  ${other.length?`<details data-keep="reviews-${esc(p.id)}"><summary>Review lanjutan (${other.length})</summary>${other.slice(-5).reverse().map(eventText).join('')}</details>`:''}
@@ -527,7 +527,7 @@ function render({resetScroll=false,anchor=null}={}){
  const openByKey=new Map(Array.from(oldDetails).filter(d=>d.dataset.keep).map(d=>[d.dataset.keep,d.open]));
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s);
- app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.15.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
+ app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.15.1</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['office','jobs','commission'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}"><div id="storage-warning" role="alert" class="status warning" ${storageOK?'hidden':''}>${storageOK?'':esc(saveLock||'Autosave gagal. Jangan tutup tab ini.')}</div>${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
@@ -552,13 +552,13 @@ function render({resetScroll=false,anchor=null}={}){
 const input=id=>document.getElementById(id)?.value;
 function changeDraft(id,layer,delta){const total=desk().draft.reduce((n,x)=>n+x.ul,0),x=desk().draft.find(x=>x.id===id&&x.layer===layer);if(delta>0&&total+delta>20000)throw Error('Total formula maksimal 20 ml.');if(x){x.ul+=delta;if(x.ul<=0)desk().draft=desk().draft.filter(y=>y!==x);}else if(delta>0)desk().draft.push({id,layer,ul:delta});}
 function currentQuote(){const t=selectedTrial();if(!t)throw Error('Pilih trial dahulu.');return E.quoteProduction(t.formula,data.opts,G());}
-function updateField(el){const field=el.dataset.field,part=el.dataset.component;if(part){if(E.packagingAccess(G(),part,el.value))data.opts.components[part]=el.value;return;}if(field==='trialId')data.trialId=el.value;else if(field==='name')data.opts.name=el.value;else if(field){data.opts[field]=Number(el.value);if(field==='volume')data.opts.components.bottles=data.opts.volume===100?'basic100':'basic50';}}
+function updateField(el){const field=el.dataset.field,part=el.dataset.component;if(part){if(E.packagingAccess(G(),part,el.value))data.opts.components[part]=el.value;return;}if(field==='trialId')data.trialId=el.value;else if(field==='name')data.opts.name=el.value;else if(field==='quantity'||field==='price')data.opts[field]=Number(el.value);}
 function refreshQuote(){
  const panel=document.querySelector('#quote-panel');
  if(!panel)return;
  panel.innerHTML=releasePanel(selectedTrial(),data.opts);
  const bottlePreview=app.querySelector('.layered-bottle');if(bottlePreview)bottlePreview.setAttribute('aria-label','Pratinjau botol '+(data.opts.name||'Untitled'));
- const caption=app.querySelector('.showroom strong');if(caption)caption.textContent=(data.opts.name||data.brand)+' · '+data.opts.volume+' ml';
+ const caption=app.querySelector('.showroom strong');if(caption)caption.textContent=data.opts.name||data.brand;
  const preview=document.getElementById('preview-name');if(preview)preview.textContent=data.opts.name||'Parfum belum dinamai';const label=document.getElementById('bottle-preview-label');if(label)label.innerHTML=esc(data.brand.slice(0,35))+'<br><b>'+esc((data.opts.name||'Untitled').slice(0,35))+'</b>';
 }
 function closeSheet(){
@@ -624,7 +624,7 @@ case 'ingredient-add':{
 }
 case 'pack-tab':if(Object.hasOwn(packTabs,b.dataset.kind)){activePack=b.dataset.kind;render();}break;
 case 'pack-scroll':{const track=app.querySelector('.pack-carousel');if(track)track.scrollBy({left:Number(b.dataset.dir)*Math.max(120,track.clientWidth*.72),behavior:'smooth'});break;}
-case 'pack-select':mutate(()=>{const kind=b.dataset.kind;if(!Object.hasOwn(packTabs,kind)||!E.packagingAccess(G(),kind,id))throw Error('Kemasan belum terbuka.');data.opts.components[kind]=id;if(kind==='bottles')data.opts.volume=PACKAGING.bottles[id].volume;},'');break;
+case 'pack-select':mutate(()=>{const kind=b.dataset.kind;if(!Object.hasOwn(packTabs,kind)||!E.packagingAccess(G(),kind,id))throw Error('Kemasan belum terbuka.');data.opts.components[kind]=id;},'');break;
 case 'avatar-open':savedAvatar={...data.avatar};avatarOpen=true;setNotice('');render();break;
 case 'avatar-close':if(savedAvatar)data.avatar=savedAvatar;avatarOpen=false;render();break;
 case 'avatar-preset':{const idx=Number(b.dataset.index),draftName=input('avatar-name');if(Number.isInteger(idx)&&idx>=0&&idx<AVATARS.length){data.avatar.preset=idx;if(draftName!==undefined)data.avatar.name=draftName;render();}break;}

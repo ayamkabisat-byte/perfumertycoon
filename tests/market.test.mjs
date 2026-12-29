@@ -5,7 +5,7 @@ import {MARKET} from "../src/market-config.mjs";
 import {SEGMENTS} from "../src/config.mjs";
 import {classifyTrend,tickMarket,initProductMarket} from "../src/market.mjs";
 const f=[{id:"lemon",layer:"top",ul:5000},{id:"lavender",layer:"heart",ul:5000},{id:"cedarwood_accord",layer:"base",ul:10000}];
-const opts={name:"Test",volume:50,quantity:30,price:25,components:{bottles:"basic50",caps:"plastic",labels:"none",sprayers:"basic",boxes:"none"}};
+const opts={name:"Test",quantity:30,price:25,components:{bottles:"basic50",caps:"plastic",labels:"none",sprayers:"basic",boxes:"none"}};
 function game(seed=11){const s=createGame(seed);const p=launch(s,runTrial(s,f).id,opts);return {s,p};}
 test("six consumer segments sum to full market and distinct review preferences",()=>{
  assert.equal(SEGMENTS.length,6);assert.ok(Math.abs(SEGMENTS.reduce((n,x)=>n+x.weight,0)-1)<1e-9);

@@ -8,7 +8,7 @@ Nilai statistik 0–100 kecuali disebutkan lain. Parameter input berbeda dari ha
 | Internal - ingredient | family, volatility, intensity, persistence, mass/niche preference, rarity, cost per ml | konfigurasi; harga eksternal nanti | komposisi aroma, biaya, performa, appeal | sebagian; v0.1 |
 | Internal - relationship | pair affinity/clash, dominance, dosage | formula | harmony, harshness | sebagian; affinity v0.1, lainnya P1 |
 | Internal - formulation | proportions, layers, concentration, technical quality, originality, longevity, projection, polarization | saat trial | profil produk | input terlihat; nilai evaluasi terbatas; v0.1 |
-| Internal - production | volume, batch, bottle, cap, label, sprayer, box, defects, QC | launch / batch | HPP, stok, persepsi | biaya & stok terlihat; HPP v0.1, QC P1 |
+| Internal - production | batch, bottle design, cap, label, sprayer, box, defects, QC | launch / batch | HPP, stok, persepsi | biaya & stok terlihat; HPP v0.1, QC P1 |
 | Internal - brand | cash, trust, prestige, awareness, loyalty, identity, marketing | transaksi/minggu | akses pasar, konversi | cash/awareness v0.1; lainnya P1 |
 | External - consumers | segment size, note preferences, price sensitivity, novelty, quality, hype, seasonal preference | season | penilaian per segmen, demand | sebagian; v0.1 |
 | External - trends | popularity, momentum, saturation, phase, duration, revival | season / week | market fit, fatigue | ringkasan; v0.1 note popularity |
@@ -59,5 +59,5 @@ Career XP (cumulative threshold), RP (earned/spent), labTier (sequential paid un
 ## Economy · v0.14.7
 - Finished inventory value, ledger cash/income/expense (integer cents), opening baseline for legacy saves; sales COGS weighted on remaining stock.
 - At least 30 bottles per launch. Batch costs include all materials, packaging and solvent. The number of bottles follows the player's budget. Monthly slots count launches regardless of batch size.
-- Facility upkeep, arrears, bulk and business-skill packaging discounts, volume-adjusted price targets and segment-specific affordability conversion.
+- Facility upkeep, arrears, bulk and business-skill packaging discounts, common price targets across designs and segment-specific affordability conversion.
 - Net operating profit excludes capital investment. See ECONOMY_DESIGN.md.

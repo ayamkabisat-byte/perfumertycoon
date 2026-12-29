@@ -116,18 +116,20 @@ export function runTrial(s,formula){
   s.trials.push(t);learnTrial(s,t);return t;
 }
 export function quoteProduction(formula,opts,s=null){
-  const {volume,quantity,components}=opts;
-  const used=materialRequirements(formula,volume,quantity);
+  const {quantity,components}=opts;
+  // One cost basis for every design. Ignore any obsolete size passed by a legacy client.
+  const basis=RULES.referenceMl*RULES.productionScale;
+  const used=materialRequirements(formula,basis,quantity);
   let componentCost=0,prestige=0;
   for(const kind of Object.keys(PACKAGING)){
     const key=components?.[kind];
     const item=Object.hasOwn(PACKAGING[kind],key)?PACKAGING[kind][key]:null;
     assert(item,'Invalid '+kind);
-    if(kind==='bottles')assert(item.volume===volume,'Bottle/volume mismatch');
-    componentCost+=item.cost;prestige+=item.prestige;
+    if(kind!=='bottles')componentCost+=item.cost;
+    prestige+=item.prestige;
   }
   const discount=packagingDiscount(s,quantity);
-  const solvent=money(volume*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
+  const solvent=money(basis*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
   const packaging=money(quantity*componentCost*(1-discount.total));
   const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=charge(used,fees);
   if(s)initEconomy(s);
@@ -137,21 +139,20 @@ export function quoteProduction(formula,opts,s=null){
     missingMaterials,
     fundingNeeded:s?cost:null,
     minimumLaunchBottles:RULES.minimumLaunchBottles,
-    canProduceNow:s?!s.jobs?.bankrupt&&quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost&&career(s).volumes.includes(volume):null,
+    canProduceNow:s?!s.jobs?.bankrupt&&quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost:null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
 // Packaging unlocks govern new releases only; existing catalog items keep their original design.
 export function packagingAccess(s,kind,id){
   const items=PACKAGING[kind],item=items&&Object.hasOwn(items,id)?items[id]:null;
-  return Boolean(item&&s.level>=(item.unlockLevel??1)&&(kind!=='bottles'||career(s).volumes.includes(item.volume)));
+  return Boolean(item&&s.level>=(item.unlockLevel??1));
 }
 export function launch(s,trialId,opts){
   assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const limits=career(s);assert(s.releases<limits.releases,'Release limit reached');
   const t=s.trials.find(t=>t.id===trialId);
   assert(t&&t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases,'Select an available trial this season');
-  assert(career(s).volumes.includes(opts.volume),'Volume locked');
   for(const kind of Object.keys(PACKAGING))assert(packagingAccess(s,kind,opts.components?.[kind]),'Packaging locked: '+kind);
   assert(typeof opts.name==='string'&&opts.name.trim().length>0&&opts.name.length<=80,'Name required');
   assert(Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000,'Invalid price');
@@ -161,7 +162,7 @@ export function launch(s,trialId,opts){
   const value=consume(s,q.used,q.fees,'production',id);
   for(const candidate of s.trials)if(candidate.season===seasonKey(s)&&candidate.project===s.releases&&candidate.status==='candidate')candidate.status='archived';
   s.releases++;t.status='released';
-  const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),volume:opts.volume,price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
+  const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
   initProductMarket(p);s.products.push(p);launchReviews(s,p,()=>random(s));learnRelease(s,p.id);return p;
 }
 export function segmentFit(s,p,segment){return audienceFit(s,p,segment);}
@@ -172,8 +173,7 @@ export function discontinue(s,id){const p=productById(s,id);p.lifecycle='discont
 export function restock(s,id,quantity){
   assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const p=productById(s,id);initProductMarket(p);
-  assert(career(s).volumes.includes(p.volume),'Volume locked');
-  const q=quoteProduction(p.formula,{volume:p.volume,quantity,components:p.components},s);
+  const q=quoteProduction(p.formula,{quantity,components:p.components},s);
   const value=consume(s,q.used,q.fees,'production',p.id);
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }
@@ -202,7 +202,7 @@ export function advanceWeek(s){
 const grace=4;
 export function businessView(s){
  const j=initJobs(s),e=initEconomy(s);
- const opts={volume:50,quantity:RULES.minimumLaunchBottles,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
+ const opts={quantity:RULES.minimumLaunchBottles,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
  const cheapest=s.materialCollection.reduce((a,b)=>INGREDIENTS[a].cost<=INGREDIENTS[b].cost?a:b);
  const base=[{id:cheapest,layer:'top',ul:20000}];
  let minimum=quoteTrial(base).cashCost+quoteProduction(base,opts,s).cost;
@@ -211,6 +211,11 @@ export function businessView(s){
  const deficit=Math.max(0,Math.ceil(minimum+e.arrears/100-s.cash));
  const atRisk=deficit>0&&!s.products.some(p=>p.stock>0);
  return {minimum,deficit,atRisk,bankrupt:j.bankrupt,grace,badWeeks:j.badWeeks,arrears:e.arrears/100};
+}
+// An older save may already be solvent under the lower production cost.
+export function syncBusiness(s){
+ initJobs(s);
+ if(s.jobs.badWeeks)checkBusiness(s,false);
 }
 function checkBusiness(s,countWeek){
  const j=initJobs(s),v=businessView(s);

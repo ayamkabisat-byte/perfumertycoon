@@ -37,14 +37,14 @@ for(let w=0;w<104;w++){
   let candidates=s.trials.filter(t=>t.status==='candidate');
   for(let j=candidates.length;j<career(s).trials;j++){
    const f=makeFormula();
-   const minimum=quoteProduction(f,{quantity:RULES.minimumLaunchBottles,volume:50,components},s);
+   const minimum=quoteProduction(f,{quantity:RULES.minimumLaunchBottles,components},s);
    if(s.cash<quoteTrial(f).cashCost+minimum.cost)continue;
    candidates.push(runTrial(s,f));
   }
-  const t=candidates.filter(t=>quoteProduction(t.formula,{volume:50,components,quantity:RULES.minimumLaunchBottles},s).canProduceNow).sort((a,b)=>b.profile.quality-a.profile.quality)[0];
+  const t=candidates.filter(t=>quoteProduction(t.formula,{components,quantity:RULES.minimumLaunchBottles},s).canProduceNow).sort((a,b)=>b.profile.quality-a.profile.quality)[0];
   let launched=false;
   if(t)for(let quantity=35;quantity>=RULES.minimumLaunchBottles;quantity--){
-   const opts={name:"Release "+(s.products.length+1),volume:50,quantity,price:32,components};
+   const opts={name:"Release "+(s.products.length+1),quantity,price:32,components};
    const q=quoteProduction(t.formula,opts,s);
    if(s.cash+1e-7<q.cashCost)continue;
    launch(s,t.id,opts);launched=true;break;

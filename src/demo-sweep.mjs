@@ -6,7 +6,7 @@ const components={bottles:"basic50",caps:"plastic",labels:"none",sprayers:"basic
 for(let seed=1;seed<=20;seed++){
  const s=createGame(seed);setupCareerFixture(s,3);
  for(const id of ["oud_accord","animalic_accord","petrichor_accord"])buyMaterial(s,id);
- const p=launch(s,runTrial(s,[{id:"oud_accord",layer:"base",ul:10000},{id:"animalic_accord",layer:"heart",ul:5000},{id:"petrichor_accord",layer:"top",ul:5000}]).id,{name:"Rain",volume:50,quantity:30,price:65,components});
+ const p=launch(s,runTrial(s,[{id:"oud_accord",layer:"base",ul:10000},{id:"animalic_accord",layer:"heart",ul:5000},{id:"petrichor_accord",layer:"top",ul:5000}]).id,{name:"Rain",quantity:30,price:65,components});
  promote(s,p.id,"community");
  for(let i=0;i<260;i++)advanceWeek(s);
  const e=s.events.filter(x=>x.productId===p.id&&["viral_release","viral_revival"].includes(x.type));

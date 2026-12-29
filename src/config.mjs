@@ -2,14 +2,14 @@
 export const RULES = Object.freeze({
   initialCash: 3500, minimumLaunchBottles: 30, referenceMl: 100, trialMl: 5, concentration: 0.20,
   weeksPerSeason: 13, seasons: ["Spring","Summer","Fall","Winter"],
-  stepUl: 500, solventCostPerMl: 0.08,
+  stepUl: 500, solventCostPerMl: 0.08, productionScale: 0.5,
   trialFee: 8, awarenessDecay: 0.94, jokerBaseChance: 0.055, jokerCooldown: 4,
   progression: [
-    {level:1, trials:1,  blending:45, volumes:[50]},
-    {level:2, trials:2,  blending:58, volumes:[50]},
-    {level:3, trials:3,  blending:70, volumes:[50,100]},
-    {level:4, trials:4,  blending:82, volumes:[50,100]},
-    {level:5, trials:5,  blending:92, volumes:[50,100]}
+    {level:1, trials:1,  blending:45},
+    {level:2, trials:2,  blending:58},
+    {level:3, trials:3,  blending:70},
+    {level:4, trials:4,  blending:82},
+    {level:5, trials:5,  blending:92}
   ]
 });
 export {INGREDIENTS,AFFINITY,ACCORDS,MATERIAL_SOURCES} from "./materials.mjs";
@@ -23,21 +23,21 @@ export const SEGMENTS = [
 ];
 // Existing IDs remain stable for old saves. Asset IDs identify the original artwork.
 const pad=n=>String(n).padStart(2,'0');
-const bottle50=Object.fromEntries(Array.from({length:20},(_,i)=>{
- const n=i+1,level=n===2?2:Math.min(5,Math.ceil(n/4));
- const id=n===1?'basic50':n===2?'premium50':'bot50_'+pad(n);
- return [id,{name:'Bottle 50 · '+pad(n),asset:'Bot50_'+pad(n),volume:50,unlockLevel:level,cost:n===2?5:2.5+(level-1)*1.1,prestige:n===2?60:20+(level-1)*15}];
-}));
-const bottle100=Object.fromEntries(Array.from({length:10},(_,i)=>{
- const n=i+1,level=Math.min(5,3+Math.floor(i/4)),id=n===1?'basic100':'bot100_'+pad(n);
- return [id,{name:'Bottle 100 · '+pad(n),asset:'Bot100_'+pad(n),volume:100,unlockLevel:level,cost:4+(level-3)*1.5,prestige:30+(level-3)*20}];
+// The two legacy sprite sheets now form one collection of 30 reusable designs.
+const bottles=Object.fromEntries(Array.from({length:30},(_,i)=>{
+ const number=i+1,second=i>=20,n=second?number-20:number;
+ const id=second?(n===1?'basic100':'bot100_'+pad(n)):(n===1?'basic50':n===2?'premium50':'bot50_'+pad(n));
+ const asset=(second?'Bot100_':'Bot50_')+pad(n);
+ const unlockLevel=second?3+Math.floor((n-1)/4):n===2?2:Math.ceil(n/4);
+ const prestige=second?30+(unlockLevel-3)*20:n===2?60:20+(unlockLevel-1)*15;
+ return [id,{name:'Botol '+pad(number),asset,unlockLevel,prestige}];
 }));
 const caps=Object.fromEntries(Array.from({length:15},(_,i)=>{
  const n=i+1,level=n===2?2:Math.min(5,Math.ceil(n/3)),id=n===1?'plastic':n===2?'metal':'cap_'+pad(n);
  return [id,{name:'Cap '+pad(n),asset:'Cap_'+pad(n),unlockLevel:level,cost:n===2?2.5:.6+(level-1)*.5,prestige:n===2?65:15+(level-1)*18}];
 }));
 export const PACKAGING = {
-  bottles:{...bottle50,...bottle100},
+  bottles,
   caps,
   labels:{none:{name:'Tanpa label',cost:0,prestige:0},paper:{name:'Silver',asset:'Label_001',cost:.4,prestige:20},metal:{name:'Gold',asset:'Label_002',cost:1.5,prestige:60},label_003:{name:'Black',asset:'Label_003',cost:1.5,prestige:60,unlockLevel:2},label_004:{name:'Teal',asset:'Label_004',cost:1.8,prestige:65,unlockLevel:3},label_005:{name:'Leather',asset:'Label_005',cost:2,prestige:70,unlockLevel:3}},
   sprayers:{basic:{name:'Basic sprayer',cost:0.8,prestige:20},fine:{name:'Fine sprayer',cost:1.6,prestige:55}},

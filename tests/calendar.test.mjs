@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/engine.mjs';
 const recipe=[{id:'lemon',ul:20000,layer:'top'}];
-const options={name:'Printemps',volume:50,price:28,quantity:30,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}};
+const options={name:'Printemps',price:28,quantity:30,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}};
 function ship(s){return E.launch(s,E.runTrial(s,recipe).id,options);}
 function weeks(s,n){for(let i=0;i<n;i++)E.advanceWeek(s);}
 test('52 weeks give 12 release months, four seasonal trend cycles, then January of the next game year',()=>{

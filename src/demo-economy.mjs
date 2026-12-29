@@ -3,7 +3,7 @@ import {createGame,runTrial,launch,advanceWeek,quoteProduction,financeView,resto
 const formula=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];
 const components={bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'};
 function play(quantity,price){
- const s=createGame(42),t=runTrial(s,formula),opts={name:'First Light',volume:50,quantity,price,components};
+ const s=createGame(42),t=runTrial(s,formula),opts={name:'First Light',quantity,price,components};
  const launchQuote=quoteProduction(formula,opts,s),p=launch(s,t.id,opts);
  promote(s,p.id,'community');
  const weeks=[];

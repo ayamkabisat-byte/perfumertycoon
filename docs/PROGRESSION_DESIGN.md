@@ -25,7 +25,7 @@ Separate practice counters for blending, olfactory, material knowledge and busin
 | Modern Laboratory | 4 | 1400 | 4 | 2 |
 | Advanced Atelier | 5 | 2600 | 5 | 2 |
 
-Only sequential upgrades. Effective trial/release limit is the minimum of career and lab capacity. 100 ml available from career and lab tier 3; only EDP 20% remains in current engine. Facilities affect trial/release and volume, not yet production batch capacity or upkeep. Tier 5 currently generic; Artisan vs Mass Production branch is planned.
+Upgrades are sequential. Trial count follows the lower of the career and lab limits. Bottle designs depend only on career level. Production Management unlocks a second monthly release at any facility.
 
 ## Research tree
 13 research projects; starter palette 16. Remaining 28 materials have exactly one research unlock. Each project requires level, lab, prior research, RP, credits and elapsed weeks; one active lab research slot; there is no reroll, duplicate reward, acceleration or automatic unlock by money. No cancellation/refund yet.

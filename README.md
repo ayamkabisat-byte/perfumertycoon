@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.15.0
+# Perfume Tycoon — v0.15.1
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -130,3 +130,8 @@ Buka **Studio → Karier** untuk melihat portofolio dan pekerjaan. Pemain bisa m
 - Reputasi berasal dari ulasan, penjualan dan hasil proyek. Surat mulai 8 poin dan house internasional mulai 20 poin. Kontrak berhasil memberi 16 XP dan honor, dengan royalti 3% selama delapan minggu pada tawaran internasional. Penjualan klien disimulasikan dari skor, tren dan usia produk. Royalti dan honor dicatat terpisah dari omzet produk.
 - Tanpa stok dan dengan modal kurang dari biaya minimum selama empat penutupan minggu berturut-turut, brand bangkrut. Perhitungan memakai kemasan dasar, formula termurah dan trial, atau kandidat valid yang lebih murah. Biaya fasilitas berhenti sementara. Honor membayar tunggakan dahulu. Brand kembali otomatis saat modal memadai. Save, fasilitas dan portofolio tetap utuh.
 - Semua angka dan nama klien merupakan rancangan untuk pengujian. Seleksi memakai seed terpisah dari simulasi pasar. Data karier ditambahkan pada save lokal yang sama.
+
+## v0.15.1 · Koleksi botol permanen
+- Botol 01–30 terbuka sesuai level dan bisa dipakai berkali-kali tanpa biaya atau stok botol kosong. Penurunan fasilitas tidak mengunci desain.
+- Ukuran botol dihapus dari rilis baru. Semua desain menggunakan dasar biaya bahan dan pelarut yang sama. Desain masih memengaruhi prestise. Cap, sprayer, label dan box tetap masuk biaya produksi.
+- Racikan tetap 20 ml. Setiap rilis minimal 30 botol jadi, dengan jumlah sesuai modal. Produk lama mempertahankan desain, biaya historis, harga, stok dan penjualan.

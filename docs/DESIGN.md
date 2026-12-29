@@ -6,16 +6,16 @@ Management tycoon 2D portrait, berbasis browser terlebih dahulu. Original art st
 ## Core loop
 1. Pilih/riset bahan, target pasar dan jenis parfum.
 2. Rancang Top/Heart/Base; bebas memilih posisi, namun sifat bahan tetap berbeda.
-3. Blending trial berbiaya dan memakai stok. Pemula 1 trial, kemudian 2, 3 dan bertambah seiring skill/fasilitas. Draft dapat diedit bebas sebelum trial; trial selesai tidak bisa diedit.
+3. Blending trial berbiaya sesuai bahan. Pemula 1 trial, kemudian 2, 3 dan bertambah seiring skill/fasilitas. Draft dapat diedit bebas sebelum trial; trial selesai tidak bisa diedit.
 4. Pilih satu trial sebagai produk, simpan yang lain di Formula Book. Boleh batal dengan kehilangan biaya trial.
-5. Pilih volume, bottle, cap, label opsional, sprayer, box opsional. Nama brand dan produk dinamis. HPP, jumlah produksi, harga jual, launch.
+5. Pilih desain botol, cap, label opsional, sprayer, box opsional. Nama brand dan produk dinamis. HPP, jumlah produksi, harga jual, launch.
 6. Marketing, feedback, penjualan dan persediaan, lalu rilis berikutnya.
 7. Katalog lama tetap disimulasikan; kemungkinan cult classic, flop, revival, viral, kejenuhan, dupe.
 
 ## Batas dan UX
 - Referensi konsentrat 20 ml per 100 ml produk pada EDP awal 20%; pelarut otomatis. Salah satu keputusan balancing: trial fisik 5 ml (konsumsi 1/20 dari kuantitas referensi).
 - UI menampilkan ml; engine memakai bilangan bulat mikroliter untuk menghindari pembulatan formula. Langkah UI awal 0,5 ml. Rasio lapisan ditampilkan tanpa wajib Top:Heart:Base tertentu.
-- MVP 50 ml (20 desain aset yang tersedia); 100 ml dibuka kemudian (10 desain); 35 ml ditunda hingga aset siap. Cap 15, label 5 + tanpa label; teks di atas label/cap/bottle. Kanvas sumber 800x800, anchor leher kira-kira (400,200), verifikasi per aset. Sprayer dan box hanya metadata dulu. PNG belum dimasukkan.
+- Tersedia 30 desain botol permanen berdasarkan level, 15 cap dan 5 label opsional. Desain botol bebas dipakai tanpa biaya, ukuran, ataupun stok botol kosong.
 - Awal bahan ekonomis dan accords; natural oud, orris, ambergris langka bukan starter. Unlock riset/supplier nanti.
 - Kalender Spring, Summer, Fall, Winter; 13 minggu/musim; 1 rilis/musim awal, 2 setelah progression. Waktu hanya maju atas aksi, tidak saat aplikasi ditutup.
 - Retain archived formula history; tidak ada reroll ketika reload (seed RNG tersimpan).

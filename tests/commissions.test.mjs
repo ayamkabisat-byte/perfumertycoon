@@ -94,13 +94,13 @@ test('remaining stock or a funded candidate protects a cash-poor business',()=>{
  const s=E.createGame(),f=[{id:'lemon',ul:20000,layer:'top'}];
  const target=E.businessView(s).minimum;s.cash=target;
  const t=E.runTrial(s,f);assert.equal(E.businessView(s).deficit,0);
- E.launch(s,t.id,{volume:50,name:'Lemon',price:10000,quantity:30,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}});
+ E.launch(s,t.id,{name:'Lemon',price:10000,quantity:30,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}});
  assert.equal(s.cash,0);assert.equal(E.businessView(s).atRisk,false);
  weeks(s,4);assert.equal(s.jobs.badWeeks,0);
 });
 test('one year of monthly releases alongside commissions stays balanced after reloads',()=>{
  let s=E.createGame(87);
- const opts={volume:50,name:'Rona',quantity:30,price:32,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}};
+ const opts={name:'Rona',quantity:30,price:32,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}};
  const personal=recipe(pick(s));
  for(let w=0;w<52;w++){
   if(E.calendar(s).weekOfMonth===1){
@@ -119,4 +119,12 @@ test('one year of monthly releases alongside commissions stays balanced after re
  assert.equal(v.categories.royalty.income,p.royalties);
  assert.equal(v.revenue,s.products.reduce((n,x)=>n+x.revenue,0));
  assert.ok(p.signature);assert.ok(!s.jobs.bankrupt);
+});
+test('a legacy bankrupt brand can immediately afford the cheaper batch without losing cash',()=>{
+ const s=E.createGame();s.jobs.bankrupt=true;s.jobs.badWeeks=4;s.cash=380;
+ const before=structuredClone(s.economy.ledger);
+ E.syncBusiness(s);
+ assert.equal(s.jobs.bankrupt,false);assert.equal(s.jobs.badWeeks,0);
+ assert.equal(s.cash,380);assert.deepEqual(s.economy.ledger,before);
+ assert.equal(E.businessView(s).deficit,0);
 });

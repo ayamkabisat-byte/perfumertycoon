@@ -7,11 +7,11 @@ export const CAREER_TIERS=[
  {level:5,name:"Master Perfumer",xp:1750}
 ];
 export const LABS=[
- {tier:1,id:"home",name:"Home Industry",level:1,cost:0,trials:1,volumes:[50],blending:0},
- {tier:2,id:"studio",name:"Artisan Studio",level:2,cost:250,trials:2,volumes:[50],blending:3},
- {tier:3,id:"workshop",name:"Commercial Workshop",level:3,cost:650,trials:3,volumes:[50,100],blending:5},
- {tier:4,id:"modern",name:"Modern Laboratory",level:4,cost:1400,trials:4,volumes:[50,100],blending:7},
- {tier:5,id:"advanced",name:"Advanced Atelier",level:5,cost:2600,trials:5,volumes:[50,100],blending:9}
+ {tier:1,id:"home",name:"Home Industry",level:1,cost:0,trials:1,blending:0},
+ {tier:2,id:"studio",name:"Artisan Studio",level:2,cost:250,trials:2,blending:3},
+ {tier:3,id:"workshop",name:"Commercial Workshop",level:3,cost:650,trials:3,blending:5},
+ {tier:4,id:"modern",name:"Modern Laboratory",level:4,cost:1400,trials:4,blending:7},
+ {tier:5,id:"advanced",name:"Advanced Atelier",level:5,cost:2600,trials:5,blending:9}
 ];
 export const LEARNING={
  initialRP:8, maxSkill:100, trialNovel:{xp:28,rp:10},trialSimilar:{xp:14,rp:5},trialRepeat:{xp:8,rp:2},

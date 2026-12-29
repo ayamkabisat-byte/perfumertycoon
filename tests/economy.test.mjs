@@ -4,7 +4,7 @@ import {createGame,buyMaterial,materialAccessPrice,quoteTrial,runTrial,launch,re
 import {setupCareerFixture} from '../src/dev-scenarios.mjs';
 import {sellFinished} from '../src/economy.mjs';
 const f=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];
-const opts={name:'Economy',volume:50,quantity:30,price:25,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
+const opts={name:'Economy',quantity:30,price:25,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
 const round=n=>Math.round(n*100)/100;
 const game=()=>{const s=createGame(),t=runTrial(s,f);return {s,t};};
 test('material access is permanent and trial charges only actual formula and fees',()=>{
@@ -52,9 +52,9 @@ test('old fully used counters do not prevent same-week releases or change the le
  assert.ok(!('capacityUsed' in restored.economy)&&!('capacityWeek' in restored.economy));
  assert.equal(launch(restored,t.id,{...opts,quantity:80}).stock,80);
 });
-test('a funded 100 ml launch can exceed 640 bottles and still pays upkeep',()=>{
+test('a funded launch with design 21 can exceed 640 bottles and still pays upkeep',()=>{
  const s=createGame();setupCareerFixture(s,3);s.cash=100000;
- const t=runTrial(s,f),o={...opts,volume:100,quantity:750,components:{...opts.components,bottles:'basic100'}};
+ const t=runTrial(s,f),o={...opts,quantity:750,components:{...opts.components,bottles:'basic100'}};
  const q=quoteProduction(f,o,s),cash=s.cash;
  assert.equal(q.canProduceNow,true);
  assert.equal(launch(s,t.id,o).stock,750);assert.equal(s.cash,cash-q.cost);

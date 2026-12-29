@@ -86,7 +86,11 @@ function trendFit(s,p){
  return {trend:(note+family)/2,saturation};
 }
 export function audienceFit(s,p,seg){initMarket(s);initProductMarket(p);return fitInternal(s,p,seg);}
-function relativePrice(p,seg){return p.price/(seg.priceTarget*Math.pow((p.volume??50)/50,ECONOMY.priceVolumeExponent));}
+function relativePrice(p,seg){
+ // Preserve pricing of already released large products in pre-0.15.1 saves.
+ const legacyFactor=p.volume===100?2**.75:1;
+ return p.price/(seg.priceTarget*legacyFactor);
+}
 function fitInternal(s,p,seg){
  const f=p.profile,a=p.audiences[seg.id], market=trendFit(s,p);
  const season=SEASON_FIT[RULES.seasons[Math.floor(s.week/RULES.weeksPerSeason)%4]];
