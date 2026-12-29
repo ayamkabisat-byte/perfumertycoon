@@ -15,7 +15,7 @@ Management tycoon 2D portrait, berbasis browser terlebih dahulu. Original art st
 ## Batas dan UX
 - Referensi konsentrat 20 ml per 100 ml produk pada EDP awal 20%; pelarut otomatis. Salah satu keputusan balancing: trial fisik 5 ml (konsumsi 1/20 dari kuantitas referensi).
 - UI menampilkan ml; engine memakai bilangan bulat mikroliter untuk menghindari pembulatan formula. Langkah UI awal 0,5 ml. Rasio lapisan ditampilkan tanpa wajib Top:Heart:Base tertentu.
-- Tersedia 30 desain botol permanen berdasarkan level, 15 cap dan 5 label opsional. Desain botol bebas dipakai tanpa biaya, ukuran, ataupun stok botol kosong.
+- Tersedia 30 desain botol permanen berdasarkan level, 15 cap dan 5 label opsional. Semua desain yang terbuka dapat dipakai berulang kali tanpa membeli stok botol kosong. Pemain memilih isi 50 ml atau 100 ml secara terpisah untuk setiap rilis.
 - Awal bahan ekonomis dan accords; natural oud, orris, ambergris langka bukan starter. Unlock riset/supplier nanti.
 - Kalender Spring, Summer, Fall, Winter; 13 minggu/musim; 1 rilis/musim awal, 2 setelah progression. Waktu hanya maju atas aksi, tidak saat aplikasi ditutup.
 - Retain archived formula history; tidak ada reroll ketika reload (seed RNG tersimpan).

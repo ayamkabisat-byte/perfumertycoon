@@ -116,10 +116,10 @@ export function runTrial(s,formula){
   s.trials.push(t);learnTrial(s,t);return t;
 }
 export function quoteProduction(formula,opts,s=null){
-  const {quantity,components}=opts;
-  // One cost basis for every design. Ignore any obsolete size passed by a legacy client.
-  const basis=RULES.referenceMl*RULES.productionScale;
-  const used=materialRequirements(formula,basis,quantity);
+  // Retail fill is selected per launch, independently of the reusable bottle art.
+  const {quantity,components,volume=RULES.releaseSizes[0]}=opts;
+  assert(RULES.releaseSizes.includes(volume),'Pilih isi 50 ml atau 100 ml.');
+  const used=materialRequirements(formula,volume,quantity);
   let componentCost=0,prestige=0;
   for(const kind of Object.keys(PACKAGING)){
     const key=components?.[kind];
@@ -129,13 +129,13 @@ export function quoteProduction(formula,opts,s=null){
     prestige+=item.prestige;
   }
   const discount=packagingDiscount(s,quantity);
-  const solvent=money(basis*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
+  const solvent=money(volume*quantity*(1-RULES.concentration)*RULES.solventCostPerMl);
   const packaging=money(quantity*componentCost*(1-discount.total));
   const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=charge(used,fees);
   if(s)initEconomy(s);
   const missingMaterials=s?Object.keys(used).filter(id=>!s.materialCollection.includes(id)):[];
   const expectedRevenue=Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000?money(quantity*money(opts.price)):null;
-  return {cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
+  return {volume,cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
     missingMaterials,
     fundingNeeded:s?cost:null,
     minimumLaunchBottles:RULES.minimumLaunchBottles,
@@ -162,7 +162,7 @@ export function launch(s,trialId,opts){
   const value=consume(s,q.used,q.fees,'production',id);
   for(const candidate of s.trials)if(candidate.season===seasonKey(s)&&candidate.project===s.releases&&candidate.status==='candidate')candidate.status='archived';
   s.releases++;t.status='released';
-  const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
+  const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),volume:q.volume,price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
   initProductMarket(p);s.products.push(p);launchReviews(s,p,()=>random(s));learnRelease(s,p.id);return p;
 }
 export function segmentFit(s,p,segment){return audienceFit(s,p,segment);}
@@ -173,7 +173,7 @@ export function discontinue(s,id){const p=productById(s,id);p.lifecycle='discont
 export function restock(s,id,quantity){
   assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const p=productById(s,id);initProductMarket(p);
-  const q=quoteProduction(p.formula,{quantity,components:p.components},s);
+  const q=quoteProduction(p.formula,{volume:p.volume,quantity,components:p.components},s);
   const value=consume(s,q.used,q.fees,'production',p.id);
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }

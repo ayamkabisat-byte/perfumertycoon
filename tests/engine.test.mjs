@@ -46,7 +46,7 @@ test('new releases require 30 whole bottles at every facility, across both sprit
  }
 });
 
-test('all 30 designs share the same cost basis regardless of old size or lab tier',async()=>{
+test('all 30 reusable designs support both fills at any lab tier',async()=>{
  const {PACKAGING}=await import('../src/config.mjs');
  const s=createGame();s.level=5;
  const common=quoteProduction(f,opts,s);
@@ -56,11 +56,15 @@ test('all 30 designs share the same cost basis regardless of old size or lab tie
   assert.ok(!('volume' in item)&&!('cost' in item));
   assert.equal(packagingAccess(s,'bottles',id),true);
   const o={...opts,components:{...opts.components,bottles:id}};
-  for(const q of [quoteProduction(f,o,s),quoteProduction(f,{...o,volume:100},s)]){
+  for(const volume of [50,100]){
+   const q=quoteProduction(f,{...o,volume},s);
+   assert.equal(q.volume,volume);
    assert.equal(q.canProduceNow,true);
-   assert.equal(q.cashCost,common.cashCost);
-   assert.equal(q.solvent,common.solvent);
-   assert.deepEqual(q.used,common.used);
+   assert.equal(q.packaging,common.packaging);
+   assert.equal(q.cashCost,quoteProduction(f,{...opts,volume},s).cashCost);
+   assert.equal(q.solvent,common.solvent*volume/50);
+   assert.equal(q.rawCost,common.rawCost*volume/50);
+   for(const id in q.used)assert.equal(q.used[id],common.used[id]*volume/50);
   }
  }
 });
@@ -73,8 +77,31 @@ test('an unlocked design remains reusable across releases without any bottle pur
   const p=launch(s,t.id,{...batch,quantity});
   assert.equal(p.components.bottles,'basic100');
   assert.equal(p.stock,quantity);assert.equal(s.cash,cash-q.cashCost);
-  assert.ok(!('volume' in p));
+  assert.equal(p.volume,50);
  }
  assert.equal(s.products.length,3);
  assert.ok(s.economy.ledger.every(x=>['trial','production','sale'].includes(x.type)));
+});
+
+test('level one can launch two different fills with the same design and no extra design fee',()=>{
+ const s=createGame();
+ const one=launch(s,runTrial(s,f).id,{...opts,volume:50});
+ for(let w=0;w<4;w++)advanceWeek(s);
+ const two=launch(s,runTrial(s,f).id,{...opts,volume:100,price:45});
+ assert.equal(one.volume,50);assert.equal(two.volume,100);
+ assert.equal(one.components.bottles,two.components.bottles);
+ assert.ok(two.unitCost>one.unitCost);assert.equal(two.stock,30);
+ assert.equal(s.progression.labTier,1);
+});
+test('unsupported or unaffordable fills cannot consume the trial or debit cash',()=>{
+ const s=createGame(),t=runTrial(s,f);
+ s.cash=quoteProduction(f,opts,s).cost;
+ const before=structuredClone(s);
+ for(const volume of [0,-1,25,75,101,'100',null,NaN]){
+  assert.throws(()=>quoteProduction(f,{...opts,volume},s),/50 ml/);
+  assert.throws(()=>launch(s,t.id,{...opts,volume}),/50 ml/);
+ }
+ assert.throws(()=>launch(s,t.id,{...opts,volume:100}),/cash/);
+ assert.deepEqual(s,before);
+ assert.equal(launch(s,t.id,{...opts,volume:50}).volume,50);
 });

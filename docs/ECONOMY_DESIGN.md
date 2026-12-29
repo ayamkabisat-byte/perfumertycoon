@@ -1,11 +1,11 @@
-# Business Economy & Production · v0.15.1
+# Business Economy & Production · v0.15.2
 
 ## Release rules
 
 Each release requires a paid trial, an available monthly slot, an unlocked bottle and components, and enough cash to manufacture the batch. A player starts with one monthly slot. Manajemen Produksi opens a second slot, usable immediately in the same week. The old production counters are discarded when loading an earlier save.
 
 - Each new batch contains at least 30 whole bottles of a single design. The player can produce any affordable quantity above that minimum. All 30 bottle designs unlock permanently by career level. Players can reuse them freely across products and batches without buying or managing empty bottles.
-- New games start with 3,500 credits and access to 16 materials. Additional materials are unlocked and purchased once. Ingredients and solvent use one common production scale. Caps, sprayers, labels and boxes contribute to production cost. Bottle design retains its prestige effect and carries no charge.
+- New games start with 3,500 credits and access to 16 materials. Additional materials are unlocked and purchased once. Each release offers a choice of 50 ml or 100 ml at any level. Ingredients and solvent scale with fill size. The trial formula remains 20 ml. Caps, sprayers, labels and boxes contribute to production cost. Bottle design retains its prestige effect and carries no charge.
 - A trial is expensed immediately. Manufacturing transfers cash to the value of finished inventory. The player sets the price and quantity once. The market sells from available stock each week.
 - The quote reports the batch cost, cash required, potential gross profit and break-even quantity. The player retains the risk of unsold stock.
 
@@ -27,7 +27,7 @@ Each release requires a paid trial, an available monthly slot, an unlocked bottl
 Small batches can conserve liquidity, large batches lower packaging cost (discount starts above 20, grows .1 percentage point per unit, max 10%). Business skill gives additional bounded packaging discount max 6%; combine multiplicatively. Neither discount modifies perfume quality.
 
 ## Pricing and markets
-Price ceiling 10,000 credits is a guardrail, not a suggested selling price. New designs share the same price targets. Previously released large products retain their legacy price multiplier to protect locked prices. Segment-specific affordability conversion adds a quadratic premium penalty on top of perceived value; budget buyers penalize overprice more than artistic and collectors. No guaranteed best price: formula, target audience, trends, positioning, supply and hype all influence sales. No global inflation or supply shocks yet. Market, Joker and progression remain linked but independently scored.
+Price ceiling 10,000 credits is a guardrail, not a suggested selling price. Price targets depend on the selected fill. The 100 ml target uses the original multiplier of 2^0.75 relative to 50 ml. Products released without an explicit fill use 50 ml to match their original costing. Segment-specific affordability conversion adds a quadratic premium penalty on top of perceived value; budget buyers penalize overprice more than artistic and collectors. No guaranteed best price: formula, target audience, trends, positioning, supply and hype all influence sales. No global inflation or supply shocks yet. Market, Joker and progression remain linked but independently scored.
 
 ## Validation
 

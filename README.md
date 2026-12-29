@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.15.1
+# Perfume Tycoon — v0.15.2
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -135,3 +135,6 @@ Buka **Studio → Karier** untuk melihat portofolio dan pekerjaan. Pemain bisa m
 - Botol 01–30 terbuka sesuai level dan bisa dipakai berkali-kali tanpa biaya atau stok botol kosong. Penurunan fasilitas tidak mengunci desain.
 - Ukuran botol dihapus dari rilis baru. Semua desain menggunakan dasar biaya bahan dan pelarut yang sama. Desain masih memengaruhi prestise. Cap, sprayer, label dan box tetap masuk biaya produksi.
 - Racikan tetap 20 ml. Setiap rilis minimal 30 botol jadi, dengan jumlah sesuai modal. Produk lama mempertahankan desain, biaya historis, harga, stok dan penjualan.
+
+## v0.15.2 · Pilihan isi per rilis
+Di Produksi → Harga & rilis, pilih isi 50 ml atau 100 ml. Kedua pilihan tersedia sejak awal untuk setiap desain botol yang sudah terbuka. Ukuran mengubah biaya isi dan persepsi harga di pasar. Pilihan desain, harga jual yang diketik, biaya aksesori, dan racikan 20 ml tetap sama. Produk v0.15.1 tanpa ukuran dicatat sebagai 50 ml sesuai biaya awalnya.

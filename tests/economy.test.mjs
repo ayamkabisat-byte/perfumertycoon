@@ -135,3 +135,16 @@ test('underfunded production and fractional prices cannot debit or consume a tri
  s.cash=q.cost;assert.throws(()=>launch(s,t.id,{...opts,price:12.2}),/price/);
  assert.equal(launch(s,t.id,opts).stock,opts.quantity);assert.equal(s.cash,0);
 });
+
+test('100 ml costs carry through restock and the market values the larger fill at a higher price',()=>{
+ const {s,t}=game(),other=structuredClone(s);
+ const high={...opts,price:45};
+ const large=launch(s,t.id,{...high,volume:100});
+ const small=launch(other,t.id,{...high,volume:50});
+ assert.equal(large.packagingPrestige,small.packagingPrestige);
+ const cash=s.cash;
+ restock(s,large.id,10);
+ assert.equal(cash-s.cash,quoteProduction(f,{...high,volume:100,quantity:10},s).cashCost);
+ restock(other,small.id,10);
+ assert.ok(advanceWeek(s).results[0].demand>advanceWeek(other).results[0].demand);
+});
