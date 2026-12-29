@@ -10,7 +10,7 @@ function play(quantity,price){
  for(let i=0;i<26;i++){
   if(p.stock<5&&p.demand>=3){
    const batch=quantity,q=quoteProduction(formula,{...opts,quantity:batch},s);
-   if(s.cash>=q.fundingNeeded+150&&q.capacity.remaining>=batch){restock(s,p.id,batch);}
+   if(s.cash>=q.fundingNeeded+150){restock(s,p.id,batch);}
   }
   const r=advanceWeek(s);if(s.week%13===0)weeks.push({week:s.week,cash:s.cash,sold:p.sold,stock:p.stock,missed:p.unmetDemand,netProfit:financeView(s).netProfit});
  }

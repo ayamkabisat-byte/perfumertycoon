@@ -2,7 +2,7 @@ import {RULES,INGREDIENTS,PACKAGING} from './config.mjs';
 import {scoreFormula} from './scoring.mjs';
 import {initMarket,initProductMarket,audienceFit,campaign,launchReviews,tickMarket,marketSnapshot} from './market.mjs';
 export {marketSnapshot};
-import {initEconomy,transact,rawCost,packagingDiscount,checkCapacity,useCapacity,addFinished,sellFinished,settleUpkeep,facilityView} from './economy.mjs';
+import {initEconomy,transact,rawCost,packagingDiscount,addFinished,sellFinished,settleUpkeep} from './economy.mjs';
 export {financeView,facilityView} from './economy.mjs';
 import {initProgression,capability,materialAccess,learnTrial,learnRelease,learnSales,learnMarketing,finishResearchWeek} from './progression.mjs';
 export {startResearch,researchCatalog,upgradeLab,downgradeLab,progressionView,materialInsight,trialFeedback,marketResearchReport} from './progression.mjs';
@@ -129,13 +129,12 @@ export function quoteProduction(formula,opts,s=null){
   const raw=rawCost(used)/100,fees=money(solvent+packaging),cost=charge(used,fees);
   if(s)initEconomy(s);
   const missingMaterials=s?Object.keys(used).filter(id=>!s.materialCollection.includes(id)):[];
-  const capacity=s?facilityView(s):null;
   const expectedRevenue=Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000?money(quantity*money(opts.price)):null;
   return {cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
-    capacity,capacityRequired:volume/50*quantity,missingMaterials,
+    missingMaterials,
     fundingNeeded:s?cost:null,
     minimumLaunchBottles:RULES.minimumLaunchBottles,
-    canProduceNow:s?quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
+    canProduceNow:s?quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost&&career(s).volumes.includes(volume):null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
@@ -153,11 +152,9 @@ export function launch(s,trialId,opts){
   assert(typeof opts.name==='string'&&opts.name.trim().length>0&&opts.name.length<=80,'Name required');
   assert(Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000,'Invalid price');
   assert(Number.isSafeInteger(opts.quantity)&&opts.quantity>=RULES.minimumLaunchBottles,'Minimum launch quantity: '+RULES.minimumLaunchBottles);
-  const capacity=checkCapacity(s,opts.volume,opts.quantity);
   const q=quoteProduction(t.formula,opts,s);
   const id='P'+(s.products.length+1);
   const value=consume(s,q.used,q.fees,'production',id);
-  useCapacity(s,capacity);
   for(const candidate of s.trials)if(candidate.season===seasonKey(s)&&candidate.project===s.releases&&candidate.status==='candidate')candidate.status='archived';
   s.releases++;t.status='released';
   const p={id,name:opts.name.trim(),trialId,formula:structuredClone(t.formula),profile:structuredClone(t.profile),volume:opts.volume,price:money(opts.price),components:structuredClone(opts.components),unitCost:value/100/opts.quantity,inventoryValue:value,accountedRevenue:0,costOfSales:0,packagingPrestige:q.packagingPrestige,launchWeek:s.week,stock:opts.quantity,awareness:18,sentiment:0,sold:0,revenue:0,demand:0,lastJoker:-999,status:'New Release'};
@@ -171,9 +168,8 @@ export function discontinue(s,id){const p=productById(s,id);p.lifecycle='discont
 export function restock(s,id,quantity){
   const p=productById(s,id);initProductMarket(p);
   assert(career(s).volumes.includes(p.volume),'Volume locked');
-  const capacity=checkCapacity(s,p.volume,quantity);
   const q=quoteProduction(p.formula,{volume:p.volume,quantity,components:p.components},s);
-  const value=consume(s,q.used,q.fees,'production',p.id);useCapacity(s,capacity);
+  const value=consume(s,q.used,q.fees,'production',p.id);
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }
 export function advanceWeek(s){

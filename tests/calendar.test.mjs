@@ -37,13 +37,9 @@ test('old seasonal saves only count the current month and preserve previously ea
  assert.equal(s.progression.completed.filter(k=>k==='production_management').length,1);
 });
 
-test('two home releases use separate weeks when only 10 units of capacity remain',()=>{
+test('research allows both releases in one week and still blocks a third this month',()=>{
  const s=E.createGame();s.progression.completed.push('production_management');
- ship(s);
- const second=E.runTrial(s,recipe),before=structuredClone(s);
- assert.equal(E.facilityView(s).remaining,10);
- assert.throws(()=>E.launch(s,second.id,options),/capacity/);
- assert.deepEqual(s,before);
- weeks(s,1);E.launch(s,second.id,options);
+ ship(s);ship(s);
+ assert.equal(s.week,0);assert.throws(()=>ship(s),/limit/);
  assert.equal(s.releases,2);assert.equal(s.products.length,2);
 });

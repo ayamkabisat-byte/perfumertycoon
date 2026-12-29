@@ -35,15 +35,29 @@ test('weighted average uses only unsold inventory; final sale fully clears stock
  assert.equal(round(first.cogs+last.cogs),round(initial/100+q2.cost));
  assert.equal(financeView(s).products[0].grossProfit,round(40*25-initial/100-q2.cost));
 });
-test('capacity shared across launch and restocks; failed restock atomic; next week resets',()=>{
- const {s,t}=game(),p=launch(s,t.id,opts);
- restock(s,p.id,10);assert.equal(facilityView(s).remaining,0);
- const state=structuredClone(s);assert.throws(()=>restock(s,p.id,1),/capacity/);assert.deepEqual(s,state);
- advanceWeek(s);assert.equal(facilityView(s).remaining,40);
+test('large batches and additional production depend on funds, not a weekly allowance',()=>{
+ const {s,t}=game(),o={...opts,quantity:100};
+ const before=s.cash,q=quoteProduction(f,o,s);
+ assert.equal(q.canProduceNow,true);assert.ok(!('capacity' in q));
+ const p=launch(s,t.id,o);assert.equal(p.stock,100);assert.equal(s.cash,before-q.cost);
+ restock(s,p.id,50);assert.equal(p.stock,150);assert.equal(s.week,0);
+ const state=structuredClone(s);assert.throws(()=>restock(s,p.id,900),/cash/);assert.deepEqual(s,state);
 });
-test('100ml takes double production capacity; upgrades change capacity and upkeep',()=>{
- const s=createGame();setupCareerFixture(s,3);const t=runTrial(s,f),o={...opts,volume:100,quantity:30,components:{...opts.components,bottles:'basic100'}};
- launch(s,t.id,o);assert.equal(facilityView(s).used,60);assert.equal(facilityView(s).remaining,100);
+test('old fully used counters do not prevent same-week releases or change the ledger',()=>{
+ const {s,t}=game();s.economy.capacityUsed=40;s.economy.capacityWeek=s.week;
+ const money=s.cash,ledger=structuredClone(s.economy.ledger);
+ const restored=JSON.parse(JSON.stringify(s));
+ assert.deepEqual(facilityView(restored),{tier:1,weeklyUpkeep:0});
+ assert.equal(restored.cash,money);assert.deepEqual(restored.economy.ledger,ledger);
+ assert.ok(!('capacityUsed' in restored.economy)&&!('capacityWeek' in restored.economy));
+ assert.equal(launch(restored,t.id,{...opts,quantity:80}).stock,80);
+});
+test('a funded 100 ml launch can exceed 640 bottles and still pays upkeep',()=>{
+ const s=createGame();setupCareerFixture(s,3);s.cash=100000;
+ const t=runTrial(s,f),o={...opts,volume:100,quantity:750,components:{...opts.components,bottles:'basic100'}};
+ const q=quoteProduction(f,o,s),cash=s.cash;
+ assert.equal(q.canProduceNow,true);
+ assert.equal(launch(s,t.id,o).stock,750);assert.equal(s.cash,cash-q.cost);
  const r=advanceWeek(s);assert.equal(r.upkeep.expense,9);
 });
 test('overhead in arrears never causes negative cash; downgrade and arrears recovery',()=>{
@@ -87,7 +101,7 @@ test('conservation over 104 weeks of sales, production and purchasing',()=>{
   assert.equal(round(v.cash+v.finishedInventory),round(opening.cash+opening.finishedInventory+v.netProfit-opening.netProfit));
  }
 });
-test('quote reports total cash, capacity and margin without raw stock',()=>{
+test('quote reports total cash and margin without raw stock',()=>{
  const {s,t}=game(),o={...opts,quantity:40},state=structuredClone(s),q=quoteProduction(f,o,s);
  assert.equal(q.missingMaterials.length,0);assert.equal(q.canProduceNow,true);assert.equal(q.fundingNeeded,q.cost);assert.equal(q.cashCost,q.cost);
  assert.equal(q.grossProfitIfSoldOut,round(40*25-q.cost));assert.deepEqual(s,state);
@@ -104,8 +118,8 @@ test('overpricing depresses demand and does not change technical quality',()=>{
  assert.ok(a.results[0].demand>b.results[0].demand);
  assert.deepEqual(s.products[0].profile,other.products[0].profile);
 });
-test('integer charges match preview, cash ledger and profit across every starter batch size',()=>{
- for(let quantity=30;quantity<=40;quantity++){
+test('integer charges match preview, cash ledger and profit across starter batch sizes',()=>{
+ for(let quantity=30;quantity<=100;quantity++){
   const s=createGame(456),before=s.cash,quote=quoteTrial(f),t=runTrial(s,f);
   assert.ok(Number.isInteger(quote.cashCost));assert.equal(before-s.cash,quote.cashCost);
   const options={...opts,quantity},q=quoteProduction(f,options,s),cash=s.cash;

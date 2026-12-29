@@ -8,7 +8,7 @@ export function initEconomy(s){
  if(!s.economy){
   s.economy={version:1,openingWeek:s.week,openingCash:cents(s.cash),
    rawValue:Object.fromEntries(Object.entries(s.inventory??{}).filter(([id])=>Object.hasOwn(INGREDIENTS,id)).map(([id,ul])=>[id,nominal(id,ul)])),
-   ledger:[],arrears:0,capacityWeek:s.week,capacityUsed:0};
+   ledger:[],arrears:0};
   for(const p of s.products){p.inventoryValue=cents(p.stock*p.unitCost);p.accountedRevenue=0;p.costOfSales=0;}
  }
  const e=s.economy;
@@ -26,6 +26,8 @@ export function initEconomy(s){
   e.version=2;
  }
  delete s.inventory;delete e.rawValue;
+ // Retire only the two obsolete production counters in older saves.
+ delete e.capacityWeek;delete e.capacityUsed;
  return e;
 }
 export function transact(s,type,{cash=0,income=0,expense=0,productId=null,details={}}={}){
@@ -40,24 +42,13 @@ export function spend(s,type,amount,details={},capital=false){
 }
 export function rawCost(used){return Object.entries(used).reduce((n,[id,ul])=>n+nominal(id,ul),0);}
 export function facilityView(s){
- const e=initEconomy(s),tier=s.progression?.labTier??1,f=ECONOMY.facilities[tier-1];
- const used=e.capacityWeek===s.week?e.capacityUsed:0;
- return {...f,used,remaining:Math.max(0,f.capacity-used)};
+ initEconomy(s);
+ return {...ECONOMY.facilities[(s.progression?.labTier??1)-1]};
 }
 export function packagingDiscount(s,quantity){
  const bulk=Math.min(ECONOMY.maxBulkDiscount,Math.max(0,quantity-ECONOMY.bulkThreshold)*ECONOMY.bulkDiscountPerUnit);
  const skill=Math.min(ECONOMY.maxSkillDiscount,(s?.progression?.skills.business??0)*ECONOMY.skillDiscountPerPoint);
  return {bulk,skill,total:1-(1-bulk)*(1-skill)};
-}
-export function checkCapacity(s,volume,quantity){
- const n=volume/50*quantity;
- assert(Number.isSafeInteger(n)&&n>0&&n<=facilityView(s).remaining,'Weekly production capacity exceeded');
- return n;
-}
-export function useCapacity(s,n){
- const e=initEconomy(s);
- if(e.capacityWeek!==s.week){e.capacityWeek=s.week;e.capacityUsed=0;}
- e.capacityUsed+=n;
 }
 export function addFinished(s,p,quantity,value){
  p.inventoryValue=(p.inventoryValue??0)+value;p.stock+=quantity;

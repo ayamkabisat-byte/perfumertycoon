@@ -41,7 +41,7 @@ test('new releases require 30 whole bottles at every facility, for both sizes',(
    assert.equal(q.minimumLaunchBottles,30);assert.equal(q.canProduceNow,true);
    const p=launch(s,trial.id,batch);
    assert.equal(p.stock,30);assert.equal(s.cash,before.cash-q.cost);
-   assert.equal(s.economy.capacityUsed,volume===50?30:60);
+   assert.ok(!('capacityUsed' in s.economy));
   }
  }
 });

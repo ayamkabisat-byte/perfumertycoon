@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.6
+# Perfume Tycoon — v0.14.7
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -23,7 +23,7 @@ npm run demo:economy
 - `docs/PROGRESSION_DESIGN.md`: XP, RP, research tree dan fasilitas.
 - `src/progression-config.mjs`: parameter karier, lab dan research.
 - `src/progression.mjs`: experience, research, material mastery, UI-ready insight selectors.
-- `docs/ECONOMY_DESIGN.md`: HPP, cash flow, capacity, pricing, stock and business recovery.
+- `docs/ECONOMY_DESIGN.md`: HPP, cash flow, batch sizes, pricing, stock and business recovery.
 - `src/economy-config.mjs` and `src/economy.mjs`: economic parameters, valuation and ledger.
 - `src/market.mjs`: simulation engine pasar mingguan, tren, persaingan dan media.
 - `src/scoring.mjs`: profil aroma, fase persepsi dan pengenalan accord.
@@ -111,10 +111,14 @@ Home Industry retains the original scene. Artisan Studio, Commercial Workshop, M
 
 Market demand now rounds once per audience segment and distributes orders across the weighted catalog using a seeded cumulative offset. The existing weekly audience, price response and stock limits still apply. Past sales are kept. Future results can differ from 0.14.4.
 
-Racik and Produksi offer a temporary 4× wait for monthly release slots or a recoverable weekly capacity shortage. The clock stops editing time at the next opportunity, including early unlock through Manajemen Produksi. A permanently oversized batch requires a quantity change. A projected loss displays the minimum whole-credit price for the batch. Identical pending formulas reuse the existing trial in the interface.
+Racik and Produksi offer a temporary 4× wait for monthly release slots. The clock stops editing time at the next opportunity, including early unlock through Manajemen Produksi. A projected loss displays the minimum whole-credit price for the batch. Identical pending formulas reuse the existing trial in the interface.
 
 Production uses one scroll area for the batch form and quote. Catalog pages show up to six releases and preserve the open sales history by product when reviews arrive. The save key and facility artwork are unchanged.
 
 ## v0.14.6 Minimum launch batch
 
-A new perfume release requires at least 30 whole bottles, for both 50 ml and 100 ml. The quantity input starts at 30 and its upper bound follows the full weekly facility capacity for the selected bottle size. Production checks remaining capacity again before committing a release. Home Industry can launch 30–40 bottles of 50 ml in a fresh week. A second monthly slot still requires enough weekly capacity. Previously released stock and sales are unaffected. Test Blend and paid sample volumes are unchanged.
+A new perfume release requires at least 30 whole bottles, for both 50 ml and 100 ml. Previously released stock and sales are unaffected. Test Blend and paid sample volumes are unchanged.
+
+## v0.14.7 Production by budget
+
+The quantity field starts at 30 and has no weekly or facility maximum. The player chooses a batch size they can afford. The production quote shows cash left or the funding shortfall. Researching Manajemen Produksi allows both monthly releases in the same week. Weekly sales, facility costs, monthly resets, lab trial counts and 100 ml unlocks remain unchanged. Old saves discard only the obsolete production counters.
