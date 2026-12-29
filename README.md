@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.3
+# Perfume Tycoon — v0.14.4
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -102,3 +102,7 @@ Keep the Studio launch controls on one line below the equipment on 320px phones.
 ## v0.14.3 Studio environments
 
 The Studio worktop keeps only the magnetic mixer. Studio and Racik share the facility tier. R&D previews the current and next rooms. Levels 2–5 use temporary shelf lighting, trim and color treatments on the original background. Add approved 3:4 WebP artwork to web/assets/rooms/ as studio.webp, workshop.webp, modern.webp or advanced.webp. On build, each matching asset replaces its own temporary treatment, including the countertop crop. Match the 1086 × 1448 studio-home.webp reference, with the back edge of the empty counter at 69% of the height and the front lip at 84%. Keep the character, mixer, UI and their shadows out of the art.
+
+## v0.14.4 Illustrated rooms
+
+Home Industry retains the original scene. Artisan Studio, Commercial Workshop, Modern Laboratory and Advanced Atelier each use a dedicated 1536 × 2048 WebP from web/assets/rooms. Studio, Racik and the facility previews use the same artwork. In R&D, choose “Lihat semua ruangan” to preview all five rooms with your character and mixer. Use the arrow buttons or Left/Right keys. Close with × or Escape. The game clock pauses while the gallery is open. Previewing a locked room does not purchase it. Add ?room=studio, ?room=workshop, ?room=modern or ?room=advanced to the game URL to open the gallery directly.

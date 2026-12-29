@@ -20,3 +20,14 @@
 .lab-tour figure:only-child{grid-column:1/-1}
 .lab-tour figure:only-child .mini-room{aspect-ratio:3.5}
 
+.room-browse{width:100%;min-height:44px;margin:10px 0 4px;border:1px solid #947950;background:#fff8e6;color:#20483b;font-weight:700}
+.room-gallery{width:min(94vw,452px);padding:12px;border:1px solid #b89759;border-radius:18px;background:#fcf4de;color:#193f34;max-height:96dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 70px #0b201e66;margin:auto}
+.room-gallery::backdrop{background:#081e1ad9}
+.room-gallery header,.room-gallery footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.room-gallery header{margin:0 0 10px 4px}
+.room-gallery h2{font:700 clamp(17px,5vw,23px)/1.16 Georgia,serif;color:inherit;margin:2px 0 0}
+.room-gallery small{color:#75572d;font-weight:650;font-size:.8rem}
+.room-gallery footer{margin-top:12px;font-size:.88rem;font-weight:650;text-align:center}
+.room-gallery button{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:normal 30px/1 Georgia,serif;background:#1a473e;color:#fff6df;border:1px solid #b99452}
+.room-gallery button:focus-visible,.room-browse:focus-visible{outline:3px solid #ab5912;outline-offset:2px}
+.room-gallery .front-scene{width:min(100%,max(200px,calc(72dvh - 114px)));max-width:100%}
