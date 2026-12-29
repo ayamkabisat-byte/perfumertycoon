@@ -3,6 +3,12 @@ import {transact} from './economy.mjs';
 import {learnContract} from './progression.mjs';
 
 // All houses, budgets and probabilities are fictional game parameters.
+// Lead and supporting note ranges in ml per 20 ml, narrower for prestige work.
+const targets=[
+ [[5,9],[3,6]], [[6,10],[3,5]], [[4,7],[5,8]],
+ [[6,8],[2,4]], [[5,8],[4,7]], [[4,7],[5,7]],
+ [[7,9],[3,4]], [[5,7],[6,8]], [[3,5],[5,7]]
+];
 const briefs=[
  ['Rintik Studio','Kebun selepas hujan','Teh hijau di antara pepohonan basah. Beri sedikit aroma tanah di akhir.','green_tea_accord','patchouli',520],
  ['Oase','Pagi di beranda','Jeruk yang cerah, lalu musk bersih seperti kemeja baru.','orange','clean_musk_accord',490],
@@ -13,7 +19,7 @@ const briefs=[
  ['Doir','Setelan malam','Lavender yang tegas, dengan jejak patchouli menyerupai tanah basah.','lavender','patchouli',1150],
  ['Lewis Vitas','Hutan berkabut','Perjalanan ke Jepang. Padukan teh hijau dengan kayu hinoki.','green_tea_accord','hinoki_accord',1200],
  ['Tom Fjord','Beludru','Iris yang terasa seperti bedak, di atas cedar kering.','orris_butter','cedarwood_accord',1300]
-].map(([house,title,story,lead,base,fee])=>({house,title,story,lead,base,fee}));
+].map(([house,title,story,lead,base,fee],i)=>({house,title,story,lead,base,fee,targets:targets[i]}));
 const assert=(ok,m)=>{if(!ok)throw Error(m)};
 const sum=(items,key)=>items.reduce((n,x)=>n+(x[key]??0),0);
 const dominant=values=>Object.entries(values??{}).sort((a,b)=>b[1]-a[1])[0]?.[0];
@@ -36,7 +42,10 @@ export function perfumerProfile(s){
   const mean=reviews.length?sum(reviews,'score')/reviews.length:0;
   reputation+=2+Math.min(6,Math.floor(p.sold/30))+(mean>=75?14:mean>=60?4:0);
  }
- for(const h of j.history)reputation+=h.result==='paid'?(h.score>=85?12:8):h.result==='lost'?0:-3;
+ for(const h of j.history){
+  const change=h.result==='paid'?(h.score>=85?12:8):h.result==='lost'?0:-3;
+  reputation=Math.min(100,Math.max(0,reputation+change));
+ }
  for(const family of [...s.products.map(p=>dominant(p.profile?.families)),...done.map(h=>h.family)]){
   if(family)families[family]=(families[family]??0)+1;
  }
@@ -88,9 +97,10 @@ export function assessJob(s,formula,profile){
  assert(formula.every(x=>allowed.has(x.id)),'Bahan di luar kontrak.');
  const amount=id=>formula.filter(x=>x.id===id).reduce((n,x)=>n+x.ul,0)/1000;
  const lead=amount(job.lead),base=amount(job.base);
- const fit=(value,min,max)=>Math.max(0,1-Math.max(min-value,value-max,0)/min);
- const score=Math.round(.4*profile.quality+35*fit(lead,5,9)+25*fit(base,3,6));
- const ready=score>=job.threshold&&lead>=5&&lead<=9&&base>=3&&base<=6;
+ const fit=(value,[min,max])=>Math.max(0,1-Math.max(min-value,value-max,0)/min);
+ const main=fit(lead,job.targets[0]),support=fit(base,job.targets[1]);
+ const score=Math.round(.4*profile.quality+35*main+25*support);
+ const ready=score>=job.threshold&&main===1&&support===1;
  return {leadMl:lead,baseMl:base,score,ready,quality:Math.round(profile.quality),family:dominant(profile.families)};
 }
 function close(s,result,details={}){

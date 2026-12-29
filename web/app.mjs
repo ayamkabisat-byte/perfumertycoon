@@ -180,6 +180,7 @@ function save(){
 }
 function setNotice(t,isError=false){notice=t;error=isError;}
 function go(tab){
+ if(client()&&tab!=='commission'){trayFamily='all';showLocked=false;trayPage=0;}
  stopWait();const prev=data.tab;labPanel='';if(tab==='production'&&prev!=='production')productionStep='design';overrideTab=null;lastTick=null;
  try{data.tab=tab;render({resetScroll:true});save();}
  catch(e){data.tab=prev;setNotice('Menu tidak dapat dibuka. '+e.message,true);render();}
@@ -241,7 +242,7 @@ function ingredientTray(available,total,state){
   const locked=!unlocked.has(m.id),qty=desk().draft.find(x=>x.id===m.id&&x.layer===activeLayer)?.ul??0;
   const off=locked||total+ingredientStep>20000;
   const title=shortNames[m.id]??m.name.replace(/ (Accord|Molecule|EO)$/,'');
-  const info=m.name+' · '+typeLabels[m.type]+' · '+money(m.cost*10)+' kredit / 10 ml';
+  const info=m.name+' · '+typeLabels[m.type]+' · '+(client()?'Ditanggung klien':money(m.cost*10)+' kredit / 10 ml');
   return `<button type="button" class="ingredient-tile ${locked?'locked':''} ${qty?'in-formula':''}" style="--family:${families[m.family]??'#b4a17b'}" data-action="ingredient-add" data-id="${m.id}" title="${esc(info)}" aria-label="${locked?'Terkunci: '+esc(m.name):'Tambahkan '+esc(m.name)+' '+num(ingredientStep/1000)+' ml'}" ${disabled(off)}>
     <span class="tile-icon" aria-hidden="true">${materialIcon(m)}</span><strong>${esc(title)}</strong>
     ${locked?'<span class="corner">🔒</span>':qty?`<span class="corner">${num(qty/1000)} ml</span>`:trends.has(m.id)?'<span class="trend-flag">↗ Tren</span>':''}
@@ -257,7 +258,7 @@ function ingredientTray(available,total,state){
  <div class="rack-tools">
  ${btn('‹','tray-prev','aria-label="Bahan sebelumnya"','',trayPage===0)}
  <select data-tray-filter aria-label="Fragrance family"><option value="all">Semua aroma</option>${Object.keys(families).map(f=>`<option value="${f}" ${trayFamily===f?'selected':''}>${pretty(f)}</option>`).join('')}</select>
- ${btn(showLocked?'Semua':'Milikku','tray-locked',`aria-pressed="${showLocked}" aria-label="Tampilkan bahan terkunci"`,'lock-key')}
+ ${btn(showLocked?'Semua':client()?'Proyek':'Milikku','tray-locked',`aria-pressed="${showLocked}" aria-label="Tampilkan bahan terkunci"`,'lock-key')}
  <span aria-live="polite">${trayPage+1}/${pages}<span class="sr-only"> · ${pool.length} bahan</span></span>
  ${btn('›','tray-next','aria-label="Bahan selanjutnya"','',trayPage>=pages-1)}</div>
  <div class="ingredient-grid">${pool.slice(trayPage*6,trayPage*6+6).map(tile).join('')||'<p class="tray-empty">Belum ada bahan dalam family ini. Pilih Semua aroma atau tampilkan semua bahan.</p>'}</div>
@@ -299,6 +300,7 @@ function canPractice(){const available=new Set(rack().map(m=>m.id));try{E.valida
 const matchingTrial=()=>candidates().find(t=>draftSignature(t.formula)===draftSignature());
 function currentPractice(){return practiceResult?.signature===draftSignature()&&practiceResult.week===G().week?practiceResult:null;}
 function blendButton(state,cls){
+ if(state.code==='client')return '';
  if(state.code==='bankrupt')return btn('Karier','nav','data-tab="jobs"',cls);
  if(state.code==='trial')return state.trial?btn('Pilih untuk produksi','choose',`data-id="${state.trial.id}"`,cls):btn('Lihat hasil trial','trial-review','',cls);
  if(state.code==='month')return btn('Test Blend','practice','aria-label="Test Blend tanpa biaya"',cls,!canPractice());

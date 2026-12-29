@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/engine.mjs';
 const weeks=(s,n)=>Array.from({length:n},()=>E.advanceWeek(s));
-const recipe=b=>[{id:b.lead,layer:'heart',ul:7000},{id:b.base,layer:'base',ul:5000},{id:'lemon',layer:'top',ul:8000}];
+const recipe=b=>{
+ const [lead,base]=b.targets.map(([min,max])=>(min+max)*500);
+ return [{id:b.lead,layer:'heart',ul:lead},{id:b.base,layer:'base',ul:base},{id:'lemon',layer:'top',ul:20000-lead-base}];
+};
 const pick=(s,kind='local')=>E.jobBoard(s).find(b=>b.kind===kind);
 const accept=(s,kind)=>E.takeJob(s,pick(s,kind).id);
 const finish=s=>E.submitJob(s,recipe(s.jobs.active));
@@ -94,4 +97,26 @@ test('remaining stock or a funded candidate protects a cash-poor business',()=>{
  E.launch(s,t.id,{volume:50,name:'Lemon',price:10000,quantity:30,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}});
  assert.equal(s.cash,0);assert.equal(E.businessView(s).atRisk,false);
  weeks(s,4);assert.equal(s.jobs.badWeeks,0);
+});
+test('one year of monthly releases alongside commissions stays balanced after reloads',()=>{
+ let s=E.createGame(87);
+ const opts={volume:50,name:'Rona',quantity:30,price:32,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}};
+ const personal=recipe(pick(s));
+ for(let w=0;w<52;w++){
+  if(E.calendar(s).weekOfMonth===1){
+   const t=E.runTrial(s,personal);
+   accept(s);finish(s);
+   if(pick(s,'offer')){accept(s,'offer');finish(s);}
+   E.launch(s,t.id,opts);assert.equal(s.releases,1);
+  }
+  E.advanceWeek(s);
+  if(w%4===0)s=restore(s);
+ }
+ const v=E.financeView(s),p=E.perfumerProfile(s);
+ assert.equal(s.products.length,12);assert.equal(p.completed,23);
+ assert.equal(v.cash,v.openingCash+v.cashFlow);
+ assert.equal(v.categories.contract_fee.income,p.fees);
+ assert.equal(v.categories.royalty.income,p.royalties);
+ assert.equal(v.revenue,s.products.reduce((n,x)=>n+x.revenue,0));
+ assert.ok(p.signature);assert.ok(!s.jobs.bankrupt);
 });

@@ -191,7 +191,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('nav',{tab:'office'});assert.match(html,/Karier/);click('nav',{tab:'jobs'});
   assert.match(html,/Lowongan & tawaran/);const week=get().game.week;advanceTime(14000);assert.equal(get().game.week,week);
   const job=get().game.jobs.board.find(b=>b.kind==='local');
-  click('job-take',{id:job.id});assert.match(html,/Brief klien/);click('sheet-close');
+  click('job-take',{id:job.id});assert.match(html,/Brief klien/);assert.doesNotMatch(html,/Blend formula|Blend resmi/);click('sheet-close');
   click('ingredient-step',{ul:'5000'});click('ingredient-add',{id:job.lead});
   assert.deepEqual(get().draft,personal);assert.equal(get().game.jobs.active.draft[0].ul,5000);
   await import(pathToFileURL(join(dir,'app.mjs')).href+'?client');
