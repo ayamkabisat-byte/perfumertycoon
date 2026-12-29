@@ -110,3 +110,16 @@ test("weekly sales history follows a fixed batch and stops after stock runs out"
  assert.equal(p.salesHistory.at(-1).stock,p.stock);
  if(p.stock===0){const n=p.salesHistory.length;advanceWeek(s);assert.equal(p.salesHistory.length,n);}
 });
+
+test('crowded catalogs preserve finite segment demand even when every share is below one bottle',()=>{
+ const {s,p}=game(53);
+ s.products=Array.from({length:180},(_,i)=>({...structuredClone(p),id:'P'+(i+1)}));
+ const amounts=advanceWeek(s).results;
+ const total=amounts.reduce((n,r)=>n+r.demand,0);
+ assert.ok(total>=Math.floor(MARKET.weeklyAudience*.92)-SEGMENTS.length);
+ assert.ok(total<=Math.floor(MARKET.weeklyAudience*1.08));
+ for(const r of amounts){
+  assert.equal(r.demand,Object.values(r.bySegment).reduce((n,x)=>n+x.demand,0));
+  assert.ok(r.sold>=0&&r.stock+r.sold===opts.quantity);
+ }
+});

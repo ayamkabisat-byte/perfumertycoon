@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.4
+# Perfume Tycoon — v0.14.5
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 

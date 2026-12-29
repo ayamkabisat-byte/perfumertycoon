@@ -190,3 +190,35 @@
 .office-scene .office-bench{bottom:2.4%;gap:5px;padding:4px 6px}
 .office-scene .office-bench button{padding:5px 2px;font-size:clamp(.76rem,4.1cqw,.93rem);min-height:44px;white-space:nowrap}
 .office-scene .office-bench .gold-key{flex:1.35}
+
+/* Preserve a single vertical scroll area for short windows and open keyboards. */
+.shell .clock-bar button.time-key{min-width:44px;min-height:44px}
+.mix-rack [data-action="wait-slot"]{font-size:.77rem;line-height:1.15}
+.catalog-pages{position:sticky;top:0;z-index:2;background:#f0eadb;padding:3px 0}
+.catalog-pages button,.sheet-body summary,.catalog-product summary{min-height:44px}
+.sheet-body summary,.catalog-product summary{padding-block:11px}
+.catalog-product .titlegroup,.release-modal .designer-preview>div,.brandline>div:first-child{min-width:0}
+.catalog-product h3,.release-modal h2,.table td,.trial-key,.mix-hint{overflow-wrap:anywhere}
+.release-modal .designer-preview{grid-template-columns: minmax(70px,35%) minmax(0,1fr)}
+.release-modal .designer-preview .layered-bottle{width:min(100%,100px)}
+.avatar-backdrop{grid-template-rows:minmax(0,1fr)}
+.avatar-modal{min-height:0;overscroll-behavior:contain}
+.avatar-modal button,.collection-tile button{min-height:44px}
+.pack-flow:has(.batch-page:not([hidden])){min-height:0;grid-template-rows:48px minmax(0,1fr)}
+.batch-page{display:block;overflow-y:auto;overscroll-behavior:contain}
+.batch-page[hidden]{display:none}
+.batch-page .batch-form{overflow:visible}
+.batch-page input,.batch-page select{scroll-margin-block:12px}
+@media(max-width:649px){
+ .workbench{min-height:458px}
+ .mix-rack{grid-template-rows:44px 44px minmax(104px,1fr) 44px auto 46px}
+}
+@media(max-height:612px){
+ .shell[data-page="production"] .main:has(.batch-page:not([hidden])){grid-template-rows:minmax(0,1fr)}
+ .shell[data-page="production"]:has(.batch-page:not([hidden])) .topstats{display:none}
+}
+@media(max-height:460px){
+ .shell[data-page="production"]:has(.batch-page:not([hidden])) .brandline{display:none}
+ .shell[data-page="production"]:has(.batch-page:not([hidden])) .nav-icon{display:none}
+ .shell[data-page="production"]:has(.batch-page:not([hidden])) .nav-game{min-height:36px}
+}

@@ -245,11 +245,17 @@ function allocate(s,products,random){
   // Demand intent includes discontinued / sold-out releases, but weight is reduced by access friction.
   const access=p=>p.lifecycle==="discontinued"?.35:p.stock===0?.48:1;
   const total=pool.reduce((n,x)=>n+x.score*access(x.p),0);
-  const categoryCapacity=MARKET.weeklyAudience*seg.weight*(.92+random()*.16);
-  const denom=Math.max(1,total);
+  // Split one existing draw into traffic and a sampling offset. Rounding
+  // each SKU down separately erased the entire segment in large catalogs.
+  const draw=random()*65536;
+  const capacity=MARKET.weeklyAudience*seg.weight*(.92+Math.floor(draw)/65536*.16);
+  const orders=Math.floor(capacity*Math.min(1,total));
+  let cursor=draw%1,assigned=0;
   for(const {p,fit,score} of pool){
-   const entry=results.get(p.id), share=score*access(p)/denom;
-   const demand=Math.floor(categoryCapacity*share);
+   const entry=results.get(p.id), share=total>0?score*access(p)/total:0;
+   cursor+=orders*share;
+   const demand=Math.min(orders,Math.floor(cursor))-assigned;
+   assigned+=demand;
    entry.fit+=fit*seg.weight;entry.demand+=demand;entry.bySegment[seg.id]={fit:Math.round(fit),demand};
    p.audiences[seg.id].fit=fit;p.audiences[seg.id].lastDemand=demand;
   }
