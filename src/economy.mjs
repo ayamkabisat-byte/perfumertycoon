@@ -65,7 +65,7 @@ export function sellFinished(s,p,sold){
  return {revenue:credits(revenue),cogs:credits(n),grossProfit:credits(revenue-n)};
 }
 export function settleUpkeep(s){
- const e=initEconomy(s),due=cents(facilityView(s).weeklyUpkeep);
+ const e=initEconomy(s),due=s.jobs?.bankrupt?0:cents(facilityView(s).weeklyUpkeep);
  const pay=Math.min(cents(s.cash),e.arrears+due);
  e.arrears+=due-pay;
  if(due||pay)transact(s,'facility_upkeep',{cash:-pay,expense:due,details:{arrears:e.arrears}});

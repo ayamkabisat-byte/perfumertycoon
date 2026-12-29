@@ -1,0 +1,26 @@
+.office-scene .career-key{display:flex;align-items:center;gap:6px;padding:5px 10px;border:2px solid #d9b475;min-height:44px;border-radius:10px;background:linear-gradient(#426b50,#214639);color:#fff2c9;font-weight:750;font-size:.83rem;box-shadow:0 2px #5c3920}
+.career-key svg{width:25px;height:24px}
+.career,.job-letter,.job-entry,.crisis{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere;color:#493420}
+.career p,.job-letter p,.crisis p{margin:0;font-size:.84rem;line-height:1.42;color:#574939}
+.career h2,.job-letter h3{font:700 1.3rem Georgia,serif;color:#234837;margin:0}
+.job-id{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(120deg,#183d32,#3d614b);border:2px solid #d9ae6e;box-shadow:inset 0 0 0 3px #214a3c,0 2px 5px #3a261822;color:#fff3db;border-radius:12px;font-size:.8rem}
+.job-id h2{color:#fff3db;margin:2px 0}
+.job-id .avatar-sprite{width:64px;flex:none;border-radius:50%;border:2px solid #e5bf79;background-color:#e5cea1}
+.job-id small,.job-letter .job-line small{font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.68rem}
+.job-id small{color:#f1cb83}
+.job-file,.job-entry,.crisis,.job-letter{background:#fff7e4;border:1px solid #cdb080;padding:12px;border-radius:10px}
+.job-file summary,.job-entry summary{cursor:pointer;min-height:44px;padding:11px 0;font-size:.85rem;font-weight:700}
+.job-file{padding:0 12px}.job-file[open]{padding-bottom:12px}.job-file p{margin:6px 0}
+.job-entry{gap:5px;background:#f3f7e4;margin-block:5px;font-size:.86rem}
+.job-letter{background:linear-gradient(115deg,#fffbef,#f8ebcc);box-shadow:inset 0 0 0 3px #fff8e6,0 3px 5px #52321516;border-top:4px solid #81633c;gap:8px}
+.job-letter.offer{border-top-color:#9e4436}
+.job-line,.brief-notes{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.job-line{font-size:.78rem;color:#704022;flex-wrap:wrap}
+.job-line button:last-child{flex:1}
+.job-letter button,.crisis button{min-height:44px;font-size:.88rem}
+.brief-notes>div{display:flex;align-items:center;gap:4px;flex:1;min-width:0;padding:6px 3px;border-block:1px solid #ceb384}
+.brief-notes b,.brief-notes small{font-size:.77rem;display:block}
+.brief-notes .aroma-art{width:clamp(24px,9vw,42px);height:auto;flex:none}
+.job-pay{color:#22543e;font-size:.95rem}
+.job-score,.crisis{border-radius:8px;padding:10px;background:#f4e2b5;color:#693819}
+.crisis{background:#fff1da;border:2px solid #aa5633}

@@ -1,3 +1,5 @@
+import {initJobs,jobBoard,assessJob,deliverJob,tickJobs} from './commissions.mjs';
+export {jobBoard,jobMaterials,perfumerProfile,takeJob,cancelJob} from './commissions.mjs';
 import {RULES,INGREDIENTS,PACKAGING} from './config.mjs';
 import {scoreFormula} from './scoring.mjs';
 import {initMarket,initProductMarket,audienceFit,campaign,launchReviews,tickMarket,marketSnapshot} from './market.mjs';
@@ -11,7 +13,7 @@ const assert=(ok,msg)=>{if(!ok) throw new Error(msg)};
 export function createGame(seed=12345){
   assert(Number.isInteger(seed),'Seed must be integer');
   const game={version:3,releaseMonth:0,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,materialCollection:Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
-  initMarket(game);initProgression(game);initEconomy(game);return game;
+  initMarket(game);initProgression(game);initEconomy(game);jobBoard(game);return game;
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
 // Each 13-week market season consists of two four-week months and a five-week month.
@@ -100,6 +102,7 @@ export function quoteTrial(formula){
 }
 const seasonKey=s=>Math.floor(s.week/RULES.weeksPerSeason);
 export function runTrial(s,formula){
+  assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const limits=career(s);assert(s.releases<limits.releases,'Release limit reached');
   const current=s.trials.filter(t=>t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases);
   assert(current.length<career(s).trials,'Trial budget exhausted for this project');
@@ -134,7 +137,7 @@ export function quoteProduction(formula,opts,s=null){
     missingMaterials,
     fundingNeeded:s?cost:null,
     minimumLaunchBottles:RULES.minimumLaunchBottles,
-    canProduceNow:s?quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost&&career(s).volumes.includes(volume):null,
+    canProduceNow:s?!s.jobs?.bankrupt&&quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost&&career(s).volumes.includes(volume):null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
@@ -144,6 +147,7 @@ export function packagingAccess(s,kind,id){
   return Boolean(item&&s.level>=(item.unlockLevel??1)&&(kind!=='bottles'||career(s).volumes.includes(item.volume)));
 }
 export function launch(s,trialId,opts){
+  assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const limits=career(s);assert(s.releases<limits.releases,'Release limit reached');
   const t=s.trials.find(t=>t.id===trialId);
   assert(t&&t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases,'Select an available trial this season');
@@ -166,6 +170,7 @@ export function promote(s,id,channel){const e=campaign(s,productById(s,id),chann
 export function reprice(s,id,price){const p=productById(s,id);assert(Number.isFinite(price)&&money(price)>0&&price<=10000,'Invalid price');p.price=money(price);return p;}
 export function discontinue(s,id){const p=productById(s,id);p.lifecycle='discontinued';return p;}
 export function restock(s,id,quantity){
+  assert(!s.jobs?.bankrupt,'Brand bangkrut. Ambil kontrak di menu Karier.');
   const p=productById(s,id);initProductMarket(p);
   assert(career(s).volumes.includes(p.volume),'Volume locked');
   const q=quoteProduction(p.formula,{volume:p.volume,quantity,components:p.components},s);
@@ -187,5 +192,51 @@ export function advanceWeek(s){
     p.availability=p.stock===0?'Sold Out':p.lifecycle==='discontinued'?'Last Stock':'In Stock';
     results.push({productId:p.id,fit,demand,sold,revenue,cogs,grossProfit,stock:p.stock,bySegment});
   }
-  const upkeep=settleUpkeep(s);return {calendar:calendar(s),event,research,results,upkeep};
+  const jobs=tickJobs(s);
+  const upkeep=settleUpkeep(s);
+  jobs.change=checkBusiness(s,true);
+  return {calendar:calendar(s),event,research,results,upkeep,jobs};
+}
+
+// A cheap still-valid paid trial can lower the minimum required to recover.
+const grace=4;
+export function businessView(s){
+ const j=initJobs(s),e=initEconomy(s);
+ const opts={volume:50,quantity:RULES.minimumLaunchBottles,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
+ const cheapest=s.materialCollection.reduce((a,b)=>INGREDIENTS[a].cost<=INGREDIENTS[b].cost?a:b);
+ const base=[{id:cheapest,layer:'top',ul:20000}];
+ let minimum=quoteTrial(base).cashCost+quoteProduction(base,opts,s).cost;
+ for(const t of s.trials)if(t.status==='candidate'&&t.season===seasonKey(s)&&t.project===s.releases)
+  minimum=Math.min(minimum,quoteProduction(t.formula,opts,s).cost);
+ const deficit=Math.max(0,Math.ceil(minimum+e.arrears/100-s.cash));
+ const atRisk=deficit>0&&!s.products.some(p=>p.stock>0);
+ return {minimum,deficit,atRisk,bankrupt:j.bankrupt,grace,badWeeks:j.badWeeks,arrears:e.arrears/100};
+}
+function checkBusiness(s,countWeek){
+ const j=initJobs(s),v=businessView(s);
+ if(!v.atRisk)j.badWeeks=0;
+ else if(countWeek)j.badWeeks=Math.min(grace,j.badWeeks+1);
+ const bankrupt=j.badWeeks>=grace;
+ if(j.bankrupt===bankrupt)return null;
+ j.bankrupt=bankrupt;
+ const type=bankrupt?'bankrupt':'reopened';
+ s.events.push({week:s.week,type});
+ return type;
+}
+export function previewJob(s,formula){
+ const profile=evaluate(formula,career(s).blending);
+ return assessJob(s,formula,profile);
+}
+export function submitJob(s,formula){
+ const entry=deliverJob(s,formula,previewJob(s,formula));
+ if(entry.result==='paid'){
+  const e=initEconomy(s),pay=Math.min(e.arrears,Math.round(s.cash*100));
+  if(pay){
+   e.arrears-=pay;
+   transact(s,'arrears_payment',{cash:-pay,details:{jobId:entry.id}});
+  }
+  entry.settled=pay/100;
+  entry.change=checkBusiness(s,false);
+ }
+ return entry;
 }

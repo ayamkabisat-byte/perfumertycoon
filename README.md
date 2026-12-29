@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.7
+# Perfume Tycoon — v0.15.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -122,3 +122,11 @@ A new perfume release requires at least 30 whole bottles, for both 50 ml and 100
 ## v0.14.7 Production by budget
 
 The quantity field starts at 30 and has no weekly or facility maximum. The player chooses a batch size they can afford. The production quote shows cash left or the funding shortfall. Researching Manajemen Produksi allows both monthly releases in the same week. Weekly sales, facility costs, monthly resets, lab trial counts and 100 ml unlocks remain unchanged. Old saves discard only the obsolete production counters.
+
+## v0.15.0 · Karier perfumer
+Buka **Studio → Karier** untuk melihat portofolio dan pekerjaan. Pemain bisa melamar ke house lokal, mengikuti seleksi atau kompetisi, dan menerima atau menolak surat langsung. Lowongan berganti pada awal bulan game. Waktu berhenti saat memilih atau meracik untuk klien, kecuali pemain menjalankannya. Proyek aktif bertahan lintas bulan hingga tenggat empat minggu.
+
+- Satu proyek klien aktif. Klien menyediakan bahan khusus dan biaya formulasi. Draft 20 ml terpisah dari trial, slot rilis, stok dan koleksi pribadi. Periksa dua rentang takaran serta skor sebelum menyerahkan formula. Kompetisi membandingkan skor akhir dengan pesaing.
+- Reputasi berasal dari ulasan, penjualan dan hasil proyek. Surat mulai 8 poin dan house internasional mulai 20 poin. Kontrak berhasil memberi 16 XP dan honor, dengan royalti 3% selama delapan minggu pada tawaran internasional. Penjualan klien disimulasikan dari skor, tren dan usia produk. Royalti dan honor dicatat terpisah dari omzet produk.
+- Tanpa stok dan dengan modal kurang dari biaya minimum selama empat penutupan minggu berturut-turut, brand bangkrut. Perhitungan memakai kemasan dasar, formula termurah dan trial, atau kandidat valid yang lebih murah. Biaya fasilitas berhenti sementara. Honor membayar tunggakan dahulu. Brand kembali otomatis saat modal memadai. Save, fasilitas dan portofolio tetap utuh.
+- Semua angka dan nama klien merupakan rancangan untuk pengujian. Seleksi memakai seed terpisah dari simulasi pasar. Data karier ditambahkan pada save lokal yang sama.

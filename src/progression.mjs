@@ -152,3 +152,8 @@ export function marketResearchReport(s){
  const rank=xs=>Object.entries(xs).sort((a,b)=>b[1].popularity-a[1].popularity).slice(0,5).map(([id,t])=>({id,phase:t.phase,popularity:band(t.popularity),direction:t.momentum>.5?"Rising":t.momentum<-.5?"Falling":"Stable"}));
  return {week:s.week,topNotes:rank(s.trend),topFamilies:rank(s.market.families)};
 }
+
+export function learnContract(s,jobId){
+ addSkill(initProgression(s),'blending',.3);
+ reward(s,'client_delivery',16,0,{jobId});
+}
