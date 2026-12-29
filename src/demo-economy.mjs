@@ -15,6 +15,6 @@ function play(quantity,price){
   const r=advanceWeek(s);if(s.week%13===0)weeks.push({week:s.week,cash:s.cash,sold:p.sold,stock:p.stock,missed:p.unmetDemand,netProfit:financeView(s).netProfit});
  }
  const v=financeView(s);
- return {strategy:quantity===10?'Small batch':'Large batch',price,launch:{quantity,unitCost:launchQuote.unitCost,cashCost:launchQuote.cashCost,totalCost:launchQuote.cost},weeks,conclusion:{cash:v.cash,revenue:v.revenue,cogs:v.cogs,grossProfit:v.grossProfit,netProfit:v.netProfit,inventory:v.finishedInventory,sold:p.sold,missedDemand:p.unmetDemand,remaining:p.stock}};
+ return {strategy:quantity===30?'Small batch':'Large batch',price,launch:{quantity,unitCost:launchQuote.unitCost,cashCost:launchQuote.cashCost,totalCost:launchQuote.cost},weeks,conclusion:{cash:v.cash,revenue:v.revenue,cogs:v.cogs,grossProfit:v.grossProfit,netProfit:v.netProfit,inventory:v.finishedInventory,sold:p.sold,missedDemand:p.unmetDemand,remaining:p.stock}};
 }
-console.log(JSON.stringify([play(10,28),play(40,28),play(10,85),play(40,85)],null,2));
+console.log(JSON.stringify([play(30,28),play(40,28),play(30,85),play(40,85)],null,2));

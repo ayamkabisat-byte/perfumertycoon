@@ -6,7 +6,7 @@ import {INGREDIENTS} from "../src/materials.mjs";
 import {setupCareerFixture} from "../src/dev-scenarios.mjs";
 const base=[{id:"lemon",layer:"top",ul:5000},{id:"lavender",layer:"heart",ul:5000},{id:"cedarwood_accord",layer:"base",ul:10000}];
 const second=[{id:"orange",layer:"top",ul:5000},{id:"jasmine_accord",layer:"heart",ul:5000},{id:"vanillin",layer:"base",ul:10000}];
-const opts={name:"Studio",volume:50,quantity:12,price:25,components:{bottles:"basic50",caps:"plastic",labels:"none",sprayers:"basic",boxes:"none"}};
+const opts={name:"Studio",volume:50,quantity:30,price:25,components:{bottles:"basic50",caps:"plastic",labels:"none",sprayers:"basic",boxes:"none"}};
 const advance=(s,n)=>{for(let i=0;i<n;i++)advanceWeek(s);};
 test("every non-starter has one matching research node, tree prerequisites valid and acyclic",()=>{
  const claimed=new Set(),ids=new Set(RESEARCH.map(x=>x.id));

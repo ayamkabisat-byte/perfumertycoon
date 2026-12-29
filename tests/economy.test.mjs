@@ -4,7 +4,7 @@ import {createGame,buyMaterial,materialAccessPrice,quoteTrial,runTrial,launch,re
 import {setupCareerFixture} from '../src/dev-scenarios.mjs';
 import {sellFinished} from '../src/economy.mjs';
 const f=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];
-const opts={name:'Economy',volume:50,quantity:10,price:25,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
+const opts={name:'Economy',volume:50,quantity:30,price:25,components:{bottles:'basic50',caps:'plastic',labels:'none',sprayers:'basic',boxes:'none'}};
 const round=n=>Math.round(n*100)/100;
 const game=()=>{const s=createGame(),t=runTrial(s,f);return {s,t};};
 test('material access is permanent and trial charges only actual formula and fees',()=>{
@@ -26,24 +26,24 @@ test('weighted average uses only unsold inventory; final sale fully clears stock
  const {s,t}=game(),p=launch(s,t.id,opts);
  const initial=p.inventoryValue;
  const first=sellFinished(s,p,7);
- assert.equal(first.cogs,round(initial/100*7/10));const remaining=p.inventoryValue;
- const q2=quoteProduction(f,{...opts,quantity:25},s);
- restock(s,p.id,25);
- assert.equal(p.stock,28);assert.equal(p.inventoryValue,remaining+Math.round(q2.cost*100));
- assert.equal(p.unitCost,p.inventoryValue/100/28);
- const last=sellFinished(s,p,28);assert.equal(p.inventoryValue,0);assert.equal(p.stock,0);
+ assert.equal(first.cogs,round(initial/100*7/30));const remaining=p.inventoryValue;
+ const q2=quoteProduction(f,{...opts,quantity:10},s);
+ restock(s,p.id,10);
+ assert.equal(p.stock,33);assert.equal(p.inventoryValue,remaining+Math.round(q2.cost*100));
+ assert.equal(p.unitCost,p.inventoryValue/100/33);
+ const last=sellFinished(s,p,33);assert.equal(p.inventoryValue,0);assert.equal(p.stock,0);
  assert.equal(round(first.cogs+last.cogs),round(initial/100+q2.cost));
- assert.equal(financeView(s).products[0].grossProfit,round(35*25-initial/100-q2.cost));
+ assert.equal(financeView(s).products[0].grossProfit,round(40*25-initial/100-q2.cost));
 });
 test('capacity shared across launch and restocks; failed restock atomic; next week resets',()=>{
  const {s,t}=game(),p=launch(s,t.id,opts);
- restock(s,p.id,30);assert.equal(facilityView(s).remaining,0);
+ restock(s,p.id,10);assert.equal(facilityView(s).remaining,0);
  const state=structuredClone(s);assert.throws(()=>restock(s,p.id,1),/capacity/);assert.deepEqual(s,state);
  advanceWeek(s);assert.equal(facilityView(s).remaining,40);
 });
 test('100ml takes double production capacity; upgrades change capacity and upkeep',()=>{
- const s=createGame();setupCareerFixture(s,3);const t=runTrial(s,f),o={...opts,volume:100,quantity:20,components:{...opts.components,bottles:'basic100'}};
- launch(s,t.id,o);assert.equal(facilityView(s).used,40);assert.equal(facilityView(s).remaining,120);
+ const s=createGame();setupCareerFixture(s,3);const t=runTrial(s,f),o={...opts,volume:100,quantity:30,components:{...opts.components,bottles:'basic100'}};
+ launch(s,t.id,o);assert.equal(facilityView(s).used,60);assert.equal(facilityView(s).remaining,100);
  const r=advanceWeek(s);assert.equal(r.upkeep.expense,9);
 });
 test('overhead in arrears never causes negative cash; downgrade and arrears recovery',()=>{
@@ -105,7 +105,7 @@ test('overpricing depresses demand and does not change technical quality',()=>{
  assert.deepEqual(s.products[0].profile,other.products[0].profile);
 });
 test('integer charges match preview, cash ledger and profit across every starter batch size',()=>{
- for(let quantity=1;quantity<=40;quantity++){
+ for(let quantity=30;quantity<=40;quantity++){
   const s=createGame(456),before=s.cash,quote=quoteTrial(f),t=runTrial(s,f);
   assert.ok(Number.isInteger(quote.cashCost));assert.equal(before-s.cash,quote.cashCost);
   const options={...opts,quantity},q=quoteProduction(f,options,s),cash=s.cash;

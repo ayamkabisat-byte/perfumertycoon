@@ -28,7 +28,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('pack-tab',{kind:'caps'});assert.match(html,/15 pilihan/);assert.match(html,/Cap 02, terkunci Level 2/);click('pack-select',{kind:'caps',id:'metal'});assert.equal(get().opts.components.caps,'plastic');click('pack-select',{kind:'caps',id:'cap_03'});assert.equal(get().opts.components.caps,'cap_03');
   click('pack-tab',{kind:'labels'});assert.match(html,/6 pilihan/);click('pack-select',{kind:'labels',id:'none'});assert.equal(get().opts.components.labels,'none');assert.doesNotMatch(html,/art-sprite label-layer/);
   click('pack-tab',{kind:'sprayers'});assert.match(html,/layered-bottle uncapped/);assert.match(html,/Sprayer sementara/);assert.doesNotMatch(html,/art-sprite cap-layer/);click('pack-select',{kind:'sprayers',id:'fine'});assert.equal(get().opts.components.sprayers,'fine');click('pack-tab',{kind:'bottles'});assert.match(html,/art-sprite cap-layer/);click('nav',{tab:'lab'});
-  assert.match(html,/v0.14.5/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.14.6/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('formula-open');assert.match(html,/id="sheet-name">Formula · 0 ml/);click('sheet-close');
   handlers.touchstart({touches:[{clientX:190,clientY:120}],target:{closest:()=>true}});
   let handled=false;
@@ -51,17 +51,21 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('mixer-replay');advanceTime(12000);assert.deepEqual(get().game,beforePractice);
   click('sheet-close');click('practice');assert.match(html,/id="test-inside"/);assert.match(html,/Hasil Test Blend/);click('sheet-close');click('nav',{tab:'lab'});assert.deepEqual(get().game,beforePractice);click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);assert.match(html,/Trial sudah digunakan \(1\/1\)/);assert.match(html,/Pilih untuk produksi/);click('trial');assert.equal(get().game.trials.length,1);
   click('choose',{id:'T1'});assert.match(html,/class="batch-page" hidden/);
-  click('production-step',{step:'batch'});assert.match(html,/class="design-page" hidden/);assert.doesNotMatch(html,/data-field="trialId"/);field('name','First Light');field('quantity','12');field('price','30');click('launch');advanceTime(12000);assert.equal(get().game.week,0);assert.match(html,/Review rilis produk/);assert.equal(get().game.products[0].launchReviews.length,3);click('release-close');assert.doesNotMatch(html,/role="dialog"/);
-  assert.equal(get().game.products[0].stock,12);assert.equal(get().game.products[0].name,'First Light');assert.equal(get().game.products[0].components.bottles,'bot50_03');assert.equal(get().game.products[0].components.caps,'cap_03');click('nav',{tab:'lab'});click('example');assert.match(html,/Kuota rilis bulan ini habis/);assert.match(html,/aria-label="Test Blend tanpa biaya">Test Blend</);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);const fullMonth=get().game;click('practice');assert.match(html,/Hasil Test Blend/);click('sheet-close');click('nav',{tab:'production'});assert.deepEqual(get().game,fullMonth);assert.match(html,/Pilih Bottle/);assert.match(html,/Kuota rilis bulan ini habis/);click('nav',{tab:'lab'});click('trial');assert.equal(get().game.trials.length,1);
-  advanceTime(12000);assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,12);
+  click('production-step',{step:'batch'});assert.match(html,/class="design-page" hidden/);assert.doesNotMatch(html,/data-field="trialId"/);assert.match(html,/min="30" max="40" step="1" value="30"/);
+  field('quantity','29');click('production-step',{step:'batch'});
+  assert.match(html,/Minimal 30 botol per parfum/);assert.match(html,/data-action="launch"[^>]*disabled/);
+  const rejected=get().game;click('launch');assert.deepEqual(get().game,rejected);
+  field('name','First Light');field('quantity','32');field('price','30');click('launch');advanceTime(12000);assert.equal(get().game.week,0);assert.match(html,/Review rilis produk/);assert.equal(get().game.products[0].launchReviews.length,3);click('release-close');assert.doesNotMatch(html,/role="dialog"/);
+  assert.equal(get().game.products[0].stock,32);assert.equal(get().game.products[0].name,'First Light');assert.equal(get().game.products[0].components.bottles,'bot50_03');assert.equal(get().game.products[0].components.caps,'cap_03');click('nav',{tab:'lab'});click('example');assert.match(html,/Kuota rilis bulan ini habis/);assert.match(html,/aria-label="Test Blend tanpa biaya">Test Blend</);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);const fullMonth=get().game;click('practice');assert.match(html,/Hasil Test Blend/);click('sheet-close');click('nav',{tab:'production'});assert.deepEqual(get().game,fullMonth);assert.match(html,/Pilih Bottle/);assert.match(html,/Kuota rilis bulan ini habis/);click('nav',{tab:'lab'});click('trial');assert.equal(get().game.trials.length,1);
+  advanceTime(12000);assert.equal(get().game.week,1);assert.equal(get().game.products[0].sold+get().game.products[0].stock,32);
   click('nav',{tab:'catalog'});assert.match(html,/Riwayat penjualan mingguan/);assert.match(html,/Review rilis/);assert.doesNotMatch(html,/Ubah harga|Cek & restock|Promosikan|Discontinue/);
   const released=get().game;click('restock',{id:'P1'});click('reprice',{id:'P1'});click('promote',{id:'P1'});assert.deepEqual(get().game,released);
-  assert.equal(get().game.products[0].price,30);assert.equal(get().game.products[0].unitsProduced,12);
+  assert.equal(get().game.products[0].price,30);assert.equal(get().game.products[0].unitsProduced,32);
   click('nav',{tab:'shop'});assert.match(html,/Dimiliki/);assert.doesNotMatch(html,/Jumlah ml|Jual stok/);const before=get().game;click('buy',{id:'lemon'});assert.deepEqual(get().game,before);
   click('nav',{tab:'research'});click('research',{id:'olfactory_basics'});click('clock-speed');advanceTime(5800);assert.ok(get().game.progression.active);advanceTime(200);assert.equal(get().tab,'research');click('clock-speed');click('clock-speed');assert.ok(get().game.progression.completed.includes('olfactory_basics'));
   for(const tab of ['office','lab','shop','production','catalog','market','research']){click('nav',{tab});assert.equal(get().tab,tab);assert.ok(!html.includes('undefined ml'));}
   const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);assert.deepEqual(get().avatar,snapshot.avatar);
-  const older={...snapshot,tab:'production',opts:{name:'Legacy design',quantity:10,price:30}};state.set('perfume-tycoon-v06',JSON.stringify(older));await import(pathToFileURL(join(dir,'app.mjs')).href+'?legacy');assert.match(html,/Pilih Bottle/);assert.match(html,/Legacy design/);assert.deepEqual(get().game,snapshot.game);assert.equal(get().opts.components.bottles,'basic50');
+  const older={...snapshot,tab:'production',opts:{name:'Legacy design',quantity:10,price:30}};state.set('perfume-tycoon-v06',JSON.stringify(older));await import(pathToFileURL(join(dir,'app.mjs')).href+'?legacy');assert.match(html,/Pilih Bottle/);assert.match(html,/Legacy design/);assert.equal(get().opts.quantity,30);assert.deepEqual(get().game,snapshot.game);assert.equal(get().opts.components.bottles,'basic50');
   const E=await import(pathToFileURL(resolve('src/engine.mjs')));
   // Career alone must not change the room. Exercise the actual facilities menu.
   const rooms=E.createGame(33);rooms.level=5;rooms.progression.xp=3000;rooms.cash=20000;
@@ -121,9 +125,9 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   await loadFixture(full,'full','production');click('production-step',{step:'batch'});
   assert.match(html,/Tunggu 1 minggu/);
   field('quantity','41');click('production-step',{step:'batch'});assert.match(html,/Maksimal 40 botol/);assert.doesNotMatch(html,/data-action="wait-slot"/);
-  field('quantity','12');click('wait-slot');advanceTime(3000);
+  field('quantity','32');click('wait-slot');advanceTime(3000);
   assert.equal(get().game.week,1);assert.equal(get().opts.name,'Lemon Launch');
-  assert.equal(get().opts.quantity,12);assert.equal(get().clock.speed,1);
+  assert.equal(get().opts.quantity,32);assert.equal(get().clock.speed,1);
   advanceTime(15000);assert.equal(get().game.week,1);
   field('price','1');click('production-step',{step:'batch'});
   assert.match(html,/Harga impas minimal/);assert.match(html,/Tetap rilis dengan rugi/);
@@ -134,9 +138,15 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   assert.equal(get().game.week,0);assert.equal(get().clock.paused,true);
   click('wait-slot');advanceTime(3000);
   assert.equal(get().game.week,1);assert.equal(get().clock.paused,true);
-  const late=E.createGame(28);late.week=12;late.progression.completed.push('production_management');ship(late);
+  const low=E.createGame(28);low.cash=120;await loadFixture(low,'low');
+  assert.match(html,/Modal kurang untuk 30 botol/);globalThis.confirm=()=>false;
+  click('trial');assert.deepEqual(get().game,low);
+  click('practice');assert.match(html,/Hasil Test Blend/);assert.deepEqual(get().game,low);
+  click('sheet-close');globalThis.confirm=()=>true;
+  click('trial');assert.equal(get().game.trials.length,1);assert.equal(get().game.cash,low.cash-E.quoteTrial(draft).cashCost);
+  const late=E.createGame(28);late.week=12;late.progression.completed.push('production_management');E.launch(late,E.runTrial(late,draft).id,{...opts,quantity:30});
   await loadFixture(late,'late');
-  assert.match(html,/Kapasitas habis di akhir musim/);click('trial');assert.equal(get().game.trials.length,1);
+  assert.match(html,/Kapasitas kurang dari 30 botol di akhir musim/);click('trial');assert.equal(get().game.trials.length,1);
   click('wait-slot');advanceTime(3000);assert.equal(get().game.week,13);assert.deepEqual(get().draft,draft);
   const many=E.createGame(99);
   for(let i=0;i<8;i++){
@@ -167,7 +177,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   const badPrice=get();click('launch');assert.deepEqual(get().game,badPrice.game);field('price','30');
   click('nav',{tab:'lab'});click('adjust',{id:'lemon',layer:'top',delta:'-500'});click('nav',{tab:'production'});
   assert.match(html,/Draft berbeda/);
-  const beforeRelease=get();click('launch');assert.deepEqual(get().draft,beforeRelease.draft);assert.equal(get().game.products[0].formula[0].ul,20000);assert.equal(get().game.products.length,1);assert.equal(get().game.products[0].stock,20);assert.ok(get().game.materialCollection.includes("lemon"));assert.equal(get().game.inventory,undefined);assert.ok(get().game.cash<beforeRelease.game.cash);assert.match(html,/Review rilis produk/);
+  const beforeRelease=get();click('launch');assert.deepEqual(get().draft,beforeRelease.draft);assert.equal(get().game.products[0].formula[0].ul,20000);assert.equal(get().game.products.length,1);assert.equal(get().game.products[0].stock,30);assert.ok(get().game.materialCollection.includes("lemon"));assert.equal(get().game.inventory,undefined);assert.ok(get().game.cash<beforeRelease.game.cash);assert.match(html,/Review rilis produk/);
   const next=get();next.game.level=2;next.game.progression.xp=100;next.game.progression.completed.push('tea_woods');next.tab='shop';
   state.set('perfume-tycoon-v06',JSON.stringify(next));await import(pathToFileURL(join(dir,'app.mjs')).href+'?new-material');
   assert.match(html,/data-id="hinoki_accord"/);const access=E.materialAccessPrice('hinoki_accord'),oldCash=get().game.cash;

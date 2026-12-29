@@ -134,7 +134,8 @@ export function quoteProduction(formula,opts,s=null){
   return {cost,cashCost:cost,rawCost:raw,fees,solvent,packaging,discount,unitCost:cost/quantity,used,packagingPrestige:prestige/5,
     capacity,capacityRequired:volume/50*quantity,missingMaterials,
     fundingNeeded:s?cost:null,
-    canProduceNow:s?Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
+    minimumLaunchBottles:RULES.minimumLaunchBottles,
+    canProduceNow:s?quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&capacity.remaining>=volume/50*quantity&&s.cash>=cost&&career(s).volumes.includes(volume):null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
@@ -151,6 +152,7 @@ export function launch(s,trialId,opts){
   for(const kind of Object.keys(PACKAGING))assert(packagingAccess(s,kind,opts.components?.[kind]),'Packaging locked: '+kind);
   assert(typeof opts.name==='string'&&opts.name.trim().length>0&&opts.name.length<=80,'Name required');
   assert(Number.isSafeInteger(opts.price)&&opts.price>0&&opts.price<=10000,'Invalid price');
+  assert(Number.isSafeInteger(opts.quantity)&&opts.quantity>=RULES.minimumLaunchBottles,'Minimum launch quantity: '+RULES.minimumLaunchBottles);
   const capacity=checkCapacity(s,opts.volume,opts.quantity);
   const q=quoteProduction(t.formula,opts,s);
   const id='P'+(s.products.length+1);

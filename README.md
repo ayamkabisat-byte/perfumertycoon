@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.14.5
+# Perfume Tycoon — v0.14.6
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -114,3 +114,7 @@ Market demand now rounds once per audience segment and distributes orders across
 Racik and Produksi offer a temporary 4× wait for monthly release slots or a recoverable weekly capacity shortage. The clock stops editing time at the next opportunity, including early unlock through Manajemen Produksi. A permanently oversized batch requires a quantity change. A projected loss displays the minimum whole-credit price for the batch. Identical pending formulas reuse the existing trial in the interface.
 
 Production uses one scroll area for the batch form and quote. Catalog pages show up to six releases and preserve the open sales history by product when reviews arrive. The save key and facility artwork are unchanged.
+
+## v0.14.6 Minimum launch batch
+
+A new perfume release requires at least 30 whole bottles, for both 50 ml and 100 ml. The quantity input starts at 30 and its upper bound follows the full weekly facility capacity for the selected bottle size. Production checks remaining capacity again before committing a release. Home Industry can launch 30–40 bottles of 50 ml in a fresh week. A second monthly slot still requires enough weekly capacity. Previously released stock and sales are unaffected. Test Blend and paid sample volumes are unchanged.

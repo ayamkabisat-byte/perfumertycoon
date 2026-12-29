@@ -1,6 +1,6 @@
 // Game tuning only, not real-world formulation guidance.
 export const RULES = Object.freeze({
-  initialCash: 3500, referenceMl: 100, trialMl: 5, concentration: 0.20,
+  initialCash: 3500, minimumLaunchBottles: 30, referenceMl: 100, trialMl: 5, concentration: 0.20,
   weeksPerSeason: 13, seasons: ["Spring","Summer","Fall","Winter"],
   stepUl: 500, solventCostPerMl: 0.08,
   trialFee: 8, awarenessDecay: 0.94, jokerBaseChance: 0.055, jokerCooldown: 4,
