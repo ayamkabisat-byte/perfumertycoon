@@ -81,7 +81,7 @@ function isHeld(){
 }
 function clockBar(cal){
  const clock=clockSettings(),held=editing()&&overrideTab!==data.tab;
- const stopped=clock.paused&&!waiting||held;
+ const stopped=(clock.paused&&!waiting)||held;
  return `<footer class="footer clock-bar">
  ${btn('Studio','nav','data-tab="office"','home-key')}
  <div class="clock-data"><b>Bulan ${cal.month} · Minggu ${cal.weekOfMonth}/${cal.weeksInMonth}</b><small>${G().releases}/${E.career(G()).releases} rilis · <span id="clock-state">${clock.paused&&!waiting?'Jeda':held?'Edit':'Auto'}</span></small><div class="week-track"><i id="week-progress" style="width:${100*elapsed/weekMs}%"></i></div></div>
@@ -108,10 +108,8 @@ function nextWeek(manual=false){
  mutate(()=>{
   const prev=G().releaseMonth;
   data.report=E.advanceWeek(G());
-  if(prev!==G().releaseMonth||data.report.research?.id==='production_management'||waiting){
-   overrideTab=null;
-   if(editing())stopWait();
-  }
+  if(prev!==G().releaseMonth||data.report.research?.id==='production_management')overrideTab=null;
+  if(waiting&&editing())stopWait();
   if(!candidates().length)data.trialId=null;
   return data.report;
  },r=>{
@@ -281,9 +279,10 @@ function blendReadiness(){
  if(g.cash<fee)return {code:'cash',message:'Kredit tidak cukup untuk trial. Perlu '+money(Math.ceil(fee))+' kredit.'};
  return {code:'ready',message:'Formula siap. Blend memakai 1 trial dan '+money(Math.ceil(fee))+' kredit.'};
 }
-const draftSignature=()=>JSON.stringify(data.draft);
+// Ingredient tap order does not change a formula. The layer and dose do.
+const draftSignature=(formula=data.draft)=>JSON.stringify(formula.map(x=>[x.layer,x.id,x.ul]).sort());
 function canPractice(){const available=new Set(E.availableMaterials(G()).map(m=>m.id));try{E.validateFormula(data.draft);return data.draft.every(x=>available.has(x.id));}catch{return false;}}
-const matchingTrial=()=>candidates().find(t=>JSON.stringify(t.formula)===draftSignature());
+const matchingTrial=()=>candidates().find(t=>draftSignature(t.formula)===draftSignature());
 function currentPractice(){return practiceResult?.signature===draftSignature()&&practiceResult.week===G().week?practiceResult:null;}
 function blendButton(state,cls){
  if(state.code==='trial')return state.trial?btn('Pilih untuk produksi','choose',`data-id="${state.trial.id}"`,cls):btn('Lihat hasil trial','trial-review','',cls);
@@ -379,11 +378,12 @@ function releaseReadiness(t,o,q){
  if(g.cash<q.fundingNeeded)return {code:'cash',message:'Kredit tidak cukup. Dibutuhkan '+money(Math.ceil(q.fundingNeeded))+' kredit. Kurangi jumlah botol atau pilih kemasan lain.'};
  if(q.missingMaterials.length)return {code:'material',message:'Bahan belum dimiliki: '+q.missingMaterials.map(name).join(', ')+'. Beli akses di Inventory.'};
  if(!q.canProduceNow)return {code:'invalid',message:'Produksi belum memenuhi syarat. Periksa kemasan dan bahan.'};
+ if(q.grossProfitIfSoldOut<0)return {code:'loss',message:'Rugi '+money(-q.grossProfitIfSoldOut)+' kredit meski semua terjual. Harga impas minimal '+money(Math.ceil(q.unitCost))+' kredit per botol.',ready:true};
  return {code:'ready',message:'Siap rilis. Harga dan jumlah botol akan dikunci.',ready:true};
 }
 function productionTrial(t){
  if(t){
-  const changed=data.draft.length&&JSON.stringify(t.formula)!==draftSignature();
+  const changed=data.draft.length&&draftSignature(t.formula)!==draftSignature();
   return '<details class="status ready"><summary>Formula siap produksi · '+esc(t.id)+' · '+esc(E.trialFeedback(G(),t).reaction)+
    '</summary><p>'+t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')+'</p></details>'+
    (changed?'<div class="status warning">Draft berbeda. Rilis akan memakai trial '+esc(t.id)+'. Draft baru tetap disimpan.</div>':'');
@@ -427,7 +427,7 @@ function production(){
 function releasePanel(t,o){
  let q;if(t)try{q=E.quoteProduction(t.formula,o,G());}catch{}
  const ready=releaseReadiness(t,o,q);
- return `<h3>Estimasi produksi</h3>${q?quoteMarkup(q):''}<div class="status ${ready.ready?'ready':'warning'}" role="status">${esc(ready.message)}</div>${ready.canWait||ready.code==='month'?waitButton(ready.canWait?1:weeksForSlot()):btn('Produksi & rilis','launch','','gold-key block',!ready.ready)}<p>Biaya bahan otomatis dihitung dari formula. Estimasi bukan jaminan penjualan.</p>`;
+ return `<h3>Estimasi produksi</h3>${q?quoteMarkup(q):''}<div class="status ${ready.code==='ready'?'ready':'warning'}" role="status">${esc(ready.message)}</div>${ready.canWait||ready.code==='month'?waitButton(ready.canWait?1:weeksForSlot()):btn(ready.code==='loss'?'Tetap rilis dengan rugi':'Produksi & rilis','launch','','gold-key block',!ready.ready)}<p>Biaya bahan otomatis dihitung dari formula. Estimasi bukan jaminan penjualan.</p>`;
 }
 const reviewerName=id=>INFLUENCERS.find(i=>i.id===id)?.name??pretty(id);
 const reviewScore=n=>num(n/10);
@@ -617,7 +617,7 @@ case 'trial':mutate(()=>{const state=blendReadiness();if(state.code!=='ready')th
 case 'copy':mutate(()=>{labPanel='';data.draft=structuredClone(G().trials.find(t=>t.id===id).formula);},'Formula disalin.');break;
 case 'choose':data.trialId=id;setNotice('');go('production');break;
 case 'buy':mutate(()=>E.buyMaterial(G(),id),cost=>name(id)+' kini dimiliki permanen · '+money(cost)+' kredit.');break;
-case 'launch':mutate(()=>{const t=selectedTrial();let q;if(t)try{q=currentQuote();}catch{}const ready=releaseReadiness(t,data.opts,q);if(!ready.ready)throw Error(ready.message);const p=E.launch(G(),t.id,data.opts);releaseReveal=p.id;catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;productionStep='design';data.opts=defaults();data.trialId=null;if(draftSignature()===JSON.stringify(t.formula))data.draft=[];practiceResult=null;data.tab='catalog';return p;},'');break;
+case 'launch':mutate(()=>{const t=selectedTrial();let q;if(t)try{q=currentQuote();}catch{}const ready=releaseReadiness(t,data.opts,q);if(!ready.ready)throw Error(ready.message);const p=E.launch(G(),t.id,data.opts);stopWait();releaseReveal=p.id;catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;productionStep='design';data.opts=defaults();data.trialId=null;if(draftSignature()===draftSignature(t.formula))data.draft=[];practiceResult=null;data.tab='catalog';return p;},'');break;
 case 'release-close':lastTick=null;releaseReveal=null;setNotice('');render();break;
 case 'research':mutate(()=>E.startResearch(G(),id),'Riset dimulai. Kemajuan dihitung setiap minggu.');break;
 case 'upgrade':mutate(()=>E.upgradeLab(G()),'Fasilitas berhasil ditingkatkan.');break;
@@ -634,7 +634,7 @@ case 'clock-toggle':{
  }else clock.paused=true;
  lastTick=null;setNotice('');render();save();break;
 }
-case 'clock-speed':{if(waiting){toggleWait();break;}const clock=clockSettings();clock.speed=clock.speed===4?1:clock.speed*2;lastTick=null;render();save();break;}
+case 'clock-speed':{if(waiting){stopWait();render();break;}const clock=clockSettings();clock.speed=clock.speed===4?1:clock.speed*2;lastTick=null;render();save();break;}
 
 }});
 try{render();save();}catch(e){

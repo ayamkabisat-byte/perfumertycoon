@@ -106,3 +106,11 @@ The Studio worktop keeps only the magnetic mixer. Studio and Racik share the fac
 ## v0.14.4 Illustrated rooms
 
 Home Industry retains the original scene. Artisan Studio, Commercial Workshop, Modern Laboratory and Advanced Atelier each use a dedicated 1536 × 2048 WebP from web/assets/rooms. Studio, Racik and the facility previews use the same artwork. In R&D, choose “Lihat semua ruangan” to preview all five rooms with your character and mixer. Use the arrow buttons or Left/Right keys. Close with × or Escape. The game clock pauses while the gallery is open. Previewing a locked room does not purchase it. Add ?room=studio, ?room=workshop, ?room=modern or ?room=advanced to the game URL to open the gallery directly.
+
+## v0.14.5 Gameplay fixes
+
+Market demand now rounds once per audience segment and distributes orders across the weighted catalog using a seeded cumulative offset. The existing weekly audience, price response and stock limits still apply. Past sales are kept. Future results can differ from 0.14.4.
+
+Racik and Produksi offer a temporary 4× wait for monthly release slots or a recoverable weekly capacity shortage. The clock stops editing time at the next opportunity, including early unlock through Manajemen Produksi. A permanently oversized batch requires a quantity change. A projected loss displays the minimum whole-credit price for the batch. Identical pending formulas reuse the existing trial in the interface.
+
+Production uses one scroll area for the batch form and quote. Catalog pages show up to six releases and preserve the open sales history by product when reviews arrive. The save key and facility artwork are unchanged.
