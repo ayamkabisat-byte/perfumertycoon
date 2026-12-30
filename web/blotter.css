@@ -1,0 +1,40 @@
+/* The pipette can reach above the glass without enlarging the button. */
+.atelier .bench-mixer,.atelier .bench-mixer .stirrer{overflow:visible}
+.expression{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nose-stage{
+ position:relative;overflow:hidden;isolation:isolate;border-radius:10px;
+ width:min(100%,47dvh,350px);aspect-ratio:627/448;margin:auto;
+ background:#ddbc81;box-shadow:0 0 0 1px #94673b
+}
+.nose-stage:before,.nose-stage:after{content:"";position:absolute;inset:0;z-index:-1}
+.nose-stage:before{
+ background:radial-gradient(ellipse at 42% 28%,#ffe7a933,#3923106b),var(--backdrop) center 39%/cover;
+ filter:var(--finish) blur(1px);transform:scale(1.02)
+}
+.nose-stage:after{top:86%;background:var(--backdrop) center 80%/100% auto;filter:var(--surface);border-top:2px solid #6e452c}
+.nose-art,.nose-art .gesture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nose-art .avatar-sprite{
+ position:absolute;width:100%;left:-8.6%;top:.9%;transform-origin:50% 44%;
+ clip-path:inset(0 0 39.2%);filter:drop-shadow(2px 4px 3px #3e291882)
+}
+.nose-stage .stirrer{
+ position:absolute;left:44.66%;top:58.93%;width:28.4%;margin:0;
+ background:none;border:none;border-radius:0
+}
+.nose-stage .nose-replay{
+ display:grid;place-items:center;position:absolute;right:7px;top:7px;
+ background:#24483ff2;color:#ffedbb;border:1px solid #f2cc81;box-shadow:0 2px 3px #3b221875;
+ border-radius:50%;height:44px;width:44px;min-height:44px;padding:0
+}
+.nose-caption{text-align:center;font:italic 700 1.05rem Georgia,serif;color:#24483f;margin:8px 0 10px}
+.nose-stage[data-motion="off"] .nose-replay{display:none}
+[data-mood="recoil"] .eye-blink{opacity:1}
+@keyframes inspect-mix{0%,100%{transform:none}50%{transform:translateY(1.6%) rotate(2deg)}}
+@keyframes consider{0%,62%{opacity:0}74%,100%{opacity:1}}
+@keyframes watch-glass{0%,20%,27%,65%,72%,100%{opacity:0}22%,25%,67%,70%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .atelier[data-motion="on"].mixing .avatar-sprite.awake{animation:inspect-mix 3.4s ease-in-out}
+ .atelier[data-motion="on"].mixing .expression{animation:consider 3.4s linear}
+ .atelier[data-motion="on"].mixing .eye-blink{animation:watch-glass 3.4s linear}
+}
+@media(prefers-reduced-motion:reduce){.nose-stage .nose-replay{display:none}}

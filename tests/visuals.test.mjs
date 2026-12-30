@@ -41,8 +41,8 @@ test('the stirrer uses formula proportions and handles quick replays, tiny doses
  for(const ref of markup.matchAll(/url\(#([^)]+)\)/g))assert.ok(ids.includes(ref[1]));
  const frames=[];
  let reduce=false;
- const parts=Object.fromEntries([...stirrer('demo',draft).matchAll(/data-part="(\w+)"/g)].map(([,part])=>[part,{dataset:{part},setAttribute(key,value){this[key]=value;}}]));
- const svg={isConnected:true,dataset:{fill:'1'},querySelectorAll:()=>Object.values(parts)};
+ const parts=Object.fromEntries([...stirrer('bench',draft).matchAll(/data-part="(\w+)"/g)].map(([,part])=>[part,{dataset:{part},setAttribute(key,value){this[key]=value;}}]));
+ const svg={isConnected:true,dataset:{fill:'1',color:solution(draft).color},querySelectorAll:()=>Object.values(parts)};
  t.after(()=>{delete globalThis.window;delete globalThis.requestAnimationFrame;});
  globalThis.window={matchMedia:()=>({matches:reduce})};
  globalThis.requestAnimationFrame=fn=>frames.push(fn);
@@ -53,9 +53,13 @@ test('the stirrer uses formula proportions and handles quick replays, tiny doses
  frames.shift()(now+1500);assert.equal(parts.lamp.fill,'#a2ff6c');
  assert.ok(parts.eddy.opacity>0);assert.notEqual(parts.fluid.d,surface(1).body);
  frames.shift()(now+4000);assert.equal(parts.eddy.opacity,0);assert.equal(parts.fluid.d,surface(1).body);
- moveMixer(svg,'pour',.25);
+ moveMixer(svg,'pour',.25,{id:'lavender',before:solution(draft.slice(0,1)).color});
  frames.shift()(performance.now()+30);assert.equal(parts.drop.opacity,1);
+ assert.ok(parts.pipette.opacity>0);assert.equal(parts.sample.fill,solution(draft.slice(1)).color);
+ assert.equal(parts.juice.fill,solution(draft.slice(0,1)).color);
+ frames.shift()(performance.now()+360);assert.ok(parts.ripple.opacity>0);assert.notEqual(parts.juice.fill,solution(draft).color);
  frames.shift()(performance.now()+600);assert.equal(parts.drop.opacity,0);assert.equal(parts.fluid.d,surface(1).body);
+ assert.equal(parts.pipette.opacity,0);assert.equal(parts.ripple.opacity,0);assert.equal(parts.juice.fill,solution(draft).color);
  reduce=true;moveMixer(svg);assert.equal(frames.length,0);
  assert.deepEqual(draft,original);
 });
