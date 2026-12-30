@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.18.0
+# Perfume Tycoon — v0.19.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -167,3 +167,9 @@ Panah dan Acak mengikuti filter. Semua membuka setiap pilihan. Ganti kelompok un
 Produksi → Desain → Lihat mesin memperagakan kemasan pilihan di lima tingkat fasilitas. Panah hanya mengubah mesin pratinjau. Tanpa formula, warna cairan memakai warna contoh. Pratinjau tidak membutuhkan trial atau kredit.
 
 Sesudah rilis berhasil, satu botol memperagakan proses untuk seluruh batch. Nama tetap dicetak jika tidak memakai label. Tahap pengemasan box hanya muncul untuk box kertas. Lewati ke review atau putar ulang dari layar review. Gerakan mengikuti pengaturan game dan perangkat. Waktu permainan berhenti selama pratinjau dan review. Animasi tidak memproses transaksi atau membatasi produksi.
+
+## v0.19.0 · ScentBuzz dan Live Bespoke
+
+Ketuk ponsel Buzz di Studio atau buka Pasar → ScentBuzz. Geser ilustrasi ke atas atau bawah untuk melihat hingga 24 kabar dari simulasi, termasuk review kreator, tren, dupe, comeback dan hasil siaran pribadi. Tombol panah tersedia. Notifikasi hanya di dalam game. Nama kreator, komentar dan penonton bersifat fiktif.
+
+Racik LIVE membuka satu pesanan pribadi per bulan permainan. Penuhi takaran Heart dan Base, hindari bahan yang tidak disukai pelanggan dan lengkapi hingga 20 ml. Pada 10 ml penonton memilih satu bahan Top opsional untuk bonus 15 kredit. Honor 80 kredit ditambah tip sesuai hasil. Angka ini untuk uji keseimbangan. Draf disimpan terpisah dan bisa dilanjutkan bulan berikutnya. Kuota pesanan mengikuti bulan saat dikirim. Tidak memakai trial, kuota rilis, atau persediaan. Tidak ada produk retail baru.
