@@ -21,6 +21,8 @@
 .sunlight i{position:absolute;aspect-ratio:1;background:#fffbe3;border-radius:50%;box-shadow:0 0 4px 1px rgb(var(--sun)/.8);opacity:.62}
 .office-scene[data-season]:after,.atelier[data-season] .counter:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgb(var(--sun)/.19),transparent 58%,rgb(var(--shade)/.15)),radial-gradient(ellipse 24% 26% at 50% 0%,#40231550,transparent)}
 .office-scene[data-season]:after{top:69%;height:16%}
+/* Allow room for the transparent atlas margin and a full breath behind the fixed desk. */
+.office-scene[data-season] .scene-character{bottom:27.5%;clip-path:inset(0 0 6.67%)}
 .near-foliage{z-index:2;transform:translate(calc(var(--pan-x)*8px),calc(var(--pan-y)*3px));transition:transform .38s ease-out;overflow:visible}
 .botanical{position:absolute;top:-4%;right:-2.5%;width:clamp(40px,16%,83px);transform:scaleX(-1);transform-origin:50% 0;filter:drop-shadow(2px 3px 2px #30160744)}
 .office-scene .botanical{top:8%;right:-5%;width:17%}
