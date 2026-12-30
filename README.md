@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.16.0
+# Perfume Tycoon — v0.17.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -149,3 +149,8 @@ Matikan gerakan melalui Studio → Pengaturan → Gerak ruangan & karakter. Pref
 - Test Blend gratis memperlihatkan perfumer mengaduk, mencelupkan kertas uji, mengibas dan mencium aroma. Tombol putar ulang tidak menghabiskan kredit atau trial.
 - Enam ekspresi berasal dari reaksi simulasi serta harmoni dan orisinalitas. Ekspresi tidak mengubah nilai racikan, harga atau peluang laku. Blend resmi tetap memakai biaya dan kuota trial yang berlaku.
 - Pengaturan gerak dan preferensi pengurangan gerak perangkat juga berlaku pada adegan uji. Hasil tersedia langsung, tanpa menunggu animasi.
+
+## v0.17.0 · Karakter modular
+Buka Karakter di Studio atau ketuk wajah perfumer di Racik. Pilih wajah dan nama, rambut, kemeja, apron, bingkai kacamata dan aksesori leher. Warna rambut, kemeja dan apron terpisah. Bingkai Asli mempertahankan kacamata bawaan Maya.
+
+Acak mengganti gaya tanpa mengganti wajah atau nama. Asli mengembalikan penampilan bawaan wajah terpilih. Simpan karakter menerapkan perubahan di semua ruangan, Karier dan Test Blend. Tutup atau Escape membatalkan pratinjau. Pilihan tersimpan di browser yang sama, gratis dan tidak memengaruhi simulasi. Karakter lama tetap memakai tampilan aslinya.

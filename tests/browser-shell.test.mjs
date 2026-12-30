@@ -13,7 +13,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
  const old={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,confirm:globalThis.confirm};
  Object.assign(globalThis,{document:{querySelector:sel=>sel==='#app'?app:null,getElementById:id=>inputs[id]?{value:inputs[id]}:null},window:{scrollTo(){},performance:{now:()=>now},setInterval:fn=>{tick=fn}},localStorage:{getItem:k=>state.get(k)??null,setItem:(k,v)=>state.set(k,v)},confirm:()=>true});
  try{
-  for(const file of ['app.mjs','ambience.mjs','career.mjs','illustrations.mjs','stirrer.mjs','blotter.mjs','rooms.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
+  for(const file of ['app.mjs','ambience.mjs','career.mjs','illustrations.mjs','stirrer.mjs','blotter.mjs','wardrobe.mjs','rooms.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
   await import(pathToFileURL(join(dir,'app.mjs')));
   const click=(action,extra={})=>handlers.click({target:{closest:()=>({dataset:{action,...extra},disabled:false})}});
   const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
@@ -27,6 +27,17 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('clock-toggle');document.hidden=true;advanceTime(12000);document.hidden=false;assert.equal(get().game.week,0);
   click('clock-speed');assert.equal(get().clock.speed,2);click('clock-speed');assert.equal(get().clock.speed,4);click('clock-speed');assert.equal(get().clock.speed,1);assert.match(html,/data-testid="cash">3\.500</);assert.doesNotMatch(html,/data-testid="cash">3\.500,/);
   click('avatar-open');advanceTime(12000);assert.equal(get().game.week,0);inputs['avatar-name']='Nose';click('avatar-preset',{index:'2'});click('avatar-save');assert.equal(get().avatar.name,'Nose');assert.equal(get().avatar.preset,2);assert.equal(get().game.cash,3500);
+  const beforeLook=get();click('avatar-open');click('avatar-tab',{key:'hair'});
+  click('avatar-option',{key:'hair',index:'1'});click('avatar-option',{key:'dye',index:'3'});
+  click('avatar-tab',{key:'apron'});click('avatar-option',{key:'fabric',index:'4'});
+  click('avatar-tab',{key:'glasses'});click('avatar-option',{key:'glasses',index:'2'});
+  assert.deepEqual(get(),beforeLook);assert.match(html,/class="look-art"/);
+  click('avatar-save');assert.deepEqual(get().game,beforeLook.game);
+  assert.equal(get().avatar.dye,3);assert.equal(get().avatar.hair,1);
+  assert.equal(get().avatar.fabric,4);assert.equal(get().avatar.glasses,2);
+  assert.match(html,/class="eye-frame"/);
+  const styled=get();click('avatar-open');click('avatar-shuffle');click('avatar-close');
+  click('nav',{tab:'office'});assert.deepEqual(get().avatar,styled.avatar);
   click('nav',{tab:'production'});advanceTime(12000);assert.equal(get().game.week,0);assert.match(html,/Pilih Botol/);assert.match(html,/30 pilihan/);assert.match(html,/Bebas pakai/);
   assert.match(html,/Botol 30, terkunci Level 5/);assert.doesNotMatch(html.split('<section class="batch-page"')[0],/50 ml|100 ml|Workshop|Bottle 50|Bottle 100/);
   assert.doesNotMatch(html.match(/<div class="pack-carousel".*?<div class="pack-arrows"/s)[0],/pcs/);assert.match(html,/Botol 02, terkunci Level 2/);assert.match(html,/Desain boleh dicoba sekarang/);assert.match(html,/Bot50.webp/);
@@ -34,7 +45,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('pack-tab',{kind:'caps'});assert.match(html,/15 pilihan/);assert.match(html,/Cap 02, terkunci Level 2/);click('pack-select',{kind:'caps',id:'metal'});assert.equal(get().opts.components.caps,'plastic');click('pack-select',{kind:'caps',id:'cap_03'});assert.equal(get().opts.components.caps,'cap_03');
   click('pack-tab',{kind:'labels'});assert.match(html,/6 pilihan/);click('pack-select',{kind:'labels',id:'none'});assert.equal(get().opts.components.labels,'none');assert.doesNotMatch(html,/art-sprite label-layer/);
   click('pack-tab',{kind:'sprayers'});assert.match(html,/layered-bottle uncapped/);assert.match(html,/Sprayer sementara/);assert.doesNotMatch(html,/art-sprite cap-layer/);click('pack-select',{kind:'sprayers',id:'fine'});assert.equal(get().opts.components.sprayers,'fine');click('pack-tab',{kind:'bottles'});assert.match(html,/art-sprite cap-layer/);click('nav',{tab:'lab'});
-  assert.match(html,/v0.16.0/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.17.0/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('formula-open');assert.match(html,/id="sheet-name">Formula · 0 ml/);click('sheet-close');
   handlers.touchstart({touches:[{clientX:190,clientY:120}],target:{closest:()=>true}});
   let handled=false;
@@ -56,7 +67,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('mixer-open');assert.match(html,/Mixer magnetik/);assert.match(html,/class="mixer-view"/);
   click('mixer-replay');advanceTime(12000);assert.deepEqual(get().game,beforePractice);
   click('sheet-close');click('practice');assert.match(html,/id="test-inside"/);assert.match(html,/Hasil Test Blend/);
-  assert.match(html,/class="nose-stage"/);assert.match(html,/data-pose="paper"/);assert.match(html,/class="expression"/);
+  assert.match(html,/class="nose-stage"/);assert.match(html,/class="nose-stage"[\s\S]*?class="eye-frame"/);assert.match(html,/data-pose="paper"/);assert.match(html,/class="expression"/);
   click('nose-replay');click('nose-replay');assert.deepEqual(get().game,beforePractice);
   click('sheet-close');click('nav',{tab:'lab'});assert.deepEqual(get().game,beforePractice);click('trial');assert.equal(get().game.trials.length,1);assert.match(html,/reaction-bubble/);assert.match(html,/Trial sudah digunakan \(1\/1\)/);assert.match(html,/Pilih untuk produksi/);click('trial');assert.equal(get().game.trials.length,1);
   click('choose',{id:'T1'});assert.match(html,/class="batch-page" hidden/);
@@ -84,7 +95,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('nav',{tab:'research'});click('research',{id:'olfactory_basics'});click('clock-speed');advanceTime(5800);assert.ok(get().game.progression.active);advanceTime(200);assert.equal(get().tab,'research');click('clock-speed');click('clock-speed');assert.ok(get().game.progression.completed.includes('olfactory_basics'));
   for(const tab of ['office','lab','shop','production','catalog','market','research']){click('nav',{tab});assert.equal(get().tab,tab);assert.ok(!html.includes('undefined ml'));assert.doesNotMatch(html,/Kapasitas|undefined RP|undefined kredit/);}
   const snapshot=get();await import(pathToFileURL(join(dir,'app.mjs')).href+'?reload');assert.deepEqual(get().game,snapshot.game);assert.deepEqual(get().avatar,snapshot.avatar);
-  const older={...snapshot,tab:'production',opts:{name:'Legacy design',quantity:10,price:30}};state.set('perfume-tycoon-v06',JSON.stringify(older));await import(pathToFileURL(join(dir,'app.mjs')).href+'?legacy');assert.match(html,/Pilih Botol/);assert.match(html,/Legacy design/);assert.equal(get().opts.quantity,30);assert.deepEqual(get().game,snapshot.game);assert.equal(get().opts.components.bottles,'basic50');
+  const older={...snapshot,avatar:{preset:3,name:'Old'},tab:'production',opts:{name:'Legacy design',quantity:10,price:30}};state.set('perfume-tycoon-v06',JSON.stringify(older));await import(pathToFileURL(join(dir,'app.mjs')).href+'?legacy');assert.match(html,/Pilih Botol/);assert.match(html,/Legacy design/);assert.equal(get().avatar.hair,3);assert.equal(get().avatar.name,'Old');assert.equal(get().opts.quantity,30);assert.deepEqual(get().game,snapshot.game);assert.equal(get().opts.components.bottles,'basic50');
   const E=await import(pathToFileURL(resolve('src/engine.mjs')));
   const migrated=structuredClone(snapshot);migrated.game.level=3;migrated.game.progression.xp=300;
   migrated.tab='production';migrated.opts.volume=100;migrated.opts.components.bottles='basic100';

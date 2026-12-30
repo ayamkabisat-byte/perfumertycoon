@@ -1,3 +1,4 @@
+import {categories as lookTabs,outfit,changeLook,dressingRoom,layers as outfitLayers,frames} from './wardrobe.mjs';
 import {careerPage,careerKey,crisis,jobHint,jobSheet} from './career.mjs';
 import {atmosphere,eyelids,studioMotion} from './ambience.mjs';
 import {roomArt} from './rooms.mjs';
@@ -16,8 +17,7 @@ const componentNames={plastic:'Plastic',metal:'Metal',none:'Tanpa',paper:'Paper'
 const categories={bottles:'Botol',caps:'Cap',labels:'Label',sprayers:'Sprayer',boxes:'Box'};
 const layers={top:'Top notes',heart:'Heart notes',base:'Base notes'};
 const defaults=()=>({name:'',volume:RULES.releaseSizes[0],quantity:RULES.minimumLaunchBottles,price:28,components:{bottles:'basic50',caps:'plastic',labels:'paper',sprayers:'basic',boxes:'none'}});
-const AVATARS=['Ari','Nara','Rafi','Maya'];
-const avatarDefault=()=>({preset:0,name:'Perfumer'});
+const avatarDefault=()=>outfit();
 const fresh=()=>({avatar:avatarDefault(),game:E.createGame(Math.floor(Math.random()*2**32)),brand:'My Perfume House',draft:[],opts:defaults(),trialId:null,report:null,tab:'office'});
 let data=fresh(),storageOK=true,notice='',error=false,activeLayer='top',avatarOpen=false,ingredientStep=1000,trayPage=0,trayFamily="all",showLocked=false,practiceResult=null,releaseReveal=null,activePack='bottles';
 let lastSave=null,saveLock='',conflict=false;
@@ -44,8 +44,7 @@ for(const key of ['quantity','price'])if(!Number.isFinite(data.opts[key]))data.o
 // Migrate only the editable quantity. Already launched stock stays untouched.
 if(data.opts.quantity<RULES.minimumLaunchBottles)data.opts.quantity=RULES.minimumLaunchBottles;
 data.brand=typeof data.brand==='string'?data.brand:'My Perfume House';
-data.avatar={...avatarDefault(),...(data.avatar??{})};
-if(!Number.isInteger(data.avatar.preset)||data.avatar.preset<0||data.avatar.preset>=AVATARS.length)data.avatar.preset=0;
+data.avatar=outfit(data.avatar);
 const G=()=>data.game;
 E.jobBoard(G());
 if(data.tab==='commission'&&!G().jobs.active)data.tab='jobs';
@@ -226,14 +225,14 @@ function report(){
  const selling=r.results.filter(x=>x.sold>0||x.stock>0);
  return `<section class="card"><div class="between"><h3>Penjualan minggu ini</h3>${pill(r.calendar.month?'Bulan '+r.calendar.month+' · M'+r.calendar.weekOfMonth:r.calendar.season+' '+r.calendar.weekOfSeason)}</div><div class="metrics">${metric('Terjual',num(r.results.reduce((n,p)=>n+p.sold,0))+' botol')}${metric('Omzet',money(r.results.reduce((n,p)=>n+p.revenue,0)))}</div>${selling.length?`<table class="table"><thead><tr><th>Produk</th><th>Terjual</th><th>Sisa stok</th><th>Omzet</th></tr></thead><tbody>${selling.map(x=>`<tr><td>${esc(G().products.find(p=>p.id===x.productId)?.name??x.productId)}</td><td>${x.sold}</td><td>${x.stock}</td><td>${money(x.revenue)}</td></tr>`).join('')}</tbody></table>`:'<p>Tidak ada batch yang tersedia untuk dijual minggu ini.</p>'}${r.event?eventText(r.event):''}${r.research?`<p>Riset selesai: ${esc(pretty(r.research.id))}.</p>`:''}${r.jobs?.royalties?'<p>Royalti minggu ini +'+money(r.jobs.royalties)+' kredit.</p>':''}${r.upkeep.cashPaid?`<p>Biaya fasilitas dibayar: ${money(r.upkeep.cashPaid)} kredit.</p>`:''}</section>`;
 }
-function avatarSprite(index=data.avatar.preset,extra='',mood=''){
- const col=index%2,row=Math.floor(index/2);
- return `<span class="avatar-sprite ${extra}" style="--avatar-x:${col*100}%;--avatar-y:${row*100}%" aria-hidden="true">${extra==='awake'?eyelids(index):''}${mood?expression(index,mood):''}</span>`;
+function avatarSprite(look=data.avatar,extra='',mood=''){
+ const index=look.preset,col=index%2,row=Math.floor(index/2),art=outfitLayers(look);
+ return `<span class="avatar-sprite ${extra}" ${art?'data-tailored':''} style="--avatar-x:${col*100}%;--avatar-y:${row*100}%" aria-hidden="true">${art}${extra==='awake'?eyelids(index):''}${mood?expression(index,mood):''}${frames(look)}</span>`;
 }
 const families={citrus:'#d9b657',aromatic:'#789e72',floral:'#bd8fa2',tea:'#8caa75',woody:'#ad8052',gourmand:'#b6754f',musk:'#bbb9aa',amber:'#c28a44',aquatic:'#78aeb3',leather:'#866850',animalic:'#a68969',earthy:'#87936c'};
 const typeLabels={natural:'Natural',accord:'Accord',molecule:'Molecule'};
 
-let labPanel='',productionStep='design',savedAvatar;
+let labPanel='',productionStep='design',draftLook,lookTab='preset';
 const layerTotal=layer=>desk().draft.filter(x=>x.layer===layer).reduce((sum,x)=>sum+x.ul,0);
 const shortNames={clary_sage:'Clary Sage',ambergris_molecule:'Ambergris',labdanum_resinoid:'Labdanum',osmanthus_absolute:'Osmanthus Abs.',ambrette_absolute:'Ambrette',tonka_absolute:'Tonka Bean',methyl_dihydrojasmonate:'Methyl DHJ',woody_amber_molecule:'Woody Amber'};
 function ingredientTray(available,total,state){
@@ -318,15 +317,32 @@ function studioScene(lab){
  ${roomArt(lab.id)}${atmosphere()}
  <div class="scene-top">${careerKey(G())}${btn('Karakter','avatar-open','aria-label="Kustomisasi karakter"','character-key small')}</div>
  <div class="scene-hotspots left">${btn('Bahan','nav','data-tab="shop"','scene-key')}${btn('Pasar','nav','data-tab="market"','scene-key')}</div><div class="scene-hotspots right">${btn('Produksi','nav','data-tab="production"','scene-key')}${btn('Katalog','nav','data-tab="catalog"','scene-key')}</div>
- <div class="scene-character">${avatarSprite(data.avatar.preset,'awake')}<span class="character-name">${esc(data.avatar.name)}</span></div>
+ <div class="scene-character">${avatarSprite(data.avatar,'awake')}<span class="character-name">${esc(data.avatar.name)}</span></div>
 
  <div class="bench-items" aria-hidden="true">${stirrer("studio",desk().draft)}</div>
  <div class="bench-bottom office-bench">${btn('Mulai meracik','nav','data-tab="lab"','gold-key')}${btn('R&D','nav','data-tab="research"','scene-key')}</div>
  </div>`;
 }
 function avatarModal(){
- if(!avatarOpen)return '';
- return `<div class="avatar-backdrop"><section class="avatar-modal" role="dialog" aria-modal="true" aria-label="Kustomisasi karakter"><div class="between"><h2>Karakter</h2>${btn('×','avatar-close','aria-label="Tutup kustomisasi karakter"','ghost small')}</div><div class="avatar-preview">${avatarSprite(data.avatar.preset,'avatar-large')}</div><label>Nama perfumer<input id="avatar-name" maxlength="24" value="${esc(data.avatar.name)}"></label><div class="avatar-choices">${AVATARS.map((label,i)=>`<button type="button" class="avatar-choice ${i===data.avatar.preset?'selected':''}" data-action="avatar-preset" data-index="${i}" aria-pressed="${i===data.avatar.preset}">${avatarSprite(i)}<b>${label}</b></button>`).join('')}</div><p>Kosmetik saja, tidak mengubah kualitas parfum.</p>${btn('Simpan karakter','avatar-save','','gold-key block')}</section></div>`;
+ return avatarOpen?dressingRoom(draftLook,lookTab,esc(draftLook.name),avatarSprite):'';
+}
+function updateLook(action,button){
+ if(!avatarOpen)return;
+ const name=input('avatar-name');
+ if(name!==undefined)draftLook.name=name;
+ const {key}=button.dataset;
+ if(action==='avatar-tab'){
+  if(!Object.hasOwn(lookTabs,key))return;
+  lookTab=key;
+ }else draftLook=changeLook(draftLook,action,button.dataset,lookTab);
+ const previous=app.querySelector('.dressing'),scroll=previous?.scrollTop??0;
+ if(!previous){render();return;}
+ const controls=Array.from(previous.querySelectorAll('button'));
+ const ordinal=controls.indexOf(button);
+ previous.parentElement.outerHTML=avatarModal();
+ const modal=app.querySelector('.dressing');
+ modal.scrollTop=scroll;
+ modal.querySelectorAll('button')[ordinal]?.focus({preventScroll:true});
 }
 function office(){const v=E.financeView(G()),p=E.progressionView(G()),c=E.career(G());
 return `<section class="studio"><div class="studio-header"><div><h2>${esc(p.lab.name)}</h2><p>${esc(data.brand)}</p></div>${pill('Level '+p.level)}</div>
@@ -340,7 +356,7 @@ ${report()}
 <details class="card drawer"><summary>Pengaturan</summary><button class="secondary motion-key" data-action="motion-toggle" aria-pressed="${data.motion!==false}">Gerak ruangan & karakter <b>${data.motion===false?'Nonaktif':'Aktif'}</b></button><div class="inline"><label>Nama brand<input id="brand" maxlength="50" value="${esc(data.brand)}"></label>${btn('Simpan','brand','','secondary')}</div><p class="save-note">${storageOK?'Progres tersimpan otomatis di browser ini.':'Penyimpanan lokal tidak tersedia; jangan tutup tab.'}</p>${btn('Mulai game baru','reset','','danger small')}</details>`;}
 function tasting(room,mood){
  const index=data.avatar.preset,draft=desk().draft;
- return testScene({index,room,mood,portrait:avatarSprite(index,'awake',mood),color:solution(draft).color,
+ return testScene({index,room,mood,portrait:avatarSprite(data.avatar,'awake',mood),color:solution(draft).color,
   mixer:stirrer('test',draft),motion:data.motion!==false});
 }
 function playTest(){
@@ -358,7 +374,7 @@ function lab(){
  return `<section class="workbench" aria-label="Laboratory">
  <div class="atelier" data-room="${room}" data-mood="${mood}" aria-label="Laboratorium parfum tampak depan">
  ${roomArt(room)}${atmosphere()}
- <div class="perfumer">${avatarSprite(data.avatar.preset,'awake',mood)}<button type="button" class="face-key" data-action="avatar-open" aria-label="Kustomisasi karakter"></button></div>
+ <div class="perfumer">${avatarSprite(data.avatar,'awake',mood)}<button type="button" class="face-key" data-action="avatar-open" aria-label="Kustomisasi karakter"></button></div>
  <div class="counter" aria-hidden="true"></div>
  <button type="button" class="bench-mixer" data-action="mixer-open" aria-label="Perbesar mixer magnetik" title="Lihat mixer magnetik">${stirrer('bench',desk().draft)}</button>
  <button class="ledger formula-key" data-action="formula-open" aria-label="Formula ${num(total/1000)} / 20 ml, edit komposisi"><span>Formula ✎</span><b>${num(total/1000)} / 20 ml</b><i style="--ratio:${total/200}%"></i></button>
@@ -500,7 +516,7 @@ function previewRoom(index){
   dialog.innerHTML=`<header><div aria-live="polite"><small></small><h2></h2></div>
    <button type="button" aria-label="Tutup pratinjau" autofocus>×</button></header>
    <div class="front-scene office-scene">
-    ${atmosphere()}<div class="scene-character">${avatarSprite(data.avatar.preset,'awake')}</div>
+    ${atmosphere()}<div class="scene-character">${avatarSprite(data.avatar,'awake')}</div>
     <div class="bench-items" aria-hidden="true">${stirrer('gallery',desk().draft)}</div>
    </div>
    <footer><button type="button" aria-label="Ruangan sebelumnya">‹</button>
@@ -546,7 +562,7 @@ function render({resetScroll=false,anchor=null}={}){
  const openByKey=new Map(Array.from(oldDetails).filter(d=>d.dataset.keep).map(d=>[d.dataset.keep,d.open]));
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s);
- app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.16.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
+ app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.17.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['office','jobs','commission'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}"><div id="storage-warning" role="alert" class="status warning" ${storageOK?'hidden':''}>${storageOK?'':esc(saveLock||'Autosave gagal. Jangan tutup tab ini.')}</div>${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
@@ -652,10 +668,17 @@ case 'fill-size':{
  break;
 }
 case 'pack-select':mutate(()=>{const kind=b.dataset.kind;if(!Object.hasOwn(packTabs,kind)||!E.packagingAccess(G(),kind,id))throw Error('Kemasan belum terbuka.');data.opts.components[kind]=id;},'');break;
-case 'avatar-open':savedAvatar={...data.avatar};avatarOpen=true;setNotice('');render();break;
-case 'avatar-close':if(savedAvatar)data.avatar=savedAvatar;avatarOpen=false;render();break;
-case 'avatar-preset':{const idx=Number(b.dataset.index),draftName=input('avatar-name');if(Number.isInteger(idx)&&idx>=0&&idx<AVATARS.length){data.avatar.preset=idx;if(draftName!==undefined)data.avatar.name=draftName;render();}break;}
-case 'avatar-save':mutate(()=>{data.avatar.name=(input('avatar-name')??'').trim().slice(0,24)||'Perfumer';avatarOpen=false;},'Karakter disimpan.');break;
+case 'avatar-open':draftLook={...data.avatar};lookTab='preset';avatarOpen=true;setNotice('');render();break;
+case 'avatar-close':
+ draftLook=null;avatarOpen=false;render();app.querySelector('[data-action="avatar-open"]')?.focus({preventScroll:true});break;
+case 'avatar-tab':case 'avatar-cycle':case 'avatar-option':case 'avatar-reset':case 'avatar-shuffle':case 'avatar-preset':
+ updateLook(action,b);break;
+case 'avatar-save':
+ if(avatarOpen)mutate(()=>{
+  draftLook.name=(input('avatar-name')??draftLook.name).trim().slice(0,24)||'Perfumer';
+  data.avatar=outfit(draftLook);avatarOpen=false;draftLook=null;
+ },'Karakter disimpan.');
+ app.querySelector('[data-action="avatar-open"]')?.focus({preventScroll:true});break;
 case 'motion-toggle':mutate(()=>{data.motion=data.motion===false;},'');break;
 case 'dismiss':setNotice('');render();break;
 case 'brand':mutate(()=>{const val=input('brand').trim();if(!val)throw Error('Nama brand tidak boleh kosong.');data.brand=val;},'Nama brand disimpan.');break;
