@@ -45,7 +45,7 @@
 .pb-card small{font:700 clamp(.65rem,3.2cqw,.92rem) system-ui;color:#9e482b}
 .pb-card .sketch{width:94%;min-height:0;max-height:58%;flex:1}
 .pb-card strong{font-size:clamp(.77rem,4.3cqw,1.25rem);line-height:1.05}
-.pb-pad{height:min(90cqh,65cqw);padding:4px 11% 4px 6%;transform:rotate(3deg);background:linear-gradient(90deg,transparent 4%,#b5604766 4% 4.7%,transparent 4.7%),repeating-linear-gradient(#fcf1cf 0 1.22em,#bdc7b6 1.22em 1.29em);font-size:clamp(.74rem,min(4cqw,10cqh),1.16rem);outline:1px solid #ac864b}
+.pb-pad{height:min(90cqh,65cqw);padding:4px 11% 4px 6%;transform:rotate(3deg);background:linear-gradient(90deg,transparent 4%,#b5604766 4% 4.7%,transparent 4.7%),repeating-linear-gradient(#fcf1cf 0 1.17em,#c4c9b9 1.22em 1.28em,#fcf1cf 1.33em);font-size:clamp(.74rem,min(4cqw,10cqh),1.16rem);outline:1px solid #ac864b}
 .pb-pad:before{position:absolute;content:'';inset:-2px auto auto 7%;width:80%;height:8px;background:radial-gradient(ellipse at center,#6a4c2e 2px,transparent 3px) 0 0/14px 8px}
 .pb-pad b,.pb-pad strong{font-style:italic;font-size:1.18em;color:#214b42}
 .pb-pad strong{border-bottom:2px solid #a34e32;transform:rotate(-3deg)}
@@ -66,3 +66,29 @@
 }
 @keyframes pb-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
+.pb-card em{display:none}
+@media(min-width:650px) and (min-height:690px){
+ .pb-board{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:23px;padding:15px 9%}
+ .pb-board .pb-card{transform:rotate(-3deg);height:auto;padding:13px 14px;gap:4px}
+ .pb-card .sketch{flex:none;height:clamp(52px,13cqh,105px)}
+ .pb-card strong{font-size:1.14rem}
+ .pb-card em{display:block;font:italic clamp(.85rem,2.45cqh,1.05rem)/1.28 Georgia,serif;margin-top:4px}
+ .pb-board .pb-pad{height:clamp(150px,32cqh,250px);min-height:0;padding:10px 9%;gap:6px;transform:rotate(2deg)}
+ .pb-lines{gap:4px}
+}
+@media(max-width:420px){
+ .pb-letter{padding:8px;grid-template-columns:21% 1fr 9px;gap:7px}
+ .pb-letter strong{font-size:1.01rem}
+ .pb-letter em{font-size:.7rem}
+ .pb-box{gap:8px}
+ .pb-reply{gap:8px;padding:12px}
+ .pb-reply .sketch{width:90px}
+ .pb-box header{padding:5px 9px}
+ .pb-box header button{font-size:.76rem;padding:5px 8px}
+}
+@media(max-height:720px){
+ .shell:is([data-page="letters"],[data-page="reply"]) .topstats,.shell:is([data-page="letters"],[data-page="reply"]) .brandline small{display:none}
+ .shell:is([data-page="letters"],[data-page="reply"]) .top{padding:4px 11px}
+ .pb-request .pb-continue{position:sticky;bottom:0;box-shadow:0 5px 0 #fff3d6}
+ .pb-request:has([data-action="private-send"]) .pb-continue{position:static}
+}

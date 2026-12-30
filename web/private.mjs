@@ -58,12 +58,12 @@ export function privateHint(s,o,layer){
  const ids=suggest(o,layer).filter(id=>s.materialCollection.includes(id));
  return ids.length&&r.refs.length?layerName[layer]+' · '+sep(ids):'Sisa '+ml(20-r.total)+' ml · Bebas berkreasi';
 }
-export function deskView(s,o,motion){
+export function deskView(o,motion){
  const entries=o.draft,total=entries.reduce((n,x)=>n+x.ul,0)/1000;
  const lines=entries.slice(-3);
  return `<section class="pb-board" aria-label="Meja Private Bespoke" data-motion="${motion}">
  <button data-action="trial-review" class="pb-card" aria-label="Baca surat dari ${o.house}">
- <small>${o.house} · Surat</small>${sketch(o)}<strong>${o.title}</strong></button>
+ <small>${o.house} · Surat</small>${sketch(o)}<strong>${o.title}</strong><em>“${o.story}”</em></button>
  <button class="pb-pad" data-action="formula-open" aria-label="Formula ${ml(total)} / 20 ml, edit komposisi">
  <b>Formula <i>✎</i></b>
  <span class="pb-lines">${entries.length?lines.map(x=>`<span><i>${name(x.id)}</i> ${ml(x.ul/1000)} ml</span>`).join(''):'<i>Top → Heart → Base</i><i>Ide awal…</i>'}</span>
@@ -76,13 +76,13 @@ export function requestSheet(s,o){
  return `<article class="pb-request">${letterView(o)}
  <h4>Catatan perfumer</h4>
  ${r.refs.map(ref=>`<div class="pb-goal"><strong>${ref.ok?'✓ ':''}${ref.name} · ${ref.match===null?'min. '+ref.min+'%':ref.match+'% / min. '+ref.min+'%'}</strong>
- <span>${sep(ref.ids)}</span></div>`).join('')}
+ <span>${ref.ids.map(name).join(' → ')}</span></div>`).join('')}
  ${r.refs.length?'<p>Kemiripan dinilai saat 20 ml dari profil aroma, pembuka, dan aroma akhir.'+(r.refs.length===2?' Seimbangkan keduanya untuk nilai lebih tinggi.':'')+'</p>':''}
  ${r.checks.map(t=>`<div class="pb-goal"><strong>${t.ok?'✓ ':''}${layerName[t.layer]} · ${t.label}</strong><b>${ml(t.ml)} / ${t.min}–${t.max} ml</b>
  ${t.ids.length>1?'<span>'+sep(t.ids.filter(id=>s.materialCollection.includes(id)))+'</span>':''}</div>`).join('')}
- ${r.checks.some(t=>t.ids.length>1)?'<p>Pilih satu bahan per kelompok atau padukan beberapa. Takarannya dijumlahkan.</p>':''}
+ ${r.checks.some(t=>t.ids.length>1)?'<p>Boleh padukan bahan dalam satu kelompok. Takarannya dijumlahkan.</p>':''}
  <strong>${ml(r.total)}/20 ml · Honor ${o.fee} kredit${r.ready?' + tip '+r.tip:' + tip'}</strong>
- ${r.ready?`<button class="gold-key" data-action="private-send">Kirim ke ${o.house} · +${r.amount} kredit</button>`:r.total===20?`<p class="pb-warning">${privateHint(s,o,'top')}</p>`:'<p>Lengkapi sisanya dengan bahan pilihanmu.</p>'}
- <button data-action="sheet-close">${r.total?'Kembali meracik':'Mulai meracik'}</button>
+ ${r.ready?`<button class="gold-key" data-action="private-send">Kirim ke ${o.house} · +${r.amount} kredit</button>`:r.total===20?`<p class="pb-warning">${privateHint(s,o,'top')}</p>`:'<p>Lengkapi hingga 20 ml dengan bahan pilihanmu.</p>'}
+ <button data-action="sheet-close" class="pb-continue">${r.total?'Kembali meracik':'Mulai meracik'}</button>
  <button class="secondary" data-action="nav" data-tab="letters">Kembali ke surat</button></article>`;
 }

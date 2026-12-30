@@ -288,7 +288,7 @@ function ingredientTray(available,total,state){
  <div class="ingredient-grid">${pool.slice(trayPage*6,trayPage*6+6).map(tile).join('')||'<p class="tray-empty">Belum ada bahan dalam family ini. Pilih Semua aroma atau tampilkan semua bahan.</p>'}</div>
  <div class="dose" role="group" aria-label="Jumlah bahan per ketukan"><b>Takaran</b>${[500,1000,2000,5000].map(ul=>btn(num(ul/1000)+' ml','ingredient-step',`data-ul="${ul}" aria-pressed="${ingredientStep===ul}"`)).join('')}</div>
  <div class="mix-hint" role="status">${esc(hint)}</div>
- <div class="blend-actions">${client()?(personal()?btn('Surat','nav','data-tab="letters"','secondary'):live()?btn('ScentBuzz','buzz-open','','secondary'):btn('Karier','nav','data-tab="jobs"','secondary'))+btn(total===20000?'Cek & kirim':personal()?'Baca surat':'Lihat brief','trial-review','','gold-key'):state.code==='month'?waitButton(weeksForSlot()):btn('Test Blend','practice','aria-label="Uji formula tanpa biaya"','secondary',!canPractice())}${blendButton(state,'gold-key')}</div>
+ <div class="blend-actions">${client()?(personal()?btn('Kotak surat','nav','data-tab="letters"','secondary'):live()?btn('ScentBuzz','buzz-open','','secondary'):btn('Karier','nav','data-tab="jobs"','secondary'))+btn(total===20000?'Cek & kirim':personal()?'Petunjuk':'Lihat brief','trial-review','','gold-key'):state.code==='month'?waitButton(weeksForSlot()):btn('Test Blend','practice','aria-label="Uji formula tanpa biaya"','secondary',!canPractice())}${blendButton(state,'gold-key')}</div>
  </section>`;
 }
 function formulaTray(state,total){
@@ -392,7 +392,7 @@ function lab(){
  const mood=practice?.mood??(same?impression(feedback,same.profile):'');
  const focus=labPanel==='formula',zoom=labPanel==='mixer';
  return `<section class="workbench" aria-label="Laboratory">
- ${personal()?deskView(G(),personal(),data.motion!==false):`<div class="atelier" data-room="${room}" data-mood="${mood}" aria-label="Laboratorium parfum tampak depan">
+ ${personal()?deskView(personal(),data.motion!==false):`<div class="atelier" data-room="${room}" data-mood="${mood}" aria-label="Laboratorium parfum tampak depan">
  ${roomArt(room)}${atmosphere()}
  <div class="perfumer">${avatarSprite(data.avatar,'awake',mood)}<button type="button" class="face-key" data-action="avatar-open" aria-label="Kustomisasi karakter"></button></div>
  <div class="counter" aria-hidden="true"></div>${live()?liveTiles(G(),live()):''}
