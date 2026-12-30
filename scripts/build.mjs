@@ -6,7 +6,7 @@ await rm(dist,{recursive:true,force:true});
 await mkdir(new URL('src/',dist),{recursive:true});
 await cp(new URL('web/',root),dist,{recursive:true});
 await installRooms(dist);
-for(const file of ['engine','bespoke','commissions','config','materials','scoring','market','market-config','progression','progression-config','economy','economy-config','packaging-art'])await copyFile(new URL('src/'+file+'.mjs',root),new URL('src/'+file+'.mjs',dist));
+for(const file of ['engine','private','bespoke','commissions','config','materials','scoring','market','market-config','progression','progression-config','economy','economy-config','packaging-art'])await copyFile(new URL('src/'+file+'.mjs',root),new URL('src/'+file+'.mjs',dist));
 // Export the same registered SVG for reviewing the device outside the game.
 const {stirrer}=await import(new URL('stirrer.mjs',dist));
 const preview=stirrer('preview',[{id:'lemon',ul:18000}],true)

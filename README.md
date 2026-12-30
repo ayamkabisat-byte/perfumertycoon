@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.19.0
+# Perfume Tycoon — v0.20.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -173,3 +173,9 @@ Sesudah rilis berhasil, satu botol memperagakan proses untuk seluruh batch. Nama
 Ketuk ponsel Buzz di Studio atau buka Pasar → ScentBuzz. Geser ilustrasi ke atas atau bawah untuk melihat hingga 24 kabar dari simulasi, termasuk review kreator, tren, dupe, comeback dan hasil siaran pribadi. Tombol panah tersedia. Notifikasi hanya di dalam game. Nama kreator, komentar dan penonton bersifat fiktif.
 
 Racik LIVE membuka satu pesanan pribadi per bulan permainan. Penuhi takaran Heart dan Base, hindari bahan yang tidak disukai pelanggan dan lengkapi hingga 20 ml. Pada 10 ml penonton memilih satu bahan Top opsional untuk bonus 15 kredit. Honor 80 kredit ditambah tip sesuai hasil. Angka ini untuk uji keseimbangan. Draf disimpan terpisah dan bisa dilanjutkan bulan berikutnya. Kuota pesanan mengikuti bulan saat dikirim. Tidak memakai trial, kuota rilis, atau persediaan. Tidak ada produk retail baru.
+
+## v0.20.0 · Private Bespoke
+
+Studio → amplop Private. Empat surat per bulan permainan, dengan 12 cerita yang bergiliran selama tiga bulan. Satu pesanan per jenis dapat dibayar setiap bulan. Surat dengan draf yang belum kosong ikut ke bulan berikutnya. Ketuk kartu gambar untuk membaca surat atau buku formula untuk mengurangi dan menghapus takaran. Setiap pesanan memakai draf 20 ml terpisah. Klien menanggung bahan. Tidak ada stok, trial, siaran, perubahan kuota rilis, atau berita publik.
+
+Cerita aroma menerima alternatif dan kombinasi bahan dalam tiap kelompok. Pilihan note memakai bahan spesifik. Parfum + twist menilai kemiripan aroma dengan satu referensi fiktif (minimal 52%) serta sentuhan baru. Dua parfum memeriksa masing-masing referensi (minimal 38%) dan memberi nilai lebih untuk keseimbangan. Kemiripan dihitung dari profil aroma keseluruhan, pembuka, dan aroma akhir. Honor awal 85–125 kredit dengan tip 5–25. Semua angka adalah parameter permainan.
