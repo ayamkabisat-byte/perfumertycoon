@@ -18,7 +18,7 @@
  clip-path:inset(0 0 39.2%);filter:drop-shadow(2px 4px 3px #3e291882)
 }
 .nose-stage .stirrer{
- position:absolute;left:44.66%;top:58.93%;width:28.4%;margin:0;
+ position:absolute;left:51.36%;top:58.93%;width:28.4%;margin:0;
  background:none;border:none;border-radius:0
 }
 .nose-stage .nose-replay{
@@ -38,3 +38,9 @@
  .atelier[data-motion="on"].mixing .eye-blink{animation:watch-glass 3.4s linear}
 }
 @media(prefers-reduced-motion:reduce){.nose-stage .nose-replay{display:none}}
+/* Keep the character button centered on the face, clear of the glass. */
+.atelier .face-key{
+ position:absolute;top:2%;left:25%;width:50%;height:43%;min-height:44px;
+ background:transparent;padding:0;border:0;box-shadow:none
+}
+.atelier .face-key:focus-visible{outline:3px solid #fff0a8;outline-offset:1px}

@@ -99,7 +99,7 @@ export function moveMixer(svg,mode='mix',from=0,dose=null){
  if(media?.matches)return;
  const level=Number(svg.dataset.fill);
  if(!level)return;
- const pouring=mode==='pour',duration=pouring?590:mode==='test'?1300:3400;
+ const pouring=mode==='pour',duration=pouring?760:mode==='test'?1300:3400;
  const target=svg.dataset.color?.match(/\d+/g)?.map(Number);
  const sample=dose?ingredientTint(dose.id):target;
  const prior=dose?.before.match(/\d+/g)?.map(Number)??target;

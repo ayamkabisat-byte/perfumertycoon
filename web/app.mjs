@@ -358,7 +358,7 @@ function lab(){
  return `<section class="workbench" aria-label="Laboratory">
  <div class="atelier" data-room="${room}" data-mood="${mood}" aria-label="Laboratorium parfum tampak depan">
  ${roomArt(room)}${atmosphere()}
- <button type="button" class="perfumer" data-action="avatar-open" aria-label="Kustomisasi karakter">${avatarSprite(data.avatar.preset,'awake',mood)}</button>
+ <div class="perfumer">${avatarSprite(data.avatar.preset,'awake',mood)}<button type="button" class="face-key" data-action="avatar-open" aria-label="Kustomisasi karakter"></button></div>
  <div class="counter" aria-hidden="true"></div>
  <button type="button" class="bench-mixer" data-action="mixer-open" aria-label="Perbesar mixer magnetik" title="Lihat mixer magnetik">${stirrer('bench',desk().draft)}</button>
  <button class="ledger formula-key" data-action="formula-open" aria-label="Formula ${num(total/1000)} / 20 ml, edit komposisi"><span>Formula ✎</span><b>${num(total/1000)} / 20 ml</b><i style="--ratio:${total/200}%"></i></button>

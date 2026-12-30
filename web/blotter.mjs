@@ -29,7 +29,7 @@ export function expression(index,mood){
  const happy=mood==='smile'||mood==='delight',tense=mood==='recoil'||mood==='puzzled';
  const lips=happy?'M-23-3Q-3 5 23-3Q2 23-23-3Z':mood==='curious'?'M-7 2a7 8 0 1 0 14 0a7 8 0 1 0-14 0':tense?'M-17 6Q-5-6 15 2':'M-12 3Q-3 2 11-1';
  return `<svg class="expression" viewBox="0 0 627 627" aria-hidden="true" stroke-linecap="round">
- <g transform="translate(315 ${mouth}) scale(${index===2?.76:1})">
+ <g transform="translate(315 ${mouth}) scale(${index===2 ? .76 : 1})">
  <ellipse rx="${index===2?32:30}" ry="${index===2?7:10}" fill="${skin}"/>
  <path d="${lips}" stroke="#562719" stroke-width="3.2" fill="${happy||mood==='curious'?'#8b3c30':'none'}"/>
  ${happy?'<path d="M-14 0Q0 3 15 0Q0 9-14 0" fill="#fffadc"/>':''}</g>
@@ -39,10 +39,11 @@ export function expression(index,mood){
 }
 
 // Grip point, paper angle and time in milliseconds. The tip enters the glass
-// at (369, 310) only after the stir bar has stopped.
+// at (411, 311) only after the stir bar has stopped.
 const poses=[
- [0,191,276,-12],[940,191,276,-12],[1330,306,153,60],
- [1610,306,202,60],[1760,306,202,60],[2040,306,151,60],
+ [0,191,276,-12],[940,191,276,-12],[1160,302,212,14],[1330,348,153,60],
+ [1610,348,202,60],[1760,348,202,60],[2040,348,151,60],
+ [2180,301,213,13],
  [2340,184,237,4],[2470,175,235,-17],[2620,177,233,6],
  [2770,169,230,-16],[2900,165,234,-4],[3210,143,224,-19],
  [3920,143,224,-19],[4370,179,279,-12]
@@ -58,8 +59,11 @@ export function gesture(ms,index){
   wet:t>=1570,reveal:Math.max(0,Math.min(1,(t-3920)/280))};
 }
 function forearm(x,y){
- const dx=x-32-122,dy=y+43-384;
- return `translate(122 384) rotate(${Math.atan2(dy,dx)*180/Math.PI+90}) scale(1 ${Math.hypot(dx,dy)/128})`;
+ // Bring the elbow up and inward when reaching across the bench.
+ const reach=Math.max(0,(x-191)/157);
+ const elbowX=122+45*reach,elbowY=384-35*reach;
+ const dx=x-32-elbowX,dy=y+43-elbowY;
+ return `translate(${elbowX} ${elbowY}) rotate(${Math.atan2(dy,dx)*180/Math.PI+90}) scale(1 ${Math.hypot(dx,dy)/128})`;
 }
 function armArt(index,color){
  const [skin,shade]=portraits[index],pose=gesture(duration,index);

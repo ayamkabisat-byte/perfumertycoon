@@ -20,8 +20,14 @@ test('blotter dips after mixing, clears the rim and comes to each nose',()=>{
   assert.equal(gesture(1300,i).wet,false);
   assert.equal(gesture(1700,i).wet,true);
   const [x,y]=tip(1700);
-  assert.ok(x>338&&x<405&&y>298&&y<359);
+  assert.ok(x>378&&x<444&&y>298&&y<359);
   assert.ok(tip(2040)[1]<270);
+  for(let ms=1000;ms<=2400;ms+=10){
+   const [tx,ty]=tip(ms);
+   if(ty>270)assert.ok(tx>376&&tx<445);
+   const {x,y}=gesture(ms,i);
+   assert.ok(y>=205||x>=299);
+  }
   const [nx,ny]=tip(3500);
   assert.ok(Math.abs(nx-261)<4&&Math.abs(ny-[170,181,157,178][i]-12)<3);
   assert.equal(gesture(duration,i).reveal,1);

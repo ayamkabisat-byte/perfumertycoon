@@ -57,8 +57,8 @@ test('the stirrer uses formula proportions and handles quick replays, tiny doses
  frames.shift()(performance.now()+30);assert.equal(parts.drop.opacity,1);
  assert.ok(parts.pipette.opacity>0);assert.equal(parts.sample.fill,solution(draft.slice(1)).color);
  assert.equal(parts.juice.fill,solution(draft.slice(0,1)).color);
- frames.shift()(performance.now()+360);assert.ok(parts.ripple.opacity>0);assert.notEqual(parts.juice.fill,solution(draft).color);
- frames.shift()(performance.now()+600);assert.equal(parts.drop.opacity,0);assert.equal(parts.fluid.d,surface(1).body);
+ frames.shift()(performance.now()+480);assert.ok(parts.ripple.opacity>0);assert.notEqual(parts.juice.fill,solution(draft).color);
+ frames.shift()(performance.now()+800);assert.equal(parts.drop.opacity,0);assert.equal(parts.fluid.d,surface(1).body);
  assert.equal(parts.pipette.opacity,0);assert.equal(parts.ripple.opacity,0);assert.equal(parts.juice.fill,solution(draft).color);
  reduce=true;moveMixer(svg);assert.equal(frames.length,0);
  assert.deepEqual(draft,original);
