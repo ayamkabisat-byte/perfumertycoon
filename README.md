@@ -151,6 +151,6 @@ Matikan gerakan melalui Studio → Pengaturan → Gerak ruangan & karakter. Pref
 - Pengaturan gerak dan preferensi pengurangan gerak perangkat juga berlaku pada adegan uji. Hasil tersedia langsung, tanpa menunggu animasi.
 
 ## v0.17.0 · Karakter modular
-Buka Karakter di Studio atau ketuk wajah perfumer di Racik. Pilih wajah dan nama, rambut, kemeja, apron, bingkai kacamata dan aksesori leher. Warna rambut, kemeja dan apron terpisah. Bingkai Asli mempertahankan kacamata bawaan Maya.
+Buka Karakter di Studio atau ketuk wajah perfumer di Racik. Pilih wajah dan nama, rambut, kemeja, apron, bingkai kacamata dan aksesori leher. Warna rambut, kemeja dan apron terpisah. Bingkai Bulat memakai kacamata bawaan Maya. Pilih Tanpa untuk melepasnya.
 
 Acak mengganti gaya tanpa mengganti wajah atau nama. Asli mengembalikan penampilan bawaan wajah terpilih. Simpan karakter menerapkan perubahan di semua ruangan, Karier dan Test Blend. Tutup atau Escape membatalkan pratinjau. Pilihan tersimpan di browser yang sama, gratis dan tidak memengaruhi simulasi. Karakter lama tetap memakai tampilan aslinya.

@@ -15,7 +15,7 @@ const aprons=[
 ];
 export const categories={
  preset:['Wajah',faces],hair:['Rambut',hair],shirt:['Baju',['Polos','Salur','Kotak','Bunga']],
- apron:['Apron',['Klasik','Garis','Bordir','Kulit']],glasses:['Aksesori',['Asli','Bulat','Kotak','Emas']]
+ apron:['Apron',['Klasik','Garis','Bordir','Kulit']],glasses:['Aksesori',['Tanpa','Bulat','Kotak','Emas']]
 };
 const secondary={hair:['Warna rambut',dyes,'dye'],shirt:['Warna baju',shirts,'cloth'],apron:['Warna apron',aprons,'fabric'],
  glasses:['Leher',['Tanpa','Pita','Syal','Liontin'],'neck']};
@@ -25,7 +25,8 @@ export function outfit(a={}){
  const look={name:typeof a?.name==='string'?a.name.slice(0,24):'Perfumer'};
  for(const [key,max] of Object.entries(limits)){
   const n=a?.[key];
-  look[key]=Number.isInteger(n)&&n>=0&&n<max?n:key==='hair'?look.preset:0;
+  const fallback=key==='hair'?look.preset:key==='glasses'&&look.preset===3?1:0;
+  look[key]=Number.isInteger(n)&&n>=0&&n<max?n:fallback;
  }
  return look;
 }
@@ -52,15 +53,15 @@ const cuts=[
   apron:'M262 235Q248 250 242 333L232 425L198 610H430L395 420L385 333Q380 247 362 234L364 317Q316 321 265 317L268 232Z',
   shirt:'M284 213L285 238L315 288L344 237V212L500 273V449Q436 426 398 462L393 410H232L229 462Q186 426 144 450V266Z',collar:282,pocket:390},
  {eye:151,skin:'#f6b58d',face:'M261 119Q269 74 314 76Q358 76 367 121L369 147Q383 143 381 168L368 184L361 185L354 202L338 219L339 230L358 244L372 250L493 285V627H131V281L267 248L289 229V216L268 197L264 184Q247 181 247 153L260 145Z',
-  hair:'M169 0H463V249L338 253V214Q353 199 361 183Q378 184 380 160Q378 144 366 151L363 131Q353 92 317 89Q299 86 285 119L263 139L264 157Q250 139 248 161Q247 180 266 183Q272 205 291 215V251H169Z',
+  hair:'M169 0H463V248H365L337 225V217Q357 199 364 181Q377 181 380 160Q378 142 366 149L363 131Q353 92 317 89Q299 86 285 119L263 139L264 151Q247 137 247 161Q246 182 266 184Q272 205 291 215V228L267 248H169Z',
   apron:'M273 240Q252 264 247 334L240 430L195 611H436L391 421L383 332Q374 253 359 242L363 318Q314 325 267 318L271 242Z',
   shirt:'M290 226L290 247L315 293L338 247V226L498 278V446Q446 423 399 463L395 404H232L232 462Q180 422 134 447V278Z',collar:288,pocket:390},
  {eye:127,skin:'#ce8858',face:'M255 98Q264 62 312 59Q362 62 371 99L373 124H223V166L259 173L266 192L278 205L269 221L126 271V627H510V273L365 221L353 205L369 173L405 165V120H373Z',
   hair:'M213 0H406V124L375 126L369 144L364 93Q357 66 328 70L291 69Q263 70 260 107L258 137L251 127L213 123Z',
   apron:'M273 221Q245 230 240 332L230 433L193 615H438L399 443L390 330Q382 240 360 220L371 312Q311 319 261 312L264 227Z',
   shirt:'M281 202L280 224L316 278L352 224V202L511 266V454Q443 431 400 471L398 415H225L221 470Q171 434 126 454V260Z',collar:273,pocket:389},
- {eye:149,skin:'#ecaa7a',face:'M259 128Q264 78 314 74Q364 75 369 128L373 148L380 152L378 177L367 194L361 190L354 206L342 222L343 231L367 247L501 282V627H123V280L259 250L288 231L288 220L269 198L264 185L254 188L245 155L258 146Z',
-  hair:'M202 0H430V239H356L367 198Q383 144 368 149L360 124Q346 85 315 87Q292 83 264 129L262 165L251 151Q240 166 267 189L254 243H202Z',
+ {eye:149,skin:'#ecaa7a',face:'M259 128Q264 78 314 74Q364 75 369 128L369 148L365 175L361 190L354 206L342 222L343 231L367 247L501 282V627H123V280L259 250L288 231L288 220L269 198L266 185L261 146Z',
+  hair:'M202 0H430V239H356L367 198L374 191Q383 139 365 148L360 124Q346 85 315 87Q292 83 264 129L262 152L248 146Q238 172 256 196L254 240H202Z',
   apron:'M268 241Q252 260 247 333L238 428L192 615H434L392 428L384 332Q376 257 358 244L364 322Q316 328 268 322L268 241Z',
   shirt:'M290 227L289 248L315 295L341 247V227L508 275V451Q442 427 393 466L391 417H233L230 466Q179 427 122 449V273Z',collar:290,pocket:396}
 ];
@@ -102,7 +103,7 @@ function neckwear(n,y){
 
 // Glasses sit above the eyelids and the animated reaction layer.
 export function frames(a){
- if(!a.glasses)return '';
+ if(!a.glasses||(a.preset===3&&a.glasses===1))return '';
  const eye=cuts[a.preset].eye,metal=a.glasses===3;
  const rim=a.glasses===2?'<rect x="-24" y="-17" width="48" height="35" rx="9"/>':'<circle r="22"/>';
  const frame=`<path d="M-66-4H-52M-6-4Q0-10 6-4M52-4H66"/><g transform="translate(-29 0)">${rim}</g><g transform="translate(29 0)">${rim}</g>`;
@@ -112,7 +113,8 @@ export function frames(a){
 }
 export function layers(a){
  const {preset:i,hair:h,dye:t,cloth,fabric,shirt,apron,neck}=a;
- if(i===h&&!t&&!cloth&&!fabric&&!shirt&&!apron&&!neck)return '';
+ const replaceFrame=i===3&&a.glasses!==1;
+ if(!replaceFrame&&i===h&&!t&&!cloth&&!fabric&&!shirt&&!apron&&!neck)return '';
  const c=cuts[i],locks=cuts[h],prefix='look'+(++serial)+'-';
  const url=k=>'url(#'+prefix+k+')';
  const defs=[],add=(k,body)=>defs.push(`<clipPath id="${prefix+k}">${body}</clipPath>`);
@@ -135,12 +137,25 @@ export function layers(a){
    // Extend the forehead under a different parting while retaining the original brows.
    const fade=prefix+'brow';
    defs.push(`<linearGradient id="${fade}" x2="0" y2="1"><stop stop-color="${c.skin}" offset=".74"/><stop stop-color="${c.skin}" stop-opacity="0" offset="1"/></linearGradient>`);
-   base=clip('portrait',base+`<ellipse cx="315" cy="${c.eye-60}" rx="55" ry="32" fill="url(#${fade})"/>`);
+   const forehead=`<path transform="translate(0 ${c.eye})" d="M257-87H371V-8L364-14Q356-34 334-30Q315-27 295-30Q274-35 265-11L258-6Z" fill="url(#${fade})"/>`;
+   base=clip('portrait',base+forehead);
+   if(i===3){
+    const ear='<path d="M263 157Q244 140 246 163Q248 182 266 184Z" fill="#dd905f" stroke="#63301b" stroke-width="3"/><path d="M261 165Q252 153 253 167" stroke="#98482d" fill="none" stroke-width="3"/>';
+    base=ear+'<g transform="translate(629 0) scale(-1 1)">'+ear+'</g>'+base;
+   }
    photo('locks',h);
   }
   cut('fringe',locks.hair);
   const color=t?dyes[t][1]:null,shift=c.eye-locks.eye;
   top=`<g transform="translate(0 ${shift})">${clip('fringe',tinted('strand',i===h?'body':'locks',color,[.27,.26,.19,.22][h]))}</g>`;
+ }
+ // Maya's original circular frames are painted onto the atlas. Clear just the
+ // rims and bridge when wearing another frame, keeping her original eyes.
+ if(replaceFrame){
+  base+=`<g fill="none" stroke="#edaa79" stroke-width="7" stroke-linecap="round">
+   <circle cx="287" cy="152" r="21.8"/><circle cx="343" cy="152" r="21.8"/>
+   <path d="M263 147h4M309 148q6-6 12 0M365 147h3"/>
+  </g>`;
  }
  let textiles='';
  if(cloth||shirt||fabric||apron){
@@ -183,7 +198,7 @@ export function dressingRoom(look,tab,escapedName,portrait){
  <div class="look-model">${portrait(look)}</div>
  <button type="button" data-action="avatar-cycle" data-dir="-1" aria-label="${title} sebelumnya">‹</button>
  <button type="button" data-action="avatar-cycle" data-dir="1" aria-label="${title} berikutnya">›</button>
- <strong aria-live="polite">${styles[look[tab]]}</strong>
+ <strong class="sr-only" aria-live="polite">${styles[look[tab]]}</strong>
  </div>
  <div class="look-tabs" role="group" aria-label="Bagian karakter">${Object.entries(categories).map(([k,[label]])=>`<button type="button" data-action="avatar-tab" data-key="${k}" aria-pressed="${k===tab}">${icon(k)}${label}</button>`).join('')}</div>
  <div class="look-options">${options()}</div>
