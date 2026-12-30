@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.17.2
+# Perfume Tycoon — v0.18.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -162,3 +162,8 @@ Lebar, tinggi dan posisi rambut disesuaikan untuk setiap pasangan wajah dan gaya
 Di Karakter, pilih Laki-laki, Perempuan atau Semua. Laki-laki mencakup Ari dan Rafi, Belah dan Keriting, baju Kotak dan apron Kulit. Perempuan mencakup Nara dan Maya, Ombak dan Cepol, baju Bunga dan apron Bordir. Kedua kelompok mendapat baju Polos dan Salur, apron Klasik dan Garis, serta seluruh warna dan aksesori.
 
 Panah dan Acak mengikuti filter. Semua membuka setiap pilihan. Ganti kelompok untuk mencoba pasangan yang sesuai, lalu Simpan karakter untuk menerapkan atau tutup untuk membatalkan. Kombinasi lama yang mencampur kelompok muncul di Semua. Filter tidak berpengaruh pada simulasi.
+
+## v0.18.0 · Mesin produksi
+Produksi → Desain → Lihat mesin memperagakan kemasan pilihan di lima tingkat fasilitas. Panah hanya mengubah mesin pratinjau. Tanpa formula, warna cairan memakai warna contoh. Pratinjau tidak membutuhkan trial atau kredit.
+
+Sesudah rilis berhasil, satu botol memperagakan proses untuk seluruh batch. Nama tetap dicetak jika tidak memakai label. Tahap pengemasan box hanya muncul untuk box kertas. Lewati ke review atau putar ulang dari layar review. Gerakan mengikuti pengaturan game dan perangkat. Waktu permainan berhenti selama pratinjau dan review. Animasi tidak memproses transaksi atau membatasi produksi.
