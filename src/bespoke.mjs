@@ -1,5 +1,5 @@
 import {capability} from './progression.mjs';
-import {calendar, evaluate, perfumerProfile, syncBusiness} from './engine.mjs';
+import {calendar, evaluate, perfumerProfile, settleFee} from './engine.mjs';
 import {transact} from './economy.mjs';
 
 // Personal orders are separate from house contracts and retail production.
@@ -57,6 +57,7 @@ export function deliver(s){
  transact(s,'bespoke_fee',{cash:amount,income:amount,details:{orderId:order.id}});
  s.bespoke={completed:s.bespoke.completed+1,paidMonth:month,active:null};
  s.events.push(entry);
- syncBusiness(s);
+ const {settled}=settleFee(s,result.fee,{orderId:order.id});
+ if(settled)entry.settled=settled;
  return entry;
 }

@@ -139,7 +139,10 @@ export function quoteProduction(formula,opts,s=null){
     missingMaterials,
     fundingNeeded:s?cost:null,
     minimumLaunchBottles:RULES.minimumLaunchBottles,
-    canProduceNow:s?!s.jobs?.bankrupt&&quantity>=RULES.minimumLaunchBottles&&Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&missingMaterials.length===0&&s.cash>=cost:null,
+    canProduceNow:s?!s.jobs?.bankrupt&&s.releases<capability(s).releases&&
+      (opts.price===undefined||expectedRevenue!==null)&&quantity>=RULES.minimumLaunchBottles&&
+      Object.keys(PACKAGING).every(kind=>packagingAccess(s,kind,components[kind]))&&
+      missingMaterials.length===0&&s.cash>=cost:null,
     expectedRevenue,grossProfitIfSoldOut:expectedRevenue===null?null:money(expectedRevenue-cost),
     breakEvenUnits:expectedRevenue===null?null:Math.ceil(cost/opts.price)};
 }
@@ -234,14 +237,16 @@ export function previewJob(s,formula){
 }
 export function submitJob(s,formula){
  const entry=deliverJob(s,formula,previewJob(s,formula));
- if(entry.result==='paid'){
-  const e=initEconomy(s),pay=Math.min(e.arrears,Math.round(s.cash*100));
-  if(pay){
-   e.arrears-=pay;
-   transact(s,'arrears_payment',{cash:-pay,details:{jobId:entry.id}});
-  }
-  entry.settled=pay/100;
-  entry.change=checkBusiness(s,false);
- }
+ if(entry.result==='paid')Object.assign(entry,settleFee(s,entry.fee,{jobId:entry.id}));
  return entry;
+}
+// A client fee is income in full. Paying previously booked upkeep reduces
+// cash and arrears together, without charging a second expense.
+export function settleFee(s,fee,details){
+ const e=initEconomy(s),pay=Math.min(e.arrears,Math.round(fee*100),Math.round(s.cash*100));
+ if(pay){
+  transact(s,'arrears_payment',{cash:-pay,details});
+  e.arrears-=pay;
+ }
+ return {settled:pay/100,change:checkBusiness(s,false)};
 }

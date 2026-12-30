@@ -1,13 +1,14 @@
-# Perfume Tycoon — v0.20.0
+# Perfume Tycoon — v0.20.1
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
-**Status:** playable browser prototype. Fokus gameplay dahulu; artwork, Phaser, database dan deployment menyusul.
+Prototipe browser. Progres tersimpan secara lokal di browser pemain.
 
 ## Menjalankan
 Butuh Node.js 20+; tidak ada dependency eksternal.
 ```sh
 npm test
+npm run audit:game
 npm run demo
 npm run demo:market
 npm run demo:sweep

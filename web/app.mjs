@@ -1,3 +1,4 @@
+import {decodeSave,encodeSave} from './save.mjs';
 import * as Private from './src/private.mjs';
 import {envelope,inbox,receipt,privateHint,deskView,requestSheet} from './private.mjs';
 import {feed,phoneKey,unread,liveTiles,liveSheet,liveHint,headline} from './buzz.mjs';
@@ -30,7 +31,7 @@ let lastSave=null,saveLock='',conflict=false;
 try{
  lastSave=localStorage.getItem(KEY);
  if(lastSave!==null){
-  const x=JSON.parse(lastSave),g=x?.game;
+  const x=decodeSave(lastSave),g=x?.game;
   if(!g?.economy||!g.progression||!Array.isArray(g.trials)||!Array.isArray(g.products)||
      !Array.isArray(g.economy.ledger)||!Array.isArray(g.progression.completed)||!Number.isFinite(g.cash)||
      !Number.isSafeInteger(g.week)||!Array.isArray(x.draft)||!Object.hasOwn(tabs,x.tab))throw Error('Invalid save');
@@ -99,7 +100,7 @@ function editing(){
  return !!client()||['letters','reply','buzz'].includes(data.tab)||data.tab==='jobs'||(data.tab==='lab'||data.tab==='production')&&G().releases<E.career(G()).releases;
 }
 function isHeld(){
- return conflict||line.active||!!roomPreview||!!labPanel||document.hidden||avatarOpen||releaseReveal||document.activeElement?.matches?.('input,select,textarea')||
+ return conflict||!storageOK&&!saveLock||line.active||!!roomPreview||!!labPanel||document.hidden||avatarOpen||releaseReveal||document.activeElement?.matches?.('input,select,textarea')||
   (editing()&&overrideTab!==data.tab);
 }
 function clockBar(cal){
@@ -185,18 +186,37 @@ function storageWarning(){
  const warning=app.querySelector('#storage-warning');
  if(warning){
   warning.hidden=storageOK;
-  warning.textContent=storageOK?'':saveLock||'Autosave gagal. Jangan tutup tab ini.';
+  warning.textContent=storageOK?'':saveLock||'Progres belum tersimpan. Waktu dijeda. Jangan tutup tab ini. ';
+  if(!storageOK&&!saveLock)warning.insertAdjacentHTML?.('beforeend',btn('Coba simpan lagi','retry-save','','secondary small'));
  }
 }
-function save(){
- if(saveLock)return;
+function currentSave(){
+ if(conflict)return false;
+ if(saveLock)return true;
  try{
   if(localStorage.getItem(KEY)!==lastSave){
    conflict=true;saveLock='Progres sudah berubah di tab lain. Muat ulang untuk mengambil save terbaru. Perubahan di tab ini tidak tersimpan.';
-   storageOK=false;return;
+   storageOK=false;storageWarning();return false;
   }
-  const next=JSON.stringify(data);
-  if(next!==lastSave)localStorage.setItem(KEY,next);
+ }catch{storageOK=false;storageWarning();return false;}
+ return true;
+}
+window.addEventListener?.('storage',event=>{
+ if((event.key===KEY||event.key===null)&&!currentSave()&&conflict)render();
+});
+function save(){
+ if(saveLock||!currentSave())return;
+ try{
+  let next=encodeSave(data);
+  if(next!==lastSave){
+   try{localStorage.setItem(KEY,next);}
+   catch(err){
+    if(err.name!=='QuotaExceededError')throw err;
+    const smaller=encodeSave(data,true);
+    if(smaller.length>=next.length)throw err;
+    localStorage.setItem(KEY,smaller);next=smaller;
+   }
+  }
   lastSave=next;storageOK=true;
  }catch{storageOK=false;}finally{storageWarning();}
 }
@@ -207,7 +227,15 @@ function go(tab){
  try{data.tab=tab;render({resetScroll:true});save();}
  catch(e){data.tab=prev;setNotice('Menu tidak dapat dibuka. '+e.message,true);render();}
 }
-function mutate(fn,msg){const before=structuredClone(data);try{const result=fn();setNotice(typeof msg==='function'?msg(result):msg);render({resetScroll:before.tab!==data.tab});save();}catch(e){data=before;releaseReveal=null;setNotice(e.message,true);render();}}
+function mutate(fn,msg){
+ if(!currentSave()){setNotice('Periksa status penyimpanan.',true);render();return;}
+ const before=structuredClone(data);
+ try{
+  const result=fn();
+  setNotice(typeof msg==='function'?msg(result):msg);
+  render({resetScroll:before.tab!==data.tab});save();
+ }catch(e){data=before;releaseReveal=null;setNotice(e.message,true);render();}
+}
 function artSprite(asset,cls='',thumb=false){
  const a=PACKAGING_ART[asset];if(!a)return '';
  const [x,y,w,h]=a.bounds,scale=.86*800/Math.max(w-x,h-y);
@@ -430,15 +458,16 @@ function shop(){
  <details class="card drawer" open><summary>Dimiliki (${owned.length}/${materials.length})</summary><div class="collection-grid">${owned.map(tile).join('')}</div></details>
  <details class="card drawer"><summary>Terkunci (${locked.length})</summary><div class="collection-grid">${locked.map(tile).join('')}</div></details>`;
 }
-function quoteMarkup(q){return `<div class="metrics">${metric('HPP rata-rata ≈',money(q.unitCost))}${metric('Total biaya batch',money(q.cost))}${metric('Laba jika sold out',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Isi ${money(q.cost-Math.round(q.packaging))} · Aksesori ${money(q.packaging)}<br>${q.cost>G().cash?'Kurang '+money(q.cost-G().cash):'Sisa kas '+money(G().cash-q.cost)} kredit · Impas ${q.breakEvenUnits??'—'} botol.</p>`;}
+function quoteMarkup(q){return `<div class="metrics">${metric('HPP rata-rata ≈',money(q.unitCost))}${metric('Total biaya batch',money(q.cost))}${metric('Laba kotor jika habis',q.grossProfitIfSoldOut===null?'—':money(q.grossProfitIfSoldOut),q.grossProfitIfSoldOut<0)}</div><p>Isi ${money(q.cost-Math.round(q.packaging))} · Aksesori ${money(q.packaging)}<br>${q.cost>G().cash?'Kurang '+money(q.cost-G().cash):'Sisa kas '+money(G().cash-q.cost)} kredit · Impas ${q.breakEvenUnits??'—'} botol.</p>`;}
 // The release action uses the same readiness decision as its visible status.
 function releaseReadiness(t,o,q){
  if(G().jobs.bankrupt)return {code:'bankrupt',message:'Brand bangkrut. Ambil kontrak lewat Studio → Karier.'};
  const g=G(),c=E.career(g);
  if(g.releases>=c.releases)return {code:'month',message:monthLimit()};
- if(!t)return {code:'trial',message:'Belum ada trial resmi. Test Blend hanya simulasi; lakukan Blend resmi untuk produksi.'};
+ if(!t)return {code:'trial',message:'Belum ada trial resmi. Lakukan Blend resmi untuk produksi.'};
  if(!Number.isSafeInteger(o.quantity)||o.quantity<RULES.minimumLaunchBottles)
   return {code:'quantity',message:'Minimal '+RULES.minimumLaunchBottles+' botol per parfum. Masukkan jumlah bulat.'};
+ if(o.name.length>80)return {code:'name',message:'Nama parfum maksimal 80 karakter.'};
  if(!o.name.trim())return {code:'name',message:'Isi nama parfum terlebih dahulu.'};
  if(!Number.isSafeInteger(o.price)||o.price<1||o.price>10000)return {code:'price',message:'Harga harus berupa bilangan bulat 1–10.000 kredit.'};
  if(!q)return {code:'invalid',message:'Periksa kembali formula dan kemasan.'};
@@ -589,12 +618,13 @@ function render({resetScroll=false,anchor=null}={}){
  const openByKey=new Map(Array.from(oldDetails).filter(d=>d.dataset.keep).map(d=>[d.dataset.keep,d.open]));
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s);
- app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.20.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
+ app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.20.1</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['office','jobs','commission','buzz','live','private','letters','reply'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}${id==='market'&&data.tab!=='buzz'&&unread(data)?'<i class="buzz-dot"></i>':''}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}"><div id="storage-warning" role="alert" class="status warning" ${storageOK?'hidden':''}>${storageOK?'':esc(saveLock||'Autosave gagal. Jangan tutup tab ini.')}</div>${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
  ${clockBar(cal)}${avatarModal()}${releaseModal()}</div>`;
  mountMotion(cal,data.motion!==false,!!(labPanel||avatarOpen||releaseReveal));
+ if(!storageOK)storageWarning();
  const main=app.querySelector('.main');
  if(avatarOpen||releaseReveal){
   for(const el of app.querySelectorAll?.('.shell > :not(.avatar-backdrop)')??[])el.inert=true;
@@ -615,7 +645,7 @@ function render({resetScroll=false,anchor=null}={}){
 const input=id=>document.getElementById(id)?.value;
 function changeDraft(id,layer,delta){const total=desk().draft.reduce((n,x)=>n+x.ul,0),x=desk().draft.find(x=>x.id===id&&x.layer===layer);if(delta>0&&total+delta>20000)throw Error('Total formula maksimal 20 ml.');if(x){x.ul+=delta;if(x.ul<=0)desk().draft=desk().draft.filter(y=>y!==x);}else if(delta>0)desk().draft.push({id,layer,ul:delta});}
 function currentQuote(){const t=selectedTrial();if(!t)throw Error('Pilih trial dahulu.');return E.quoteProduction(t.formula,data.opts,G());}
-function updateField(el){const field=el.dataset.field,part=el.dataset.component;if(part){if(E.packagingAccess(G(),part,el.value))data.opts.components[part]=el.value;return;}if(field==='trialId')data.trialId=el.value;else if(field==='name')data.opts.name=el.value;else if(field==='quantity'||field==='price')data.opts[field]=Number(el.value);}
+function updateField(el){if(conflict)return;const field=el.dataset.field,part=el.dataset.component;if(part){if(E.packagingAccess(G(),part,el.value))data.opts.components[part]=el.value;return;}if(field==='trialId')data.trialId=el.value;else if(field==='name')data.opts.name=el.value;else if(field==='quantity'||field==='price')data.opts[field]=Number(el.value);}
 function refreshQuote(){
  const panel=document.querySelector('#quote-panel');
  if(!panel)return;
@@ -668,6 +698,7 @@ app.addEventListener('touchcancel',()=>{swipeStart=null;});
 app.addEventListener('change',e=>{const el=e.target;if(el.matches('[data-tray-filter]')){trayFamily=el.value;trayPage=0;render();return;}if(el.matches('select[data-field],select[data-component]')){updateField(el);save();render();}});
 app.addEventListener('input',e=>{const el=e.target;if(el.matches('input[data-field]')){updateField(el);save();refreshQuote();}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const {action,id,layer,tab}=b.dataset;
+if(conflict&&!['sheet-close','avatar-close','release-close','dismiss','nav'].includes(action)){storageWarning();return;}
 switch(action){
 case 'read-letter':if(data.tab==='letters')mutate(()=>{
  const o=Private.letters(G()).find(x=>x.id===id);
@@ -689,7 +720,7 @@ case 'live-start':if(data.tab==='buzz')mutate(()=>{
  activeLayer='heart';trayPage=0;trayFamily='all';showLocked=false;
  data.tab='live';labPanel='notes';practiceResult=null;
  },'');break;
-case 'live-send':if(live())mutate(()=>{
+case 'live-send':if(live()&&labPanel==='notes')mutate(()=>{
  Bespoke.deliver(G());labPanel='';overrideTab=null;trayPage=0;trayFamily='all';showLocked=false;
  buzzIndex=0;data.buzzSeen=G().events.length;data.tab='buzz';
  },'');break;
@@ -749,9 +780,10 @@ case 'avatar-save':
  },'Karakter disimpan.');
  app.querySelector('[data-action="avatar-open"]')?.focus({preventScroll:true});break;
 case 'motion-toggle':mutate(()=>{data.motion=data.motion===false;},'');break;
+case 'retry-save':lastTick=null;save();render();break;
 case 'dismiss':setNotice('');render();break;
 case 'brand':mutate(()=>{const val=input('brand').trim();if(!val)throw Error('Nama brand tidak boleh kosong.');data.brand=val;},'Nama brand disimpan.');break;
-case 'reset':if(!conflict&&confirm('Hapus save lokal dan mulai permainan baru? Tindakan ini tidak dapat dibatalkan.')){saveLock='';storageOK=true;data=fresh();catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;practiceResult=null;releaseReveal=null;activePack='bottles';setNotice('Game baru dimulai.');save();render();}break;
+case 'reset':if(currentSave()&&confirm('Hapus save lokal dan mulai permainan baru? Tindakan ini tidak dapat dibatalkan.')){saveLock='';storageOK=true;data=fresh();catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;practiceResult=null;releaseReveal=null;activePack='bottles';setNotice('Game baru dimulai.');save();render();}break;
 case 'adjust':mutate(()=>{if(Number(b.dataset.delta)!==-500)throw Error('Tambahkan bahan dari tray.');changeDraft(id,layer,-500);},'');break;
 case 'remove':mutate(()=>{desk().draft=desk().draft.filter(x=>x.id!==id||x.layer!==layer);},'');break;
 case 'clear-draft':mutate(()=>{desk().draft=[];},'Draft dikosongkan.');break;
@@ -779,7 +811,7 @@ case 'buy':mutate(()=>E.buyMaterial(G(),id),cost=>name(id)+' kini dimiliki perma
 case 'line-preview':if(data.tab==='production')machineShow('preview');break;
 case 'line-replay':if(releaseReveal)machineShow('replay');break;
 case 'launch':if(releaseReveal||line.active)break;mutate(()=>{const t=selectedTrial();let q;if(t)try{q=currentQuote();}catch{}const ready=releaseReadiness(t,data.opts,q);if(!ready.ready)throw Error(ready.message);const p=E.launch(G(),t.id,data.opts);stopWait();releaseReveal=p.id;catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;productionStep='design';data.opts=defaults();data.trialId=null;if(draftSignature()===draftSignature(t.formula))desk().draft=[];practiceResult=null;data.tab='catalog';return p;},'');
- if(!error&&releaseReveal)machineShow('launch');
+ if(!error&&releaseReveal&&storageOK)machineShow('launch');
  break;
 case 'release-close':lastTick=null;releaseReveal=null;setNotice('');render();break;
 case 'research':mutate(()=>E.startResearch(G(),id),'Riset dimulai. Kemajuan dihitung setiap minggu.');break;

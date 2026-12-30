@@ -1,4 +1,4 @@
-import {calendar,evaluate,syncBusiness} from './engine.mjs';
+import {calendar,evaluate,settleFee} from './engine.mjs';
 import {INGREDIENTS} from './config.mjs';
 import {capability} from './progression.mjs';
 import {scoreFormula} from './scoring.mjs';
@@ -117,6 +117,7 @@ export function deliver(s,kind){
  const receipt={score,tip,amount};
  transact(s,'bespoke_fee',{cash:amount*100,income:amount*100,details:{orderId:'private-'+o.id}});
  s.privateOrders[kind]={month:o.month,paidMonth:calendar(s).monthKey,receipt};
- syncBusiness(s);
+ const {settled}=settleFee(s,amount,{orderId:'private-'+o.id});
+ if(settled)receipt.settled=settled;
  return receipt;
 }

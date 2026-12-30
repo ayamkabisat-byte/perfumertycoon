@@ -36,7 +36,7 @@ export function inbox(s){
  <p>Pilih surat untuk meracik secara pribadi. Klien membayar bahan. Trial dan kuota rilis tetap utuh.</p>
  ${orders.map(o=>`<button data-action="read-letter" data-id="${o.id}" class="pb-letter" style="--ink:${inks[o.kind]}">
  ${sketch(o)}<span><small>${labels[o.kind]} · ${o.house}</small><strong>${o.title}</strong>
- <em>${o.receipt?'✓ Terkirim · +'+o.receipt.amount+' kredit':(o.draft.length?'Lanjutkan':'Honor '+o.fee+' kredit')+' · '+(o.draft.length?ml(o.draft.reduce((n,x)=>n+x.ul,0)/1000)+' ml':'Baca surat')}</em></span><b>›</b></button>`).join('')}
+ <em>${o.receipt?'✓ Terkirim · +'+ml(o.receipt.amount-(o.receipt.settled??0))+' kredit':(o.draft.length?'Lanjutkan':'Honor '+o.fee+' kredit')+' · '+(o.draft.length?ml(o.draft.reduce((n,x)=>n+x.ul,0)/1000)+' ml':'Baca surat')}</em></span><b>›</b></button>`).join('')}
  <footer>${count}/4 selesai · Surat baru dalam ${cal.weeksUntilReset} minggu. Racikan yang sudah dimulai tetap tersimpan.</footer></section>`;
 }
 export function letterView(o){
@@ -46,7 +46,8 @@ export function receipt(o){
  return `<section class="pb-box"><header><h2>Surat balasan</h2><button data-action="nav" data-tab="letters">Semua surat</button></header>
  <article class="pb-reply">${sketch(o)}<h3>${o.title}</h3><p>“${o.reply}”</p><em>— ${o.house}</em>
  <b>Nilai ${o.receipt.score}/100</b><span>Honor ${o.fee} + tip ${o.receipt.tip}</span>
- <strong>+${o.receipt.amount} kredit</strong><div class="pb-stamp">TERKIRIM</div></article></section>`;
+ ${o.receipt.settled?`<span>Tunggakan dibayar ${ml(o.receipt.settled)} kredit</span>`:''}
+ <strong>+${ml(o.receipt.amount-(o.receipt.settled??0))} kredit</strong><div class="pb-stamp">TERKIRIM</div></article></section>`;
 }
 export function privateHint(s,o,layer){
  const r=review(s,o),failed=r.checks.find(t=>t.over);
@@ -82,7 +83,8 @@ export function requestSheet(s,o){
  ${t.ids.length>1?'<span>'+sep(t.ids.filter(id=>s.materialCollection.includes(id)))+'</span>':''}</div>`).join('')}
  ${r.checks.some(t=>t.ids.length>1)?'<p>Boleh padukan bahan dalam satu kelompok. Takarannya dijumlahkan.</p>':''}
  <strong>${ml(r.total)}/20 ml · Honor ${o.fee} kredit${r.ready?' + tip '+r.tip:' + tip'}</strong>
- ${r.ready?`<button class="gold-key" data-action="private-send">Kirim ke ${o.house} · +${r.amount} kredit</button>`:r.total===20?`<p class="pb-warning">${privateHint(s,o,'top')}</p>`:'<p>Lengkapi hingga 20 ml dengan bahan pilihanmu.</p>'}
+ ${r.ready&&s.economy.arrears?`<p>Potongan tunggakan ${ml(Math.min(r.amount,s.economy.arrears/100))} kredit.</p>`:''}
+ ${r.ready?`<button class="gold-key" data-action="private-send">Kirim ke ${o.house} · +${ml(Math.max(0,r.amount-s.economy.arrears/100))} kredit</button>`:r.total===20?`<p class="pb-warning">${privateHint(s,o,'top')}</p>`:'<p>Lengkapi hingga 20 ml dengan bahan pilihanmu.</p>'}
  <button data-action="sheet-close" class="pb-continue">${r.total?'Kembali meracik':'Mulai meracik'}</button>
  <button class="secondary" data-action="nav" data-tab="letters">Kembali ke surat</button></article>`;
 }

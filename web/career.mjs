@@ -19,10 +19,15 @@ export function careerKey(s){
 }
 export function crisis(s,office=false){
  const v=E.businessView(s);
- if(!v.atRisk)return '';
+ if(!v.atRisk){
+  // Products may still exist even if no buyer will pay the fixed launch price.
+  if(!v.deficit||s.products.some(p=>p.stock>0&&(s.week-p.launchWeek<4||p.salesHistory?.slice(-4).some(w=>w.sold))))return '';
+  return `<aside class="crisis"><b>Modal menipis · Stok belum bergerak</b>
+   <p>Produk yang tersisa belum terjual dalam 4 minggu terakhir. Kurang ${money(v.deficit)} kredit untuk modal minimum dan tunggakan. Ambil kontrak di Karier atau pesanan Private dan LIVE dari Studio.</p>${office?nav:''}</aside>`;
+ }
  return `<aside class="crisis"><b>${v.bankrupt?'Brand bangkrut · Fasilitas dijeda':'Modal menipis · '+v.badWeeks+'/'+v.grace+' minggu'}</b>
  <p>Stok habis. Kurang ${money(v.deficit)} kredit untuk modal minimum ${money(v.minimum)}${v.arrears?' dan tunggakan '+money(v.arrears):''}.</p>
- <p>${v.bankrupt?'Biaya fasilitas berhenti. Brand buka otomatis saat modal pulih.':'Jika kondisi ini bertahan '+(v.grace-v.badWeeks)+' minggu lagi, brand bangkrut.'} Ambil proyek tanpa modal. Tunggakan dibayar dari honor.</p>${office?nav:''}</aside>`;
+ <p>${v.bankrupt?'Biaya fasilitas berhenti. Brand buka otomatis saat modal pulih.':'Jika kondisi ini bertahan '+(v.grace-v.badWeeks)+' minggu lagi, brand bangkrut.'} Ambil kontrak atau pesanan bespoke tanpa modal. Honor membayar tunggakan dahulu.</p>${office?nav:''}</aside>`;
 }
 function brief(j,draft=[]){
  return `<p>${j.story}</p><div class="brief-notes">${[j.lead,j.base].map((id,i)=>{

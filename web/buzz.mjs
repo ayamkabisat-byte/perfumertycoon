@@ -58,7 +58,7 @@ function story(s,e){
   hidden_gem:'Sempat terlewat saat rilis. Kini komunitas mulai menemukan keunikan aromanya.',
   controversial_review:'Satu ulasan memicu perdebatan. Makin banyak yang kenal, tapi sentimen ikut turun.',
   nostalgia_revival:'Para kolektor berbagi kenangan tentang parfum ini. Siapa yang masih menyimpannya?',
-  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit.`
+  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit.${e.settled?' Tunggakan dibayar '+fmt(e.settled)+' kredit.':''}`
  };
  return {host,product,tag:headline(e)??'Selamat datang',
   title:e.type==='welcome'?'Studio kamu bisa siaran!':e.type==='bespoke_live'?e.title:e.type==='trend_emergence'?notes(e.topicId):title,
@@ -118,7 +118,8 @@ export function liveSheet(s){
  </div>
  <p>${x.poll?`Penonton memilih ${notes(o.vote)}. Tambahkan minimal 2 ml di Top untuk tip 15 kredit. ${x.bonus?'✓ Terpenuhi':'Opsional.'}`:'Saat racikan mencapai 10 ml, penonton akan memilih satu bahan untuk bonus tip.'}</p>
  ${r?`<strong>Nilai ${r.score}/100 · Honor 80 + tip ${r.tip}</strong>
- <button data-action="live-send" class="gold-key block">Kirim ke ${o.house} · +${r.fee} kredit</button>`:
+ ${s.economy.arrears?`<p>Potongan tunggakan ${fmt(Math.min(r.fee,s.economy.arrears/100))} kredit.</p>`:''}
+ <button data-action="live-send" class="gold-key block">Kirim ke ${o.house} · +${fmt(Math.max(0,r.fee-s.economy.arrears/100))} kredit</button>`:
  `<strong>${fmt(x.total)}/20 ml · Honor 80 kredit + tip</strong><p>${x.total===20?liveHint(o):'Lengkapi dengan bahan pilihanmu. Biaya ditanggung pelanggan. Kuota trial dan rilis tetap utuh.'}</p>`}
  <button data-action="sheet-close" class="secondary block">${x.total?'Kembali meracik':'Mulai meracik'}</button>
  <button data-action="buzz-open" class="ghost block">Simpan dan kembali ke ScentBuzz</button></article>`;
