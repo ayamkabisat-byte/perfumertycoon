@@ -13,11 +13,15 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
  const old={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,confirm:globalThis.confirm};
  Object.assign(globalThis,{document:{querySelector:sel=>sel==='#app'?app:null,getElementById:id=>inputs[id]?{value:inputs[id]}:null},window:{scrollTo(){},performance:{now:()=>now},setInterval:fn=>{tick=fn}},localStorage:{getItem:k=>state.get(k)??null,setItem:(k,v)=>state.set(k,v)},confirm:()=>true});
  try{
-  for(const file of ['app.mjs','career.mjs','illustrations.mjs','stirrer.mjs','rooms.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
+  for(const file of ['app.mjs','ambience.mjs','career.mjs','illustrations.mjs','stirrer.mjs','rooms.mjs'])await cp(resolve('web',file),join(dir,file));await symlink(resolve('src'),join(dir,'src'),'dir');
   await import(pathToFileURL(join(dir,'app.mjs')));
   const click=(action,extra={})=>handlers.click({target:{closest:()=>({dataset:{action,...extra},disabled:false})}});
   const get=()=>JSON.parse(state.get('perfume-tycoon-v06'));
   const field=(f,value)=>handlers.input({target:{dataset:{field:f},value,matches:()=>true}});
+  assert.match(html,/class="sunlight"/);assert.match(html,/class="avatar-sprite awake"/);
+  const atStart=get().game;
+  click('motion-toggle');assert.equal(get().motion,false);assert.deepEqual(get().game,atStart);
+  click('motion-toggle');assert.equal(get().motion,true);assert.deepEqual(get().game,atStart);
   assert.match(html,/Home Industry/);assert.doesNotMatch(html,/Next Week/);
   assert.match(html,/Jeda waktu/);click('clock-toggle');advanceTime(12000);assert.equal(get().game.week,0);
   click('clock-toggle');document.hidden=true;advanceTime(12000);document.hidden=false;assert.equal(get().game.week,0);
@@ -30,7 +34,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   click('pack-tab',{kind:'caps'});assert.match(html,/15 pilihan/);assert.match(html,/Cap 02, terkunci Level 2/);click('pack-select',{kind:'caps',id:'metal'});assert.equal(get().opts.components.caps,'plastic');click('pack-select',{kind:'caps',id:'cap_03'});assert.equal(get().opts.components.caps,'cap_03');
   click('pack-tab',{kind:'labels'});assert.match(html,/6 pilihan/);click('pack-select',{kind:'labels',id:'none'});assert.equal(get().opts.components.labels,'none');assert.doesNotMatch(html,/art-sprite label-layer/);
   click('pack-tab',{kind:'sprayers'});assert.match(html,/layered-bottle uncapped/);assert.match(html,/Sprayer sementara/);assert.doesNotMatch(html,/art-sprite cap-layer/);click('pack-select',{kind:'sprayers',id:'fine'});assert.equal(get().opts.components.sprayers,'fine');click('pack-tab',{kind:'bottles'});assert.match(html,/art-sprite cap-layer/);click('nav',{tab:'lab'});
-  assert.match(html,/v0.15.2/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
+  assert.match(html,/v0.15.3/);assert.match(html,/data-tab="production"[^>]*class="nav-game/);assert.equal((html.match(/aria-label="Ingredient Tray"/g)||[]).length,1);assert.equal((html.match(/aria-label="Blend formula"/g)||[]).length,1);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);assert.doesNotMatch(html,/data-action="add"|id="material-/);assert.equal((html.match(/class="ingredient-tile /g)||[]).length,6);assert.doesNotMatch(html,/class="ingredient-prop"/);assert.doesNotMatch(html,/class="trend-flag"/);
   click('formula-open');assert.match(html,/id="sheet-name">Formula · 0 ml/);click('sheet-close');
   handlers.touchstart({touches:[{clientX:190,clientY:120}],target:{closest:()=>true}});
   let handled=false;
@@ -98,9 +102,11 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   for(const [index,room] of sequence.entries()){
    click('nav',{tab:'office'});
    assert.ok(html.includes('office-scene" data-room="'+room+'"'));
+   assert.match(html,/class="eye-blink"/);assert.match(html,/class="near-foliage"/);
    assert.doesNotMatch(html,/bench-bottle|class="cylinder"/);
    assert.equal((html.match(/class="stirrer"/g)||[]).length,1);
    click('nav',{tab:'lab'});assert.ok(html.includes('atelier" data-room="'+room+'"'));
+   assert.match(html,/class="eye-blink"/);assert.match(html,/class="rays"/);
    click('nav',{tab:'research'});
    assert.match(html,/data-action="room-preview"/);
    assert.equal((html.match(/class="mini-room"/g)||[]).length,index===4?1:2);

@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.15.2
+# Perfume Tycoon — v0.15.3
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -138,3 +138,8 @@ Buka **Studio → Karier** untuk melihat portofolio dan pekerjaan. Pemain bisa m
 
 ## v0.15.2 · Pilihan isi per rilis
 Di Produksi → Harga & rilis, pilih isi 50 ml atau 100 ml. Kedua pilihan tersedia sejak awal untuk setiap desain botol yang sudah terbuka. Ukuran mengubah biaya isi dan persepsi harga di pasar. Pilihan desain, harga jual yang diketik, biaya aksesori, dan racikan 20 ml tetap sama. Produk v0.15.1 tanpa ukuran dicatat sebagai 50 ml sesuai biaya awalnya.
+
+## v0.15.3 · Suasana laboratorium
+Studio, Racik, dan pratinjau fasilitas menampilkan parallax, cahaya musiman, debu, daun, dan animasi napas serta kedipan untuk empat karakter. Gerakkan pointer atau sentuh area ruangan. Meja, mixer, rak bahan, dan kontrol tetap di tempat. Semua ruangan menggunakan aset WebP yang sama seperti sebelumnya, dengan ilustrasi daun dan kelopak mata dari SVG.
+
+Matikan gerakan melalui Studio → Pengaturan → Gerak ruangan & karakter. Preferensi pengurangan gerak pada perangkat juga dihormati. Pencahayaan statis mengikuti kalender permainan. Animasi visual tidak menggunakan pengacak simulasi atau memajukan minggu.

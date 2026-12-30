@@ -1,4 +1,5 @@
 import {careerPage,careerKey,crisis,jobHint,jobSheet} from './career.mjs';
+import {atmosphere,eyelids,studioMotion} from './ambience.mjs';
 import {roomArt} from './rooms.mjs';
 import {materialIcon,menuIcon} from './illustrations.mjs';
 import {stirrer,moveMixer} from './stirrer.mjs';
@@ -148,6 +149,7 @@ function clockTick(){
 
 E.materialCatalog(G()); // migrate old raw inventory before autosave
 const app=document.querySelector('#app');
+const mountMotion=studioMotion(app);
 const money=n=>Math.round(Number(n)).toLocaleString('id-ID');
 const num=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -225,7 +227,7 @@ function report(){
 }
 function avatarSprite(index=data.avatar.preset,extra=''){
  const col=index%2,row=Math.floor(index/2);
- return `<span class="avatar-sprite ${extra}" style="--avatar-x:${col*100}%;--avatar-y:${row*100}%" aria-hidden="true"></span>`;
+ return `<span class="avatar-sprite ${extra}" style="--avatar-x:${col*100}%;--avatar-y:${row*100}%" aria-hidden="true">${extra==='awake'?eyelids(index):''}</span>`;
 }
 const families={citrus:'#d9b657',aromatic:'#789e72',floral:'#bd8fa2',tea:'#8caa75',woody:'#ad8052',gourmand:'#b6754f',musk:'#bbb9aa',amber:'#c28a44',aquatic:'#78aeb3',leather:'#866850',animalic:'#a68969',earthy:'#87936c'};
 const typeLabels={natural:'Natural',accord:'Accord',molecule:'Molecule'};
@@ -312,10 +314,10 @@ function blendButton(state,cls){
 }
 function studioScene(lab){
  return `<div class="front-scene office-scene" data-room="${lab.id}" aria-label="Laboratorium parfum tampak depan">
- ${roomArt(lab.id)}
+ ${roomArt(lab.id)}${atmosphere()}
  <div class="scene-top">${careerKey(G())}${btn('Karakter','avatar-open','aria-label="Kustomisasi karakter"','character-key small')}</div>
  <div class="scene-hotspots left">${btn('Bahan','nav','data-tab="shop"','scene-key')}${btn('Pasar','nav','data-tab="market"','scene-key')}</div><div class="scene-hotspots right">${btn('Produksi','nav','data-tab="production"','scene-key')}${btn('Katalog','nav','data-tab="catalog"','scene-key')}</div>
- <div class="scene-character">${avatarSprite()}<span class="character-name">${esc(data.avatar.name)}</span></div>
+ <div class="scene-character">${avatarSprite(data.avatar.preset,'awake')}<span class="character-name">${esc(data.avatar.name)}</span></div>
 
  <div class="bench-items" aria-hidden="true">${stirrer("studio",desk().draft)}</div>
  <div class="bench-bottom office-bench">${btn('Mulai meracik','nav','data-tab="lab"','gold-key')}${btn('R&D','nav','data-tab="research"','scene-key')}</div>
@@ -334,7 +336,7 @@ ${crisis(G(),true)}
 ${report()}
 <details class="card drawer"><summary>Keuangan & stok</summary><div class="metrics">${metric('Kas',money(v.cash))}${metric('Laba operasional',money(v.netProfit),v.netProfit<0)}${metric('Penjualan',money(v.revenue))}${metric('HPP terjual',money(v.cogs))}${metric('Honor kontrak',money(v.categories.contract_fee?.income??0))}${metric('Royalti',money(v.categories.royalty?.income??0))}${metric('Jenis bahan',E.availableMaterials(G()).length)}${metric('Stok produk',money(v.finishedInventory))}</div>${v.arrears?`<div class="status warning">Tunggakan fasilitas: ${money(v.arrears)} kredit.</div>`:''}</details>
 <details class="card drawer"><summary>Aktivitas terkini</summary>${G().events.slice(-5).reverse().map(eventText).join('')||'<p>Belum ada aktivitas.</p>'}</details>
-<details class="card drawer"><summary>Pengaturan</summary><div class="inline"><label>Nama brand<input id="brand" maxlength="50" value="${esc(data.brand)}"></label>${btn('Simpan','brand','','secondary')}</div><p class="save-note">${storageOK?'Progres tersimpan otomatis di browser ini.':'Penyimpanan lokal tidak tersedia; jangan tutup tab.'}</p>${btn('Mulai game baru','reset','','danger small')}</details>`;}
+<details class="card drawer"><summary>Pengaturan</summary><button class="secondary motion-key" data-action="motion-toggle" aria-pressed="${data.motion!==false}">Gerak ruangan & karakter <b>${data.motion===false?'Nonaktif':'Aktif'}</b></button><div class="inline"><label>Nama brand<input id="brand" maxlength="50" value="${esc(data.brand)}"></label>${btn('Simpan','brand','','secondary')}</div><p class="save-note">${storageOK?'Progres tersimpan otomatis di browser ini.':'Penyimpanan lokal tidak tersedia; jangan tutup tab.'}</p>${btn('Mulai game baru','reset','','danger small')}</details>`;}
 function lab(){
  const room=E.progressionView(G()).lab.id;
  const total=desk().draft.reduce((n,x)=>n+x.ul,0),available=rack(),ts=candidates(),state=blendReadiness();
@@ -342,8 +344,8 @@ function lab(){
  const focus=labPanel==='formula',zoom=labPanel==='mixer';
  return `<section class="workbench" aria-label="Laboratory">
  <div class="atelier" data-room="${room}" aria-label="Laboratorium parfum tampak depan">
- ${roomArt(room)}
- <button type="button" class="perfumer" data-action="avatar-open" aria-label="Kustomisasi karakter">${avatarSprite()}</button>
+ ${roomArt(room)}${atmosphere()}
+ <button type="button" class="perfumer" data-action="avatar-open" aria-label="Kustomisasi karakter">${avatarSprite(data.avatar.preset,'awake')}</button>
  <div class="counter" aria-hidden="true"></div>
  <button type="button" class="bench-mixer" data-action="mixer-open" aria-label="Perbesar mixer magnetik" title="Lihat mixer magnetik">${stirrer('bench',desk().draft)}</button>
  <button class="ledger formula-key" data-action="formula-open" aria-label="Formula ${num(total/1000)} / 20 ml, edit komposisi"><span>Formula ✎</span><b>${num(total/1000)} / 20 ml</b><i style="--ratio:${total/200}%"></i></button>
@@ -485,7 +487,7 @@ function previewRoom(index){
   dialog.innerHTML=`<header><div aria-live="polite"><small></small><h2></h2></div>
    <button type="button" aria-label="Tutup pratinjau" autofocus>×</button></header>
    <div class="front-scene office-scene">
-    <div class="scene-character">${avatarSprite()}</div>
+    ${atmosphere()}<div class="scene-character">${avatarSprite(data.avatar.preset,'awake')}</div>
     <div class="bench-items" aria-hidden="true">${stirrer('gallery',desk().draft)}</div>
    </div>
    <footer><button type="button" aria-label="Ruangan sebelumnya">‹</button>
@@ -500,7 +502,7 @@ function previewRoom(index){
     event.preventDefault();move(event.key==='ArrowLeft'?-1:1);
    }
   });
-  dialog.addEventListener('close',()=>{dialog.remove();roomPreview=null;lastTick=null;});
+  dialog.addEventListener('close',()=>{dialog.remove();roomPreview=null;lastTick=null;mountMotion(E.calendar(G()),data.motion!==false,false);});
   document.body.append(dialog);
   roomPreview=dialog;
  }
@@ -513,6 +515,7 @@ function previewRoom(index){
  scene.querySelector('.room-art')?.remove();
  scene.insertAdjacentHTML('afterbegin',roomArt(lab.id));
  if(!d.open)d.showModal();
+ mountMotion(E.calendar(G()),data.motion!==false,false,d);
 }
 function labTour(current,next){
  const preview=(lab,label)=>`<figure><div class="mini-room" data-room="${lab.id}">${roomArt(lab.id)}</div><figcaption><small>${label} · Tier ${lab.tier}</small>${esc(lab.name)}</figcaption></figure>`;
@@ -530,11 +533,12 @@ function render({resetScroll=false,anchor=null}={}){
  const openByKey=new Map(Array.from(oldDetails).filter(d=>d.dataset.keep).map(d=>[d.dataset.keep,d.open]));
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s);
- app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.15.2</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
+ app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.15.3</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
  <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['office','jobs','commission'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}"><div id="storage-warning" role="alert" class="status warning" ${storageOK?'hidden':''}>${storageOK?'':esc(saveLock||'Autosave gagal. Jangan tutup tab ini.')}</div>${pages[data.tab]()}</main>
  ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
  ${clockBar(cal)}${avatarModal()}${releaseModal()}</div>`;
+ mountMotion(cal,data.motion!==false,!!(labPanel||avatarOpen||releaseReveal));
  const main=app.querySelector('.main');
  if(avatarOpen||releaseReveal){
   for(const el of app.querySelectorAll?.('.shell > :not(.avatar-backdrop)')??[])el.inert=true;
@@ -639,6 +643,7 @@ case 'avatar-open':savedAvatar={...data.avatar};avatarOpen=true;setNotice('');re
 case 'avatar-close':if(savedAvatar)data.avatar=savedAvatar;avatarOpen=false;render();break;
 case 'avatar-preset':{const idx=Number(b.dataset.index),draftName=input('avatar-name');if(Number.isInteger(idx)&&idx>=0&&idx<AVATARS.length){data.avatar.preset=idx;if(draftName!==undefined)data.avatar.name=draftName;render();}break;}
 case 'avatar-save':mutate(()=>{data.avatar.name=(input('avatar-name')??'').trim().slice(0,24)||'Perfumer';avatarOpen=false;},'Karakter disimpan.');break;
+case 'motion-toggle':mutate(()=>{data.motion=data.motion===false;},'');break;
 case 'dismiss':setNotice('');render();break;
 case 'brand':mutate(()=>{const val=input('brand').trim();if(!val)throw Error('Nama brand tidak boleh kosong.');data.brand=val;},'Nama brand disimpan.');break;
 case 'reset':if(!conflict&&confirm('Hapus save lokal dan mulai permainan baru? Tindakan ini tidak dapat dibatalkan.')){saveLock='';storageOK=true;data=fresh();catalogPage=0;elapsed=0;overrideTab=null;lastTick=null;practiceResult=null;releaseReveal=null;activePack='bottles';setNotice('Game baru dimulai.');save();render();}break;
