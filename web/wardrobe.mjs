@@ -45,26 +45,53 @@ export function changeLook(look,action,{index,key,dir},tab){
  return next;
 }
 
-// The first cut follows the jaw and neck, the second follows the hairline.
-// Eyes register at different heights so a hair swap also shifts its origin.
+// Each face is one clockwise contour, from the left temple around to the left ear.
+// Keep the brow band continuous. The front hair cut ends at the temples.
 const cuts=[
- {eye:140,skin:'#f5bd91',face:'M258 112Q267 68 315 70Q360 69 371 110L371 130H231V173L261 178L266 198L282 212V218L248 236L128 270V627H505V263L350 217L347 211L366 190L369 177L398 171V130H371Z',
-  hair:'M205 0H410V134H375L370 149L366 102Q357 74 328 83Q301 76 290 86L275 101L279 88L264 98L258 143L250 134H205Z',
+ {eye:140,skin:'#f2b286',face:'M259 133Q253 67 315 65Q376 65 370 133L383 132L402 162L371 182L365 204L349 215L385 241L493 271V627H115V271L247 240L279 214L262 193L258 180L227 169L238 132Z',
+  hair:'M200 0H413V132L378 133Q372 133 369 145L369 118L364 97Q354 78 342 81L319 84Q297 76 287 89Q282 98 276 100L278 90L264 98Q263 115 260 123L261 147Q256 132 249 134H200Z',
   apron:'M262 235Q248 250 242 333L232 425L198 610H430L395 420L385 333Q380 247 362 234L364 317Q316 321 265 317L268 232Z',
   shirt:'M284 213L285 238L315 288L344 237V212L500 273V449Q436 426 398 462L393 410H232L229 462Q186 426 144 450V266Z',collar:282,pocket:390},
- {eye:151,skin:'#f6b58d',face:'M261 119Q269 74 314 76Q358 76 367 121L369 147Q383 143 381 168L368 184L361 185L354 202L338 219L339 230L358 244L372 250L493 285V627H131V281L267 248L289 229V216L268 197L264 184Q247 181 247 153L260 145Z',
-  hair:'M169 0H463V248H365L337 225V217Q357 199 364 181Q377 181 380 160Q378 142 366 149L363 131Q353 92 317 89Q299 86 285 119L263 139L264 151Q247 137 247 161Q246 182 266 184Q272 205 291 215V228L267 248H169Z',
+ {eye:151,skin:'#efae82',face:'M262 145Q254 76 314 74Q375 75 367 145L369 151Q381 142 380 162Q379 179 362 184Q359 201 338 218L339 229Q347 230 353 241L361 250L493 289V627H131V278L260 250L277 241Q283 230 290 230L290 218Q270 203 267 184Q247 181 249 156Q252 145 261 151Z',
+  hair:'M175 0H460V146H369L364 155L362 126C348 104 345 86 318 87Q305 84 299 96Q286 120 265 134Q261 140 262 152L257 147H175Z',
   apron:'M273 240Q252 264 247 334L240 430L195 611H436L391 421L383 332Q374 253 359 242L363 318Q314 325 267 318L271 242Z',
   shirt:'M290 226L290 247L315 293L338 247V226L498 278V446Q446 423 399 463L395 404H232L232 462Q180 422 134 447V278Z',collar:288,pocket:390},
- {eye:127,skin:'#ce8858',face:'M255 98Q264 62 312 59Q362 62 371 99L373 124H223V166L259 173L266 192L278 205L269 221L126 271V627H510V273L365 221L353 205L369 173L405 165V120H373Z',
-  hair:'M213 0H406V124L375 126L369 144L364 93Q357 66 328 70L291 69Q263 70 260 107L258 137L251 127L213 123Z',
+ {eye:127,skin:'#cc8455',face:'M258 125Q251 56 314 54Q375 57 371 124L395 124L399 164L372 174L367 196L355 207L367 221L510 268V627H120V265L259 217L275 209L260 182L255 177L228 166L232 125Z',
+  hair:'M207 0H409V123L378 124Q373 125 368 137L366 107L363 95Q364 70 339 69Q326 67 311 68Q305 71 297 68Q288 67 284 74Q276 74 268 80L262 87Q264 98 260 110L259 136L251 126H207Z',
   apron:'M273 221Q245 230 240 332L230 433L193 615H438L399 443L390 330Q382 240 360 220L371 312Q311 319 261 312L264 227Z',
   shirt:'M281 202L280 224L316 278L352 224V202L511 266V454Q443 431 400 471L398 415H225L221 470Q171 434 126 454V260Z',collar:273,pocket:389},
- {eye:149,skin:'#ecaa7a',face:'M259 128Q264 78 314 74Q364 75 369 128L369 148L365 175L361 190L354 206L342 222L343 231L367 247L501 282V627H123V280L259 250L288 231L288 220L269 198L266 185L261 146Z',
-  hair:'M202 0H430V239H356L367 198L374 191Q383 139 365 148L360 124Q346 85 315 87Q292 83 264 129L262 152L248 146Q238 172 256 196L254 240H202Z',
+ {eye:149,skin:'#e29a69',face:'M261 146Q255 76 315 73Q374 73 368 146Q366 180 360 197Q355 210 340 220L341 231L368 246L500 272V627H120V269L261 248L289 231L289 220Q265 205 261 146Z',
+  hair:'M201 0H431V144L389 153L374 144L366 142L365 130C343 111 341 81 315 86Q297 83 279 116L264 132L263 144L252 144L242 159L201 154Z',
   apron:'M268 241Q252 260 247 333L238 428L192 615H434L392 428L384 332Q376 257 358 244L364 322Q316 328 268 322L268 241Z',
   shirt:'M290 227L289 248L315 295L341 247V227L508 275V451Q442 427 393 466L391 417H233L230 466Q179 427 122 449V273Z',collar:290,pocket:396}
 ];
+// Rows are faces, columns are hair styles. Fit relative to the parting and
+// temple span, leaving the eyes, expression and body at their atlas coordinates.
+// [horizontal offset, vertical offset, width, height]
+const fits=[
+ [[0,0,1,1], [0,-6,1.062,.99], [0,11,1.018,1.025], [0,-7,1.065,.975]],
+ [[-1,8,.962,1.066], [0,0,1,1], [-1,21,.959,1.035], [-1,2,1.013,.997]],
+ [[-1,-15,.996,1.07], [-1,-16,1.057,.962], [0,0,1,1], [-1,-12,1.052,.958]],
+ [[0,5,.963,1.11], [1,-2,1.012,1], [0,20,.97,1.055], [0,0,1,1]]
+];
+export function hairFit(face,hair){
+ const [x,y,w,h]=fits[face][hair];
+ return [w,0,0,h,315*(1-w)+x,y];
+}
+// Wavy hair needs a back layer behind both ears and the jaw. The centre is
+// covered by the head, but the neck and collar must never be borrowed.
+const waves='M175 136H258L257 146Q246 146 247 163Q249 181 265 185Q273 206 290 219V229L272 246L271 250H175Z M450 136H368L369 148Q383 141 382 164Q378 181 364 185Q354 209 338 218V229L355 248H450Z';
+// The side curls cross the donor's earring and frames. Draw them separately
+// so the selected ears and glasses stay visible, even with a very pale dye.
+function sideCurls(color){
+ const ink='#341e17',lock=color??'#563527';
+ return `<g fill="${lock}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round">
+ <path d="M251 142Q220 187 248 192Q229 188 255 144Z"/>
+ <path d="M254 137C248 161 269 172 250 198C234 220 265 221 250 234C272 224 237 217 257 199C278 177 257 153 263 135Z"/>
+ <path d="M368 137C361 155 388 184 369 205Q351 226 374 233Q356 224 375 206C396 183 373 161 377 135Z"/>
+ <path d="M257 149Q269 180 254 196M371 148Q388 188 374 199" stroke="#ffdfac" opacity=".33" fill="none"/>
+ </g>`;
+}
 let serial=0;
 const channels=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255);
 // Map the source luminance to the selected swatch, keeping folds and ink outlines.
@@ -130,14 +157,14 @@ export function layers(a){
  };
  const clip=(k,art)=>`<g clip-path="${url(k)}">${art}</g>`;
  photo('body',i);
- let base=use(),top='';
+ let base=use(),top='',back='';
  if(i!==h||t){
   if(i!==h){
    cut('portrait',c.face);
    // Extend the forehead under a different parting while retaining the original brows.
    const fade=prefix+'brow';
-   defs.push(`<linearGradient id="${fade}" x2="0" y2="1"><stop stop-color="${c.skin}" offset=".74"/><stop stop-color="${c.skin}" stop-opacity="0" offset="1"/></linearGradient>`);
-   const forehead=`<path transform="translate(0 ${c.eye})" d="M257-87H371V-8L364-14Q356-34 334-30Q315-27 295-30Q274-35 265-11L258-6Z" fill="url(#${fade})"/>`;
+   defs.push(`<linearGradient id="${fade}" x2="0" y2="1"><stop stop-color="${c.skin}" offset=".78"/><stop stop-color="${c.skin}" stop-opacity="0" offset="1"/></linearGradient>`);
+   const forehead=`<path transform="translate(0 ${c.eye})" d="M257-87H371V-9L363-15Q357-32 342-31Q317-28 292-31Q276-35 264-12L257-7Z" fill="url(#${fade})"/>`;
    base=clip('portrait',base+forehead);
    if(i===3){
     const ear='<path d="M263 157Q244 140 246 163Q248 182 266 184Z" fill="#dd905f" stroke="#63301b" stroke-width="3"/><path d="M261 165Q252 153 253 167" stroke="#98482d" fill="none" stroke-width="3"/>';
@@ -145,14 +172,30 @@ export function layers(a){
    }
    photo('locks',h);
   }
-  cut('fringe',locks.hair);
-  const color=t?dyes[t][1]:null,shift=c.eye-locks.eye;
-  top=`<g transform="translate(0 ${shift})">${clip('fringe',tinted('strand',i===h?'body':'locks',color,[.27,.26,.19,.22][h]))}</g>`;
+  const color=t?dyes[t][1]:null;
+  const transform='matrix('+hairFit(i,h).join(' ')+')';
+  const source=tinted('strand',i===h?'body':'locks',color,[.27,.26,.19,.22][h]);
+  const fitted=(key,path)=>{
+   cut(key,path);
+   return `<g transform="${transform}">${clip(key,source)}</g>`;
+  };
+  top=fitted('fringe',locks.hair);
+  if(h===1){
+   const ends=fitted('ends',waves);
+   if(i===h)top+=ends;
+   else back=`<g transform="${transform}"><path fill="${color??'#472c20'}" d="M243 143H382L368 219L336 238H292L254 219Z"/></g>`+ends;
+  }
+  if(h===3&&i!==h){
+   top=`<g transform="${transform}">${sideCurls(color)}</g>`+top;
+  }
+  if(h===3&&i===h){
+   top+=fitted('tendrils','M249 142H260L266 184L252 207L262 232H232L249 198L255 181Z M369 149L376 151L384 195L361 234L370 207L374 189L370 169Z');
+  }
  }
  // Maya's original circular frames are painted onto the atlas. Clear just the
  // rims and bridge when wearing another frame, keeping her original eyes.
  if(replaceFrame){
-  base+=`<g fill="none" stroke="#edaa79" stroke-width="7" stroke-linecap="round">
+  base+=`<g fill="none" stroke="#e09a6a" stroke-width="7" stroke-linecap="round">
    <circle cx="287" cy="152" r="21.8"/><circle cx="343" cy="152" r="21.8"/>
    <path d="M263 147h4M309 148q6-6 12 0M365 147h3"/>
   </g>`;
@@ -169,7 +212,7 @@ export function layers(a){
   textiles=`<g mask="url(#${alpha})">${blouse}${apronLayer}</g>`;
   if(i!==h)textiles=clip('portrait',textiles);
  }
- return `<svg class="look-art" viewBox="0 0 627 627" aria-hidden="true" focusable="false"><defs>${defs.join('')}</defs>${base}${textiles}${top}${neckwear(neck,c.collar)}</svg>`;
+ return `<svg class="look-art" viewBox="0 0 627 627" aria-hidden="true" focusable="false"><defs>${defs.join('')}</defs>${back}${base}${textiles}${top}${neckwear(neck,c.collar)}</svg>`;
 }
 
 const icons={

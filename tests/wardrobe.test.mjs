@@ -48,3 +48,64 @@ test('every editor section has one preview, selection, cancel and explicit save'
   assert.doesNotMatch(ui,/undefined|NaN/);
  }
 });
+
+// Sample the SVG clipping paths as polygons, including the quadratic arcs.
+// A path that crosses back over the brow can look valid in a markup-only test.
+function contour(path){
+ const points=[];
+ for(const [,op,values] of path.matchAll(/([MLQHVZ])([0-9. ]*)/g)){
+  const [x,y,u,v]=values.trim().split(/ +/).map(Number);
+  const [a,b]=points.at(-1)??[0,0];
+  if(op==='Q'){
+   for(let n=1;n<=16;n++){
+    const t=n/16,s=1-t;
+    points.push([a*s*s+2*x*t*s+u*t*t,b*s*s+2*y*t*s+v*t*t]);
+   }
+  }else if(op==='H')points.push([x,b]);
+  else if(op==='V')points.push([a,x]);
+  else if(op!=='Z')points.push([x,y]);
+ }
+ return points;
+}
+function inside(points,x,y){
+ let winding=0;
+ for(let j=0;j<points.length;j++){
+  const [a,b]=points[j],[u,v]=points[(j+1)%points.length];
+  if((b>y)!==(v>y)&&x<a+(y-b)*(u-a)/(v-b))winding+=v>b?1:-1;
+ }
+ return winding!==0;
+}
+test('face cuts leave a continuous forehead, eyebrow and eye region for all swaps',()=>{
+ for(const [preset,eye] of [140,151,127,149].entries())for(let hair=0;hair<4;hair++){
+  if(preset===hair)continue;
+  const art=layers(outfit({preset,hair}));
+  const path=art.match(/-portrait"><path d="([^"]+)"/)[1];
+  const shape=contour(path);
+  for(let x=268;x<=360;x+=2)for(let y=eye-40;y<=eye+11;y++){
+   assert.ok(inside(shape,x,y),'hole in face '+preset+' at '+x+','+y);
+  }
+  if(hair===1){
+   const ends=art.indexOf('-ends)">'),portrait=art.indexOf('-portrait)">');
+   assert.ok(ends>=0&&ends<portrait,'long hair should be behind the jaw');
+  }
+ }
+});
+test('hair fits stay over the temples, above the eyes and inside the portrait',()=>{
+ const eyes=[140,151,127,149],crown=[27,43,23,20],part=[83,89,70,87];
+ const transforms=new Set();
+ for(let preset=0;preset<4;preset++)for(let hair=0;hair<4;hair++){
+  const art=layers(outfit({preset,hair,dye:2}));
+  const m=art.match(/transform="matrix\(([^)]+)\)"><g clip-path="url\(#[^-]+-fringe\)/);
+  assert.ok(m);
+  transforms.add(m[1]);
+  const [w,,,h,dx,dy]=m[1].split(' ').map(Number);
+  const gap=eyes[preset]-(h*part[hair]+dy);
+  assert.ok(gap>46&&gap<68&&crown[hair]*h+dy>=5);
+  assert.ok(Math.abs(315*w+dx-315)<=1);
+  const shape=contour(art.match(/-fringe"><path d="([^"]+)"/)[1]);
+  const covered=(x,y)=>inside(shape,(x-dx)/w,(y-dy)/h);
+  for(const x of [251,379])assert.ok(covered(x,eyes[preset]-20),'temple '+preset+' '+hair);
+  for(const x of [286,344])assert.ok(!covered(x,eyes[preset]),'hair over eye');
+ }
+ assert.equal(transforms.size,13);
+});

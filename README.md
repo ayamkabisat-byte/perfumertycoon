@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.17.0
+# Perfume Tycoon — v0.17.1
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -154,3 +154,6 @@ Matikan gerakan melalui Studio → Pengaturan → Gerak ruangan & karakter. Pref
 Buka Karakter di Studio atau ketuk wajah perfumer di Racik. Pilih wajah dan nama, rambut, kemeja, apron, bingkai kacamata dan aksesori leher. Warna rambut, kemeja dan apron terpisah. Bingkai Bulat memakai kacamata bawaan Maya. Pilih Tanpa untuk melepasnya.
 
 Acak mengganti gaya tanpa mengganti wajah atau nama. Asli mengembalikan penampilan bawaan wajah terpilih. Simpan karakter menerapkan perubahan di semua ruangan, Karier dan Test Blend. Tutup atau Escape membatalkan pratinjau. Pilihan tersimpan di browser yang sama, gratis dan tidak memengaruhi simulasi. Karakter lama tetap memakai tampilan aslinya.
+
+## v0.17.1 · Penyesuaian rambut
+Lebar, tinggi dan posisi rambut disesuaikan untuk setiap pasangan wajah dan gaya. Garis potong wajah tetap utuh di sekitar alis dan mata. Rambut Ombak melintas di belakang telinga dan rahang. Gaya Cepol memiliki helaian samping yang terpisah dari kacamata dan telinga. Pilihan karakter yang tersimpan tetap berlaku.
