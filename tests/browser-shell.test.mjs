@@ -92,6 +92,16 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   field('name','First Light');field('quantity','32');field('price','30');click('launch');advanceTime(12000);assert.equal(get().game.week,0);assert.match(html,/Review rilis produk/);assert.match(html,/EDP 100 ml/);assert.doesNotMatch(html,/undefined ml/);assert.equal(get().game.products[0].launchReviews.length,3);
   const releasedBatch=get();assert.match(html,/Putar ulang produksi/);click('line-replay');click('launch');assert.deepEqual(get(),releasedBatch);
   click('release-close');assert.doesNotMatch(html,/role="dialog"/);
+  assert.match(html,/buzz-dot/);
+  click('nav',{tab:'market'});click('buzz-open');
+  assert.match(html,/Ulasan rilis/);assert.match(html,/Budget Nose/);
+  assert.match(html,/Pratinjau botol First Light/);
+  assert.doesNotMatch(html,/buzz-dot/);
+  handlers.touchstart({touches:[{clientX:150,clientY:210}],target:{closest:()=>true}});
+  handlers.touchend({changedTouches:[{clientX:150,clientY:80}]});
+  assert.match(html,/Odd Bloom/);click('buzz-step',{dir:'1'});assert.match(html,/Nose Notes/);
+  assert.deepEqual(get().game,releasedBatch.game);
+  click('buzz-back');assert.equal(get().tab,'market');
   assert.equal(get().game.products[0].stock,32);assert.equal(get().game.products[0].name,'First Light');assert.equal(get().game.products[0].components.bottles,'bot50_03');assert.equal(get().game.products[0].components.caps,'cap_03');click('nav',{tab:'lab'});click('example');assert.match(html,/Kuota rilis bulan ini habis/);assert.match(html,/aria-label="Test Blend tanpa biaya">Test Blend</);assert.equal((html.match(/data-action="practice"/g)||[]).length,1);const fullMonth=get().game;click('practice');assert.match(html,/Hasil Test Blend/);
   assert.match(html,/class="nose-stage"/);assert.match(html,/data-pose="paper"/);assert.match(html,/class="expression"/);
   click('nose-replay');click('nose-replay');assert.deepEqual(get().game,fullMonth);

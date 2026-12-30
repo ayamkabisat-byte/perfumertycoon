@@ -43,8 +43,8 @@ export function phoneKey(data,wide=false){
  <strong>${wide?'ScentBuzz · Berita & live mixing':'Buzz'}</strong>${count?`<b>${count}</b>`:''}</button>`;
 }
 function story(s,e){
- const product=s.products.find(p=>p.id===e.productId),rival=s.market.rivals.find(p=>p.id===e.productId);
- const source=s.products.find(p=>p.id===e.sourceId)??s.market.rivals.find(p=>p.id===e.sourceId);
+ const product=s.products.find(p=>p.id===e.productId),rival=s.market?.rivals?.find(p=>p.id===e.productId);
+ const source=s.products.find(p=>p.id===e.sourceId)??s.market?.rivals?.find(p=>p.id===e.sourceId);
  const title=product?.name??rival?.name??'Parfum '+e.productId;
  const host=INFLUENCERS.find(x=>x.id===e.reviewer);
  const house=RIVALS.find(x=>x.id===e.houseId)?.name??'House lain';
@@ -80,14 +80,21 @@ export function feed(data,pos,{esc,bottle,avatarSprite,materialIcon}){
  <div class="buzz-author">${esc(author)}<small>${host?.persona??(e===intro?'Komunitas parfum':'Tahun '+cal.year+' · Bulan '+cal.month+' · M'+cal.weekOfMonth)}</small></div></div>
  <div class="buzz-copy"><h3>${esc(post.title)}</h3><p>${esc(post.body)}</p></div></article>
  <div class="buzz-step"><button data-action="buzz-step" data-dir="-1" aria-label="Kabar lebih baru" ${!i?'disabled':''}>↑</button>
- <span>${list.length>1?'Geser untuk baca kabar':'Kabar baru mengikuti pasar'}</span>
+ <span>${list.length>1?'Geser gambar ke atas / bawah':'Kabar baru mengikuti pasar'}</span>
  <button data-action="buzz-step" data-dir="1" aria-label="Kabar lebih lama" ${i===list.length-1?'disabled':''}>↓</button></div>
  <button class="gold-key" data-action="${order?'live-start':'nav'}" data-tab="market">${next}</button>
  <small>${order?'Bespoke · 1 klien pribadi · 80 kredit + tip':'Pelanggan baru dalam '+calendar(s).weeksUntilReset+' minggu'}</small>
  </section>`;
 }
 export function liveTiles(s,order){
- return `<div class="live-counter"><b>● LIVE</b><span>${audience(s,order)} nonton</span></div>${hearts}`;
+ const x=progress(order);
+ const [who,line]=x.banned?[order.house,'Tanpa '+notes(order.avoid)+', ya.']:
+  x.bonus?['Penonton','Pilihan kami masuk! +15 tip']:
+  x.poll?['Hasil voting',notes(order.vote)+' · Top ≥2 ml']:
+  x.heart>=5&&x.heart<=10?[order.house,'Pas wanginya!']:
+  x.total?['@ara','Aku tunggu hasilnya!']:[order.house,'Hai, Kak!'];
+ return `<div class="live-counter"><b>● LIVE</b><span>${audience(s,order)} nonton</span></div>
+ <span class="live-comment" role="status"><b>${who}</b>${line}</span>${hearts}`;
 }
 export function liveHint(o){
  const x=progress(o),lead=notes(o.lead),base=notes(o.base);

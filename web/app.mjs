@@ -54,6 +54,7 @@ E.jobBoard(G());
 if(data.tab==='commission'&&!G().jobs.active)data.tab='jobs';
 let buzzIndex=0,buzzFrom='office';
 if(data.tab==='live'&&!G().bespoke?.active)data.tab='buzz';
+if(data.tab==='live')activeLayer='heart';
 const live=()=>data.tab==='live'?G().bespoke?.active:null;
 const client=()=>live()??(data.tab==='commission'?G().jobs.active:null);
 const desk=()=>client()??data;
@@ -249,7 +250,8 @@ function ingredientTray(available,total,state){
  const unlocked=new Set(available.map(m=>m.id));
  const pool=(showLocked?Object.values(INGREDIENTS):available).filter(m=>trayFamily==='all'||m.family===trayFamily);
  const ideal={top:85,heart:50,base:15}[activeLayer];
- const priority=id=>live()&&id===({heart:live().lead,base:live().base,top:live().vote})[activeLayer]?2:client()&&[client().lead,client().base].includes(id)?1:0;
+ const pick=live()&&({heart:live().lead,base:live().base,top:total>=10000?live().vote:null})[activeLayer];
+ const priority=id=>id===pick?2:client()&&[client().lead,client().base].includes(id)?1:0;
  pool.sort((a,b)=>priority(b.id)-priority(a.id)||Number(unlocked.has(b.id))-Number(unlocked.has(a.id))||Math.abs(a.volatility-ideal)-Math.abs(b.volatility-ideal));
  const pages=Math.max(1,Math.ceil(pool.length/6));trayPage=Math.min(trayPage,pages-1);
  const trends=G().progression.completed.includes('market_observation')?new Set(E.marketResearchReport(G()).topNotes.filter(t=>t.direction==='Rising'||t.popularity==='High').map(t=>t.id)):new Set();
@@ -785,7 +787,7 @@ try{render();save();}catch(e){
 }
 
 document.addEventListener?.('keydown',event=>{
- if(data.tab==='buzz'&&!conflict){
+ if(data.tab==='buzz'&&!conflict&&!roomPreview){
   if(event.key==='Escape'){go(buzzFrom);return;}
   if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();stepBuzz(event.key==='ArrowDown'?1:-1);return;}
  }
