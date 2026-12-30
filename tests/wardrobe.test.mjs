@@ -14,7 +14,7 @@ test('all four old avatars retain their name, style and original art after migra
  assert.deepEqual(outfit(null),outfit());
 });
 test('face, hair, fabrics and accessories are independent and reset retains the face and name',()=>{
- const draft=Object.freeze(outfit({preset:1,name:'Nose'}));
+ const draft=Object.freeze(outfit({preset:1,name:'Nose',gender:'all'}));
  let next=changeLook(draft,'avatar-preset',{index:'3'});
  assert.equal(next.hair,1);
  for(const [key,count] of Object.entries(limits)){
@@ -24,7 +24,7 @@ test('face, hair, fabrics and accessories are independent and reset retains the 
  }
  assert.equal(changeLook(next,'avatar-cycle',{dir:'1'},'apron').apron,0);
  assert.equal(changeLook(next,'avatar-shuffle',{}).preset,3);
- assert.deepEqual(changeLook(next,'avatar-reset',{}),outfit({preset:3,name:'Nose'}));
+ assert.deepEqual(changeLook(next,'avatar-reset',{}),outfit({preset:3,name:'Nose',gender:'all'}));
  assert.deepEqual(changeLook(next,'avatar-option',{key:'__proto__',index:1}),next);
  assert.deepEqual(changeLook(next,'avatar-option',{key:'shirt',index:10}),next);
  assert.equal(draft.preset,1);
@@ -108,4 +108,62 @@ test('hair fits stay over the temples, above the eyes and inside the portrait',(
   for(const x of [286,344])assert.ok(!covered(x,eyes[preset]),'hair over eye');
  }
  assert.equal(transforms.size,13);
+});
+
+const group=(look,gender)=>changeLook(look,'avatar-gender',{gender});
+test('legacy looks start in a compatible group without changing any selected features',()=>{
+ for(const [preset,gender] of ['male','female','male','female'].entries()){
+  assert.equal(outfit({preset}).gender,gender);
+  assert.equal(outfit({preset,gender:'all'}).gender,'all');
+ }
+ for(const original of [
+  {preset:2,hair:3,shirt:1},{preset:1,apron:3},{preset:2,shirt:3},
+  {preset:0,gender:'female',apron:2},{preset:3,gender:'__proto__',hair:0}
+ ]){
+  const look=outfit(original);
+  assert.equal(look.gender,'all');
+  for(const [k,id] of Object.entries(original))if(k!=='gender')assert.equal(look[k],id);
+  assert.deepEqual(outfit(look),look);
+ }
+});
+test('switching groups pairs related styles and keeps all shared choices',()=>{
+ const look=Object.freeze(outfit({preset:2,hair:0,shirt:2,apron:3,cloth:5,dye:4,glasses:2,neck:3,fabric:4,name:'Perfumer'}));
+ const female=group(look,'female');
+ assert.deepEqual(female,{...look,gender:'female',preset:3,hair:1,shirt:3,apron:2});
+ assert.deepEqual(group(female,'male'),look);
+ assert.deepEqual(group(female,'all'),{...female,gender:'all'});
+ assert.deepEqual(group(female,'bogus'),female);
+ assert.deepEqual(changeLook(female,'avatar-option',{key:'apron',index:'3'}),female);
+ assert.deepEqual(changeLook(female,'avatar-preset',{index:'0'}),female);
+ assert.equal(changeLook(female,'avatar-reset',{}).gender,'female');
+ assert.equal(group(outfit({shirt:1,apron:1}),'female').shirt,1);
+});
+test('editor, both directions of cycling and shuffle share the same stable option ids',()=>{
+ const groups={
+  male:{preset:[0,2],hair:[0,2],shirt:[0,1,2],apron:[0,1,3]},
+  female:{preset:[1,3],hair:[1,3],shirt:[0,1,3],apron:[0,1,2]},
+  all:{preset:[0,1,2,3],hair:[0,1,2,3],shirt:[0,1,2,3],apron:[0,1,2,3]}
+ };
+ for(const [gender,options] of Object.entries(groups)){
+  const initial=group(outfit(),gender);
+  for(const [key,ids] of Object.entries(options)){
+   const html=dressingRoom(initial,key,'Perfumer',()=>'<span/>');
+   assert.equal((html.match(/data-action="avatar-gender"/g)||[]).length,3);
+   const rendered=[...html.matchAll(/data-key="(\w+)" data-index="(\d+)"/g)].filter(m=>m[1]===key).map(m=>Number(m[2]));
+   assert.deepEqual(rendered,ids);
+   for(const dir of ['1','-1']){
+    let current=initial;
+    for(let i=0;i<ids.length;i++){
+     current=changeLook(current,'avatar-cycle',{dir},key);
+     assert.equal(current[key],ids[((i+1)*Number(dir)+ids.length)%ids.length]);
+    }
+   }
+  }
+  for(let i=0;i<36;i++){
+   const next=changeLook(initial,'avatar-shuffle',{});
+   assert.equal(next.preset,initial.preset);
+   for(const [k,ids] of Object.entries(options))assert.ok(ids.includes(next[k]));
+   assert.deepEqual(outfit(next),next);
+  }
+ }
 });

@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.17.1
+# Perfume Tycoon — v0.17.2
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -157,3 +157,8 @@ Acak mengganti gaya tanpa mengganti wajah atau nama. Asli mengembalikan penampil
 
 ## v0.17.1 · Penyesuaian rambut
 Lebar, tinggi dan posisi rambut disesuaikan untuk setiap pasangan wajah dan gaya. Garis potong wajah tetap utuh di sekitar alis dan mata. Rambut Ombak melintas di belakang telinga dan rahang. Gaya Cepol memiliki helaian samping yang terpisah dari kacamata dan telinga. Pilihan karakter yang tersimpan tetap berlaku.
+
+## v0.17.2 · Filter karakter dan pakaian
+Di Karakter, pilih Laki-laki, Perempuan atau Semua. Laki-laki mencakup Ari dan Rafi, Belah dan Keriting, baju Kotak dan apron Kulit. Perempuan mencakup Nara dan Maya, Ombak dan Cepol, baju Bunga dan apron Bordir. Kedua kelompok mendapat baju Polos dan Salur, apron Klasik dan Garis, serta seluruh warna dan aksesori.
+
+Panah dan Acak mengikuti filter. Semua membuka setiap pilihan. Ganti kelompok untuk mencoba pasangan yang sesuai, lalu Simpan karakter untuk menerapkan atau tutup untuk membatalkan. Kombinasi lama yang mencampur kelompok muncul di Semua. Filter tidak berpengaruh pada simulasi.

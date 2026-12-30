@@ -1,4 +1,4 @@
-// Each cut uses the original atlas coordinates. A saved look only stores option indices.
+// The collection filters existing indices. The atlas and saved style ids stay unchanged.
 export const faces=['Ari','Nara','Rafi','Maya'];
 const hair=['Belah','Ombak','Keriting','Cepol'];
 const dyes=[
@@ -21,6 +21,29 @@ const secondary={hair:['Warna rambut',dyes,'dye'],shirt:['Warna baju',shirts,'cl
  glasses:['Leher',['Tanpa','Pita','Syal','Liontin'],'neck']};
 export const limits=Object.fromEntries([...Object.entries(categories).map(([key,[,options]])=>[key,options.length]),
  ...Object.values(secondary).map(([,options,key])=>[key,options.length])]);
+const titles={male:'Laki-laki',female:'Perempuan',all:'Semua'};
+const collections={
+ male:{preset:[0,2],hair:[0,2],shirt:[0,1,2],apron:[0,1,3]},
+ female:{preset:[1,3],hair:[1,3],shirt:[0,1,3],apron:[0,1,2]},
+ all:{}
+};
+const fullList=Object.fromEntries(Object.entries(limits).map(([key,n])=>[key,Array.from({length:n},(_,i)=>i)]));
+const choices=(gender,key)=>collections[gender][key]??fullList[key];
+function compatible(look,gender){
+ return Object.entries(collections[gender]).every(([key,ids])=>ids.includes(look[key]));
+}
+function switchGroup(look,gender){
+ if(!Object.hasOwn(collections,gender))return look;
+ const next={...look,gender};
+ // Match Ari with Nara and Rafi with Maya. Shared items keep their current values.
+ for(const [key,ids] of Object.entries(collections[gender])){
+  if(ids.includes(look[key]))continue;
+  const other=gender==='female'?'male':'female';
+  const slot=collections[other][key].indexOf(look[key]);
+  next[key]=ids[slot]??ids[0];
+ }
+ return next;
+}
 export function outfit(a={}){
  const look={name:typeof a?.name==='string'?a.name.slice(0,24):'Perfumer'};
  for(const [key,max] of Object.entries(limits)){
@@ -28,19 +51,27 @@ export function outfit(a={}){
   const fallback=key==='hair'?look.preset:key==='glasses'&&look.preset===3?1:0;
   look[key]=Number.isInteger(n)&&n>=0&&n<max?n:fallback;
  }
+ // Old mixed looks must open unchanged, even if a saved filter is invalid.
+ look.gender=Object.hasOwn(collections,a?.gender)&&compatible(look,a.gender)
+  ?a.gender:Object.keys(titles).find(g=>compatible(look,g));
  return look;
 }
-export function changeLook(look,action,{index,key,dir},tab){
+export function changeLook(look,action,{index,key,dir,gender},tab){
  const next={...look};
- if(action==='avatar-reset')return outfit({preset:look.preset,name:look.name});
+ if(action==='avatar-gender')return switchGroup(look,gender);
+ if(action==='avatar-reset')return outfit({preset:look.preset,name:look.name,gender:look.gender});
  if(action==='avatar-shuffle'){
   // Cosmetic randomness is deliberately separate from the simulation seed.
-  for(const [k,max] of Object.entries(limits))if(k!=='preset')next[k]=Math.floor(Math.random()*max);
+  for(const k of Object.keys(limits))if(k!=='preset'){
+   const ids=choices(look.gender,k);
+   next[k]=ids[Math.floor(Math.random()*ids.length)];
+  }
  }else if(action==='avatar-cycle'&&Object.hasOwn(categories,tab)){
-  next[tab]=(look[tab]+(dir==='-1'?-1:1)+limits[tab])%limits[tab];
+  const ids=choices(look.gender,tab);
+  next[tab]=ids[(ids.indexOf(look[tab])+(dir==='-1'?-1:1)+ids.length)%ids.length];
  }else{
   if(action==='avatar-preset')key='preset';
-  if(Object.hasOwn(limits,key)&&Number.isInteger(+index)&&+index>=0&&+index<limits[key])next[key]=+index;
+  if(Object.hasOwn(limits,key)&&choices(look.gender,key).includes(+index))next[key]=+index;
  }
  return next;
 }
@@ -226,9 +257,9 @@ const icon=k=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" strok
 export function dressingRoom(look,tab,escapedName,portrait){
  const [title,styles]=categories[tab];
  const choice=(key,label,i,body,cls='')=>`<button type="button" data-action="${key==='preset'?'avatar-preset':'avatar-option'}" data-key="${key}" data-index="${i}" class="look-option ${cls}" aria-label="${label}" aria-pressed="${look[key]===i}">${body}</button>`;
- const row=(key,options)=>`<div class="look-choices">${options.map((label,i)=>choice(key,label,i,label)).join('')}</div>`;
+ const row=(key,options)=>`<div class="look-choices">${choices(look.gender,key).map(i=>choice(key,options[i],i,options[i])).join('')}</div>`;
  function options(){
-  if(tab==='preset')return `<div class="look-choices">${faces.map((label,i)=>choice('preset',label,i,`<span class="head-crop">${portrait(outfit({preset:i}))}</span>${label}`,'head-choice')).join('')}</div>
+  if(tab==='preset')return `<div class="look-choices">${choices(look.gender,'preset').map(i=>choice('preset',faces[i],i,`<span class="head-crop">${portrait(outfit({preset:i}))}</span>${faces[i]}`,'head-choice')).join('')}</div>
    <label class="look-name">Nama perfumer<input id="avatar-name" maxlength="24" autocomplete="off" value="${escapedName}"></label>`;
   const [desc,items,key]=secondary[tab];
   return `<div class="look-line">${tab==='glasses'?'Bingkai':tab==='hair'?'Gaya rambut':'Motif'}</div>${row(tab,styles)}
@@ -237,6 +268,9 @@ export function dressingRoom(look,tab,escapedName,portrait){
  }
  return `<div class="avatar-backdrop dressing-backdrop"><section class="avatar-modal dressing" role="dialog" aria-modal="true" aria-label="Kustomisasi karakter">
  <header><h2>Karakter</h2><button type="button" data-action="avatar-close" aria-label="Tutup kustomisasi karakter">×</button></header>
+ <div class="look-gender" role="group" aria-label="Filter gender">
+ ${Object.entries(titles).map(([id,label])=>`<button type="button" data-action="avatar-gender" data-gender="${id}" aria-pressed="${id===look.gender}">${label}</button>`).join('')}
+ </div>
  <div class="portrait-stage">
  <div class="look-model">${portrait(look)}</div>
  <button type="button" data-action="avatar-cycle" data-dir="-1" aria-label="${title} sebelumnya">‹</button>
