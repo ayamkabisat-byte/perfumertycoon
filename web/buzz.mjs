@@ -1,4 +1,5 @@
-import {calendar} from './src/engine.mjs';
+import {gains} from './career.mjs';
+import {calendar,previewLearning,clientWeeks} from './src/engine.mjs';
 import {INGREDIENTS} from './src/config.mjs';
 import {INFLUENCERS,RIVALS} from './src/market-config.mjs';
 import {request,progress,estimate,audience} from './src/bespoke.mjs';
@@ -58,7 +59,7 @@ function story(s,e){
   hidden_gem:'Sempat terlewat saat rilis. Kini komunitas mulai menemukan keunikan aromanya.',
   controversial_review:'Satu ulasan memicu perdebatan. Makin banyak yang kenal, tapi sentimen ikut turun.',
   nostalgia_revival:'Para kolektor berbagi kenangan tentang parfum ini. Siapa yang masih menyimpannya?',
-  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit.${e.settled?' Tunggakan dibayar '+fmt(e.settled)+' kredit.':''}`
+  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit. ${e.learning?gains(e.learning)+' · +1 reputasi.':''}${e.settled?' Tunggakan dibayar '+fmt(e.settled)+' kredit.':''}`
  };
  return {host,product,tag:headline(e)??'Selamat datang',
   title:e.type==='welcome'?'Studio kamu bisa siaran!':e.type==='bespoke_live'?e.title:e.type==='trend_emergence'?notes(e.topicId):title,
@@ -71,7 +72,7 @@ export function feed(data,pos,{esc,bottle,avatarSprite,materialIcon}){
  const look=host?outfit({preset:[2,0,1,3,1,2][idx],dye:idx,glasses:idx%3,cloth:idx%3,fabric:idx}):data.avatar;
  const order=request(s),cal=calendar(e);
  const item=product?bottle(product):INGREDIENTS[e.topicId]?materialIcon(INGREDIENTS[e.topicId]):'';
- const next=order?(s.bespoke?.active?'Lanjutkan LIVE':'Racik LIVE')+' · '+order.house:'Pesanan selesai · Lihat pasar';
+ const next=order?(s.bespoke?.active?'Lanjutkan LIVE':'Terima LIVE')+' · '+order.house:'Pesanan selesai · Lihat pasar';
  return `<section class="buzz" data-motion="${data.motion!==false}" aria-label="ScentBuzz">
  <header><button data-action="buzz-back" aria-label="Tutup ScentBuzz">‹</button><h2>Scent<span>Buzz</span></h2><small>${i+1} / ${list.length}</small></header>
  <article class="buzz-post" aria-live="polite">
@@ -82,8 +83,8 @@ export function feed(data,pos,{esc,bottle,avatarSprite,materialIcon}){
  <div class="buzz-step"><button data-action="buzz-step" data-dir="-1" aria-label="Kabar lebih baru" ${!i?'disabled':''}>↑</button>
  <span>${list.length>1?'Geser gambar ke atas / bawah':'Kabar baru mengikuti pasar'}</span>
  <button data-action="buzz-step" data-dir="1" aria-label="Kabar lebih lama" ${i===list.length-1?'disabled':''}>↓</button></div>
- <button class="gold-key" data-action="${order?'live-start':'nav'}" data-tab="market">${next}</button>
- <small>${order?'Bespoke · 1 klien pribadi · 80 kredit + tip':'Pelanggan baru dalam '+calendar(s).weeksUntilReset+' minggu'}</small>
+ <button class="gold-key" data-action="${order?'live-start':'nav'}" data-id="${order?.id??''}" data-tab="market">${next}</button>
+ <small>${order?'80 kredit + tip · '+(order.due?'Sisa '+(order.due-s.week)+' minggu':'Tawaran '+calendar(s).weeksUntilReset+' minggu · Kerja '+clientWeeks+' minggu')+' · Telat −2 reputasi':'Pelanggan baru dalam '+calendar(s).weeksUntilReset+' minggu'}</small>
  </section>`;
 }
 export function liveTiles(s,order){
@@ -109,7 +110,7 @@ export function liveHint(o){
 export function liveSheet(s){
  const o=s.bespoke.active,x=progress(o),r=x.total===20&&x.fits?estimate(s):null;
  const step=(n,min,max)=>n>=min&&n<=max?'✓ ':'';
- return `<article class="live-sheet"><small>● LIVE · ${o.house} · Pesanan pribadi</small>
+ return `<article class="live-sheet"><small>● LIVE · ${o.house} · Pesanan pribadi · Sisa ${o.due-s.week} minggu</small>
  <h3>${o.title}</h3><p>“${o.story}”</p>
  <div class="live-list">
  <strong>${step(x.heart,5,10)}Heart · ${notes(o.lead)}</strong><span>${fmt(x.heart)} / 5–10 ml</span>
@@ -117,7 +118,7 @@ export function liveSheet(s){
  <strong>${!x.banned?'✓ ':''}Tanpa ${notes(o.avoid)}</strong><span>${fmt(x.banned)} ml</span>
  </div>
  <p>${x.poll?`Penonton memilih ${notes(o.vote)}. Tambahkan minimal 2 ml di Top untuk tip 15 kredit. ${x.bonus?'✓ Terpenuhi':'Opsional.'}`:'Saat racikan mencapai 10 ml, penonton akan memilih satu bahan untuk bonus tip.'}</p>
- ${r?`<strong>Nilai ${r.score}/100 · Honor 80 + tip ${r.tip}</strong>
+ ${r?`<strong>Nilai ${r.score}/100 · Honor 80 + tip ${r.tip}</strong><p>${gains(previewLearning(s,{kind:'live',score:r.score}))}</p>
  ${s.economy.arrears?`<p>Potongan tunggakan ${fmt(Math.min(r.fee,s.economy.arrears/100))} kredit.</p>`:''}
  <button data-action="live-send" class="gold-key block">Kirim ke ${o.house} · +${fmt(Math.max(0,r.fee-s.economy.arrears/100))} kredit</button>`:
  `<strong>${fmt(x.total)}/20 ml · Honor 80 kredit + tip</strong><p>${x.total===20?liveHint(o):'Lengkapi dengan bahan pilihanmu. Biaya ditanggung pelanggan. Kuota trial dan rilis tetap utuh.'}</p>`}

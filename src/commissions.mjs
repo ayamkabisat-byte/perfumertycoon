@@ -1,6 +1,7 @@
+import {calendar} from './calendar.mjs';
 import {INGREDIENTS} from './config.mjs';
 import {transact} from './economy.mjs';
-import {learnContract} from './progression.mjs';
+import {learnClient} from './progression.mjs';
 
 // All houses, budgets and probabilities are fictional game parameters.
 // Lead and supporting note ranges in ml per 20 ml, narrower for prestige work.
@@ -42,10 +43,17 @@ export function perfumerProfile(s){
   const mean=reviews.length?sum(reviews,'score')/reviews.length:0;
   reputation+=2+Math.min(6,Math.floor(p.sold/30))+(mean>=75?14:mean>=60?4:0);
  }
- for(const h of j.history){
+ // Interleave private outcomes with House work in completion order.
+ const clients=s.clientHistory??[];
+ let index=0;
+ const apply=delta=>{reputation=Math.min(100,Math.max(0,reputation+delta));};
+ reputation=Math.min(100,reputation);
+ for(const [i,h] of j.history.entries()){
+  while(clients[index]?.afterJobs<=i)apply(clients[index++].change);
   const change=h.result==='paid'?(h.score>=85?12:8):h.result==='lost'?0:-3;
-  reputation=Math.min(100,Math.max(0,reputation+change));
+  apply(change);
  }
+ while(index<clients.length)apply(clients[index++].change);
  for(const family of [...s.products.map(p=>dominant(p.profile?.families)),...done.map(h=>h.family)]){
   if(family)families[family]=(families[family]??0)+1;
  }
@@ -55,8 +63,10 @@ export function perfumerProfile(s){
 }
 export function jobBoard(s){
  const j=initJobs(s);
- if(j.month===s.releaseMonth)return j.board;
- j.month=s.releaseMonth;
+ const cal=calendar(s);
+ if(j.month===cal.monthKey)return j.board;
+ const previous=j.board.find(x=>x.kind==='offer')?.house;
+ j.month=cal.monthKey;
  const p=perfumerProfile(s);
  const make=(index,kind,threshold,chance=100)=>({
   ...briefs[index],id:j.month+'-'+kind,kind,threshold,chance,status:'open',duration:4,
@@ -66,8 +76,9 @@ export function jobBoard(s){
   make(3+(j.month+1)%3,'contest',72)];
  if(p.reputation>=8){
   const pool=p.reputation>=20?briefs.slice(6):briefs.slice(3,6).filter(b=>!j.board.some(job=>job.house===b.house));
-  const match=pool.filter(b=>[b.lead,b.base].some(id=>INGREDIENTS[id].family===p.signature));
-  const options=match.length&&roll(j,9)<65?match:pool;
+  const available=pool.length>1?pool.filter(b=>b.house!==previous):pool;
+  const match=available.filter(b=>[b.lead,b.base].some(id=>INGREDIENTS[id].family===p.signature));
+  const options=match.length&&roll(j,9)<65?match:available;
   const brief=options[(j.month+roll(j,3))%options.length];
   j.board.unshift(make(briefs.indexOf(brief),'offer',p.reputation>=20?80:74));
  }
@@ -121,7 +132,7 @@ export function deliverJob(s,formula,assessment){
  if(won){
   const amount=entry.fee*100;
   transact(s,'contract_fee',{cash:amount,income:amount,details:{jobId:a.id}});
-  learnContract(s,a.id);
+  entry.learning=learnClient(s,entry);
  }
  return entry;
 }

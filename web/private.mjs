@@ -1,4 +1,5 @@
-import {calendar} from './src/engine.mjs';
+import {gains} from './career.mjs';
+import {calendar,previewLearning,clientWeeks} from './src/engine.mjs';
 import {INGREDIENTS} from './src/config.mjs';
 import {labels,letters,review,suggest} from './src/private.mjs';
 
@@ -28,16 +29,23 @@ export function envelope(){
  <svg viewBox="0 0 70 50" aria-hidden="true" stroke="#74411d" stroke-width="1.8" stroke-linejoin="round"><path fill="#dfb573" d="M4 4h62v42H4Z"/><path fill="#f9e3ac" d="M4 46l31-26 31 26z"/><path fill="#fff2cd" d="M4 4l31 25L66 4Z"/><circle cx="35" cy="26" r="10" fill="#983829"/><circle cx="35" cy="26" r="7" fill="none" stroke="#e59b61"/><path d="M35 20q-8 9 0 10 8-1 0-10" fill="#f6d793"/></svg>
  <b>Private</b></button>`;
 }
-export function inbox(s){
+export function inbox(s,selected){
  const orders=letters(s),count=orders.filter(o=>o.receipt).length;
- const cal=calendar(s);
+ const cal=calendar(s),picked=orders.find(o=>o.id===selected&&!o.receipt&&!o.due);
+ if(picked)return `<section class="pb-box"><header><h2>Surat pribadi</h2><button data-action="close-letter">Tutup</button></header>
+ ${letterView(picked)}<article class="pb-request pb-reply">
+ <strong>Honor ${picked.fee} kredit + tip</strong>
+ <p>${gains(previewLearning(s,picked))} jika dikirim sekarang. Nilai 90+ memberi tambahan 2 XP dasar.</p>
+ <p>Terima dalam ${cal.weeksUntilReset} minggu. Setelah menerima, selesaikan dalam ${clientWeeks} minggu. Tepat waktu +1 reputasi, terlambat −2.</p>
+ <button class="gold-key block" data-action="accept-letter" data-id="${picked.id}">Terima & racik</button>
+ <button class="secondary block" data-action="close-letter">Kembali tanpa menerima</button></article></section>`;
  return `<section class="pb-box">
  <header><div><small>STUDIO · BULAN ${cal.month}</small><h2>Private Bespoke</h2></div><button data-action="nav" data-tab="office">Studio</button></header>
  <p>Pilih surat untuk meracik secara pribadi. Klien membayar bahan. Trial dan kuota rilis tetap utuh.</p>
  ${orders.map(o=>`<button data-action="read-letter" data-id="${o.id}" class="pb-letter" style="--ink:${inks[o.kind]}">
  ${sketch(o)}<span><small>${labels[o.kind]} · ${o.house}</small><strong>${o.title}</strong>
- <em>${o.receipt?'✓ Terkirim · +'+ml(o.receipt.amount-(o.receipt.settled??0))+' kredit':(o.draft.length?'Lanjutkan':'Honor '+o.fee+' kredit')+' · '+(o.draft.length?ml(o.draft.reduce((n,x)=>n+x.ul,0)/1000)+' ml':'Baca surat')}</em></span><b>›</b></button>`).join('')}
- <footer>${count}/4 selesai · Surat baru dalam ${cal.weeksUntilReset} minggu. Racikan yang sudah dimulai tetap tersimpan.</footer></section>`;
+ <em>${o.receipt?'✓ Terkirim · +'+ml(o.receipt.amount-(o.receipt.settled??0))+' kredit':(o.due?'Sisa '+(o.due-s.week)+' minggu · '+ml(o.draft.reduce((n,x)=>n+x.ul,0)/1000)+' ml':'Honor '+o.fee+' kredit · Baca surat')}</em></span><b>›</b></button>`).join('')}
+ <footer>${count}/4 selesai · Surat baru dalam ${cal.weeksUntilReset} minggu. Surat yang belum diterima berganti tanpa penalti.</footer></section>`;
 }
 export function letterView(o){
  return `<div class="pb-paper" style="--ink:${inks[o.kind]}"><small>${labels[o.kind]} · Dari ${o.house}</small><h3>${o.title}</h3><p>“${o.story}”</p></div>`;
@@ -47,7 +55,7 @@ export function receipt(o){
  <article class="pb-reply">${sketch(o)}<h3>${o.title}</h3><p>“${o.reply}”</p><em>— ${o.house}</em>
  <b>Nilai ${o.receipt.score}/100</b><span>Honor ${o.fee} + tip ${o.receipt.tip}</span>
  ${o.receipt.settled?`<span>Tunggakan dibayar ${ml(o.receipt.settled)} kredit</span>`:''}
- <strong>+${ml(o.receipt.amount-(o.receipt.settled??0))} kredit</strong><div class="pb-stamp">TERKIRIM</div></article></section>`;
+ <strong>+${ml(o.receipt.amount-(o.receipt.settled??0))} kredit</strong>${o.receipt.learning?`<span>${gains(o.receipt.learning)} · +1 reputasi</span>`:''}<div class="pb-stamp">TERKIRIM</div></article></section>`;
 }
 export function privateHint(s,o,layer){
  const r=review(s,o),failed=r.checks.find(t=>t.over);
@@ -75,7 +83,7 @@ export function deskView(o,motion){
 export function requestSheet(s,o){
  const r=review(s,o);
  return `<article class="pb-request">${letterView(o)}
- <h4>Catatan perfumer</h4>
+ <p>Sisa ${o.due-s.week} minggu · Terlambat −2 reputasi</p><h4>Catatan perfumer</h4>
  ${r.refs.map(ref=>`<div class="pb-goal"><strong>${ref.ok?'✓ ':''}${ref.name} · ${ref.match===null?'min. '+ref.min+'%':ref.match+'% / min. '+ref.min+'%'}</strong>
  <span>${ref.ids.map(name).join(' → ')}</span></div>`).join('')}
  ${r.refs.length?'<p>Kemiripan dinilai saat 20 ml dari profil aroma, pembuka, dan aroma akhir.'+(r.refs.length===2?' Seimbangkan keduanya untuk nilai lebih tinggi.':'')+'</p>':''}
@@ -83,6 +91,7 @@ export function requestSheet(s,o){
  ${t.ids.length>1?'<span>'+sep(t.ids.filter(id=>s.materialCollection.includes(id)))+'</span>':''}</div>`).join('')}
  ${r.checks.some(t=>t.ids.length>1)?'<p>Boleh padukan bahan dalam satu kelompok. Takarannya dijumlahkan.</p>':''}
  <strong>${ml(r.total)}/20 ml · Honor ${o.fee} kredit${r.ready?' + tip '+r.tip:' + tip'}</strong>
+ ${r.ready?`<p>${gains(previewLearning(s,{kind:o.kind,score:r.score}))}</p>`:''}
  ${r.ready&&s.economy.arrears?`<p>Potongan tunggakan ${ml(Math.min(r.amount,s.economy.arrears/100))} kredit.</p>`:''}
  ${r.ready?`<button class="gold-key" data-action="private-send">Kirim ke ${o.house} · +${ml(Math.max(0,r.amount-s.economy.arrears/100))} kredit</button>`:r.total===20?`<p class="pb-warning">${privateHint(s,o,'top')}</p>`:'<p>Lengkapi hingga 20 ml dengan bahan pilihanmu.</p>'}
  <button data-action="sheet-close" class="pb-continue">${r.total?'Kembali meracik':'Mulai meracik'}</button>

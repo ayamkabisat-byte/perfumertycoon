@@ -1,3 +1,4 @@
+import {calendar} from './calendar.mjs';
 import {spend,initEconomy} from './economy.mjs';
 import {CAREER_TIERS,LABS,LEARNING,RESEARCH} from './progression-config.mjs';
 import {INGREDIENTS,RULES} from './config.mjs';
@@ -28,12 +29,46 @@ export function materialAccess(s,id){
 }
 export function materialMastery(s,id){return s.progression?.mastery[id]??0;}
 function addSkill(p,key,n){p.skills[key]=bounded(p.skills[key]+n);}
-function reward(s,source,xp,rp,details={}){
- const p=initProgression(s);
- p.xp+=xp;p.rp+=rp;p.experienceLog.push({week:s.week,source,xp,rp,...details});
- const current=s.level;const next=CAREER_TIERS.filter(t=>p.xp>=t.xp).at(-1)?.level??1;
- if(next>current){s.level=next;record(s,"career_level_up",{from:current,to:next});}
- return {xp,rp};
+// Count 1/50 XP units. Only the marginal reward is discounted and fractions
+// survive a change of month. The game calendar is 4/4/5, not 4 weeks per month.
+const units=x=>50*Math.min(30,x)+5*Math.min(100,Math.max(0,x-30))+Math.max(0,x-130);
+export function learningMonth(s){
+ const month=calendar(s).monthKey,old=s.progression?.learning;
+ return old?.month===month?{...old}:{month,raw:0,carry:old?.carry??0,bonusUsed:false};
+}
+function quote(s,base,rp,client){
+ const m=learningMonth(s),bonus=client&&!m.bonusUsed;
+ const raw=base+(bonus?12:0),delta=units(m.raw+raw)-units(m.raw);
+ const xp=Math.floor((m.carry+delta)/50);
+ m.carry=(m.carry+delta)%50;m.raw+=raw;m.bonusUsed||=bonus;
+ return {points:{xp,rp:rp+(bonus?1:0),effective:delta/50,raw,bonus},next:m};
+}
+function reward(s,source,base,rp,details={},client=false){
+ const p=initProgression(s),{points,next}=quote(s,base,rp,client);
+ p.learning=next;
+ p.xp+=points.xp;p.rp+=points.rp;p.experienceLog.push({week:s.week,source,...points,...details});
+ const current=s.level;const level=CAREER_TIERS.filter(t=>p.xp>=t.xp).at(-1)?.level??1;
+ if(level>current){s.level=level;record(s,"career_level_up",{from:current,to:level});}
+ return points;
+}
+const bespokeXP={notes:4,memory:6,twist:5,duo:6,live:5};
+function terms({kind,score,royalty}){
+ if(kind==='offer')return [royalty?20:12,3,true];
+ if(kind==='contest')return [25,2,false];
+ if(Object.hasOwn(bespokeXP,kind))return [bespokeXP[kind]+(score>=90?2:0),1,true];
+ return [0,0,false];
+}
+export function previewLearning(s,order){
+ const [xp,rp,client]=terms(order);
+ return quote(s,xp,rp,client).points;
+}
+export function learnClient(s,order){
+ const [xp,rp,client]=terms(order);
+ if(!xp)return previewLearning(s,order);
+ const bespoke=Object.hasOwn(bespokeXP,order.kind);
+ if(!bespoke)addSkill(initProgression(s),'blending',.3);
+ const info=bespoke?{orderId:order.id}:{jobId:order.id};
+ return reward(s,bespoke?'bespoke_delivery':'client_delivery',xp,rp,info,client);
 }
 function composition(f){const out={};for(const x of f)out[x.id]=(out[x.id]??0)+x.ul;return out;}
 function formulaDistance(a,b){
@@ -153,7 +188,3 @@ export function marketResearchReport(s){
  return {week:s.week,topNotes:rank(s.trend),topFamilies:rank(s.market.families)};
 }
 
-export function learnContract(s,jobId){
- addSkill(initProgression(s),'blending',.3);
- reward(s,'client_delivery',16,0,{jobId});
-}

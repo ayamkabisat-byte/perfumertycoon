@@ -1,3 +1,8 @@
+import {migrateClients,expireClients} from './clients.mjs';
+export {deadlines,migrateClients,clientWeeks} from './clients.mjs';
+import {calendar} from './calendar.mjs';
+export {calendar};
+export {previewLearning,learningMonth} from './progression.mjs';
 import {initJobs,jobBoard,assessJob,deliverJob,tickJobs} from './commissions.mjs';
 export {jobBoard,jobMaterials,perfumerProfile,takeJob,cancelJob} from './commissions.mjs';
 import {RULES,INGREDIENTS,PACKAGING} from './config.mjs';
@@ -16,13 +21,6 @@ export function createGame(seed=12345){
   initMarket(game);initProgression(game);initEconomy(game);jobBoard(game);return game;
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
-// Each 13-week market season consists of two four-week months and a five-week month.
-export function calendar({week}){
- const seasonIndex=Math.floor(week/13),offset=week%13,part=offset<4?0:offset<8?1:2;
- const monthKey=seasonIndex*3+part,weekOfMonth=offset-part*4+1,weeksInMonth=part===2?5:4;
- return {year:Math.floor(week/52)+1,season:RULES.seasons[seasonIndex%4],weekOfSeason:offset+1,
-  monthKey,month:monthKey%12+1,weekOfMonth,weeksInMonth,weeksUntilReset:weeksInMonth-weekOfMonth+1};
-}
 export function syncReleaseMonth(s){
  initProgression(s);
  const cal=calendar(s);
@@ -181,7 +179,7 @@ export function restock(s,id,quantity){
   addFinished(s,p,quantity,value);p.unitsProduced+=quantity;p.lifecycle='in_production';return p;
 }
 export function advanceWeek(s){
-  initEconomy(s);syncReleaseMonth(s);s.week++;
+  initEconomy(s);syncReleaseMonth(s);migrateClients(s);s.week++;
   const research=finishResearchWeek(s);
   syncReleaseMonth(s);
   const {event,results:allocated}=tickMarket(s,()=>random(s)),results=[];
@@ -195,10 +193,11 @@ export function advanceWeek(s){
     p.availability=p.stock===0?'Sold Out':p.lifecycle==='discontinued'?'Last Stock':'In Stock';
     results.push({productId:p.id,fit,demand,sold,revenue,cogs,grossProfit,stock:p.stock,bySegment});
   }
+  const expiredClients=expireClients(s);
   const jobs=tickJobs(s);
   const upkeep=settleUpkeep(s);
   jobs.change=checkBusiness(s,true);
-  return {calendar:calendar(s),event,research,results,upkeep,jobs};
+  return {calendar:calendar(s),event,research,results,upkeep,jobs,expiredClients};
 }
 
 // A cheap still-valid paid trial can lower the minimum required to recover.

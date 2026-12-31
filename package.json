@@ -1,11 +1,12 @@
 {
   "name": "perfumertycoon",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "audit:game": "node scripts/audit.mjs",
+    "audit:career": "node scripts/career-audit.mjs",
     "demo": "node src/demo.mjs",
     "demo:market": "node src/demo-market.mjs",
     "demo:sweep": "node src/demo-sweep.mjs",

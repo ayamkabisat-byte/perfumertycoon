@@ -1,6 +1,7 @@
 import {calendar,evaluate,settleFee} from './engine.mjs';
 import {INGREDIENTS} from './config.mjs';
-import {capability} from './progression.mjs';
+import {clientResult,clientWeeks} from './clients.mjs';
+import {capability,learnClient} from './progression.mjs';
 import {scoreFormula} from './scoring.mjs';
 import {transact} from './economy.mjs';
 
@@ -61,25 +62,25 @@ function spec(kind,month){
 // Only identifiers and player edits are saved, never the model or reference profiles.
 export function letters(s){
  const month=calendar(s).monthKey;
- return kinds.map(kind=>{
+ return kinds.filter(k=>s.privateOrders?.[k]?.closedMonth!==month).map(kind=>{
   const slot=s.privateOrders?.[kind],paid=slot?.paidMonth===month;
-  const active=slot?.paidMonth==null&&slot&&(slot.draft?.length||slot.month===month);
+  const active=slot&&slot.paidMonth==null&&slot.closedMonth==null&&(slot.due!=null?s.week<slot.due:slot.draft?.length);
   const brief=spec(kind,active||paid?slot.month:month);
-  return {...brief,receipt:paid?slot.receipt:null,draft:active?slot.draft:[]};
+  return {...brief,due:active?slot.due:null,receipt:paid?slot.receipt:null,draft:active?slot.draft:[]};
  });
 }
 export function begin(s,id){
  const o=letters(s).find(a=>a.id===id);
  if(!o||o.receipt)throw Error('Surat ini sudah selesai atau diganti.');
  s.privateOrders??={};
- s.privateOrders[o.kind]={month:o.month,draft:o.draft};
+ s.privateOrders[o.kind]={month:o.month,draft:o.draft,house:o.house,due:o.due??s.week+clientWeeks};
  return o.kind;
 }
 export function current(s,kind){
  if(!kinds.includes(kind))return null;
  const slot=s.privateOrders?.[kind];
- if(!slot||slot.paidMonth!=null)return null;
- return {...spec(kind,slot.month),get draft(){return slot.draft;},set draft(value){slot.draft=value;}};
+ if(!slot||slot.paidMonth!=null||slot.closedMonth!=null||s.week>=slot.due)return null;
+ return {...spec(kind,slot.month),due:slot.due,get draft(){return slot.draft;},set draft(value){slot.draft=value;}};
 }
 export function suggest(o,layer){
  return [...new Set([...o.targets.filter(t=>t.layer===layer).flatMap(t=>t.ids),...o.refs.map(r=>r.ids[layers.indexOf(layer)])])];
@@ -117,6 +118,8 @@ export function deliver(s,kind){
  const receipt={score,tip,amount};
  transact(s,'bespoke_fee',{cash:amount*100,income:amount*100,details:{orderId:'private-'+o.id}});
  s.privateOrders[kind]={month:o.month,paidMonth:calendar(s).monthKey,receipt};
+ receipt.learning=learnClient(s,{kind,score,id:o.id});
+ clientResult(s,kind,o,true);
  const {settled}=settleFee(s,amount,{orderId:'private-'+o.id});
  if(settled)receipt.settled=settled;
  return receipt;

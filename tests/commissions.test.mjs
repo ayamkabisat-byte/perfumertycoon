@@ -30,7 +30,7 @@ test('brief validation, no invoice for revisions, no duplicate payouts or slot c
  assert.throws(()=>E.submitJob(s,[...f.slice(0,2),{...f[2],id:'orris_butter'}]));
  assert.ok(E.previewJob(s,f).ready);assert.deepEqual(s,before);
  const r=finish(s);assert.equal(r.result,'paid');assert.equal(s.cash,3500+a.fee);
- assert.equal(s.progression.xp,16);assert.equal(s.releases,1);
+ assert.equal(s.progression.xp,0);assert.equal(r.learning.rp,0);assert.ok(E.perfumerProfile(s).reputation>=8);assert.equal(s.releases,1);
  assert.equal(s.trials.length+s.products.length,0);assert.equal(s.progression.rp,before.progression.rp);
  assert.throws(()=>E.submitJob(s,f));assert.throws(()=>accept(s));
  const v=E.financeView(s);assert.equal(v.revenue,0);assert.equal(v.netProfit,a.fee);

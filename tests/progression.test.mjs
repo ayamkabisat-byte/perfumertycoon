@@ -31,11 +31,15 @@ test("layer rearrangement cannot farm novelty XP and mastery counts once per mat
  runTrial(s,[{id:"lemon",layer:"top",ul:2500},{id:"lemon",layer:"heart",ul:2500},...base.slice(1)]);
  assert.equal(s.progression.experienceLog.at(-1).source,"trial_repeat");assert.equal(s.progression.mastery.lemon,2);
 });
-test("natural progression: successful trial, launch, sales, second season unlock Apprentice",()=>{
+test("natural progression: successful trial, launch, sales, monthly learning unlocks Apprentice",()=>{
  const s=createGame(9);
  startResearch(s,"olfactory_basics");advance(s,1);runTrial(s,base);launch(s,s.trials.at(-1).id,opts);
  advance(s,12);runTrial(s,second);launch(s,s.trials.at(-1).id,{...opts,name:"Second"});
- assert.ok(s.level>=2);assert.equal(career(s).trials,1);assert.equal(progressionView(s).lab.tier,1);
+ assert.equal(s.level,1);
+ for(let i=0;i<2;i++){
+  advance(s,4);const t=runTrial(s,base);launch(s,t.id,{...opts,name:'Suite '+i});
+ }
+ assert.equal(s.level,2);assert.equal(career(s).trials,1);assert.equal(progressionView(s).lab.tier,1);
  upgradeLab(s);assert.equal(career(s).trials,2);assert.equal(progressionView(s).lab.tier,2);
  assert.equal(availableMaterials(s).length,16);assert.throws(()=>buyMaterial(s,"hinoki_accord"));
  startResearch(s,"tea_woods");advance(s,1);assert.throws(()=>buyMaterial(s,"hinoki_accord"));

@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.20.1
+# Perfume Tycoon — v0.21.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -177,10 +177,21 @@ Racik LIVE membuka satu pesanan pribadi per bulan permainan. Penuhi takaran Hear
 
 ## v0.20.0 · Private Bespoke
 
-Studio → amplop Private. Empat surat per bulan permainan, dengan 12 cerita yang bergiliran selama tiga bulan. Satu pesanan per jenis dapat dibayar setiap bulan. Surat dengan draf yang belum kosong ikut ke bulan berikutnya. Ketuk kartu gambar untuk membaca surat atau buku formula untuk mengurangi dan menghapus takaran. Setiap pesanan memakai draf 20 ml terpisah. Klien menanggung bahan. Tidak ada stok, trial, siaran, perubahan kuota rilis, atau berita publik.
+Studio → amplop Private. Empat surat per bulan permainan, dengan 12 cerita yang bergiliran selama tiga bulan. Satu pesanan per jenis dapat dibayar setiap bulan. Sejak v0.21.0 draf yang sudah diterima hanya bertahan sampai tenggat. Ketuk kartu gambar untuk membaca surat atau buku formula untuk mengurangi dan menghapus takaran. Setiap pesanan memakai draf 20 ml terpisah. Klien menanggung bahan. Tidak ada stok, trial, siaran, perubahan kuota rilis, atau berita publik.
 
 Cerita aroma menerima alternatif dan kombinasi bahan dalam tiap kelompok. Pilihan note memakai bahan spesifik. Parfum + twist menilai kemiripan aroma dengan satu referensi fiktif (minimal 52%) serta sentuhan baru. Dua parfum memeriksa masing-masing referensi (minimal 38%) dan memberi nilai lebih untuk keseimbangan. Kemiripan dihitung dari profil aroma keseluruhan, pembuka, dan aroma akhir. Honor awal 85–125 kredit dengan tip 5–25. Semua angka adalah parameter permainan.
 
 ## v0.20.1 · Perbaikan hasil audit
 
 [Laporan audit v0.20.0](docs/audit-v0.20.0.md) memuat hasil simulasi sepuluh tahun, detail perbaikan dan batas pengujian. Jalankan `npm run audit:game` untuk mengulang enam strategi dengan tiga seed.
+
+## v0.21.0 · Karier, XP dan tenggat pesanan
+
+- Lowongan, kompetisi, undangan dan permintaan bespoke yang belum diambil berganti setiap bulan permainan (4/4/5 minggu). Membaca surat tidak memulai pekerjaan. Di Private, pilih **Terima & racik** untuk memulai. Di ScentBuzz, pilih **Terima LIVE**.
+- Setelah diterima, setiap klien memberi empat minggu penuh meski bulan berganti. Studio menampilkan tenggat dan pengingat minggu terakhir. Waktu dijeda saat membaca dan meracik kecuali pemain menjalankannya. Saat kedaluwarsa, hanya draf pesanan itu yang hilang. Di bulan lima minggu, pesanan yang baru kedaluwarsa tidak muncul lagi dengan ID yang sama.
+- Melewatkan lowongan atau permintaan yang belum diterima tidak mengurangi reputasi. Bespoke selesai mendapat +1 dan terlambat −2 per pesanan. Pembatalan dan keterlambatan kontrak House tetap −3. Reputasi dibatasi 0–100. Draf lama berisi racikan mendapatkan empat minggu sejak pertama dimuat di versi baru.
+- Melamar sendiri memberi honor dan rekam kerja tanpa XP atau RP. Undangan lokal memberi 12 XP dasar, undangan internasional 20 XP dasar dan masing-masing 3 RP. Menang kompetisi memberi 25 XP dasar dan 2 RP.
+- Private memberi 4 XP dasar untuk pilihan note, 6 untuk cerita, 5 untuk twist, 6 untuk dua parfum. LIVE memberi 5 XP dasar. Semua pesanan bespoke yang selesai memberi 1 RP dan tambahan 2 XP dasar untuk skor minimal 90. Bonus 12 XP dasar dan 1 RP dibagi oleh undangan, Private dan LIVE satu kali per bulan, dihitung ketika pekerjaan pertama dibayar.
+- XP bulanan dihitung penuh sampai 30, lalu 10% untuk 100 berikutnya, kemudian 2%. Pecahan tersimpan dalam satuan 1/50 dan tetap dibawa lintas bulan. Hanya XP yang terkena pengurangan. Ambang level tetap 0/100/300/820/1.750 dan XP lama tidak dihitung ulang.
+- Jalankan `npm run audit:career -- 7 60` untuk 13 strategi dengan seed 7 selama 60 bulan. Contoh uji lanjutan `npm run audit:career -- 53 120 live casual contest`. Skrip memakai mesin permainan yang sama dan memeriksa level, saldo, kuota, riwayat XP dan muat ulang tahunan.
+

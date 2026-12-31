@@ -32,7 +32,7 @@ test('no payment for incomplete, wrong-layer, prohibited, locked or overfilled r
  }
 });
 test('sessions persist across monthly rollover, preserve an active house project and allow ignoring the audience',()=>{
- const s=createGame();takeJob(s,s.jobs.board.find(j=>j.kind==='local').id);
+ const s=createGame();s.week=3;takeJob(s,s.jobs.board.find(j=>j.kind==='local').id);
  const project=structuredClone(s.jobs.active),o=start(s);o.draft=formula(o).slice(0,1);
  assert.equal(progress(o).poll,true);
  const loaded=JSON.parse(JSON.stringify(s));loaded.week=4;

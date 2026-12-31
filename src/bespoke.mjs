@@ -1,4 +1,5 @@
-import {capability} from './progression.mjs';
+import {clientResult,clientWeeks} from './clients.mjs';
+import {capability,learnClient} from './progression.mjs';
 import {calendar, evaluate, perfumerProfile, settleFee} from './engine.mjs';
 import {transact} from './economy.mjs';
 
@@ -13,16 +14,17 @@ const briefs=[
  ['Raka','Rak buku tua','Aku baru buka toko buku. Ingin teh hangat dan aroma rak kayu. Tolong tanpa mawar.','green_tea_accord','cedarwood_accord','rose_accord','bergamot_accord']
 ];
 export function request(s){
- if(s.bespoke?.active)return s.bespoke.active;
+ if(s.bespoke?.active)return s.week>=s.bespoke.active.due?null:s.bespoke.active;
  const month=calendar(s).monthKey;
- if(s.bespoke?.paidMonth===month)return null;
+ if(s.bespoke?.paidMonth===month||s.bespoke?.closedMonth===month)return null;
  const [house,title,story,lead,base,avoid,vote]=briefs[month%briefs.length];
- return {id:'live-'+month,house,title,story,lead,base,avoid,vote,draft:[]};
+ return {id:'live-'+month,month,house,title,story,lead,base,avoid,vote,draft:[]};
 }
 export function start(s){
  const order=request(s);
  if(!order)throw Error('Pesanan selesai. Pelanggan berikutnya datang bulan depan.');
  s.bespoke??={completed:0};
+ order.due??=s.week+clientWeeks;
  return s.bespoke.active=order;
 }
 export function progress(order){
@@ -40,7 +42,7 @@ export function audience(s,order){
 }
 export function estimate(s){
  const order=s.bespoke?.active;
- if(!order||s.bespoke.paidMonth===calendar(s).monthKey)throw Error('Sesi sudah selesai.');
+ if(!order||s.week>=order.due||s.bespoke.paidMonth===calendar(s).monthKey)throw Error('Sesi sudah selesai.');
  const {draft}=order;
  const profile=evaluate(draft,capability(s).blending);
  if(draft.some(x=>!s.materialCollection.includes(x.id)))throw Error('Bahan belum terbuka.');
@@ -56,6 +58,8 @@ export function deliver(s){
  const amount=result.fee*100;
  transact(s,'bespoke_fee',{cash:amount,income:amount,details:{orderId:order.id}});
  s.bespoke={completed:s.bespoke.completed+1,paidMonth:month,active:null};
+ entry.learning=learnClient(s,{kind:'live',id:order.id,score:result.score});
+ clientResult(s,'live',order,true);
  s.events.push(entry);
  const {settled}=settleFee(s,result.fee,{orderId:order.id});
  if(settled)entry.settled=settled;
