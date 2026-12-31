@@ -92,3 +92,13 @@
  .pb-request .pb-continue{position:sticky;bottom:0;box-shadow:0 5px 0 #fff3d6}
  .pb-request:has([data-action="private-send"]) .pb-continue{position:static}
 }
+
+.pb-offer{background:#fff6de;padding:11px 13px;border:1px solid #d2b37c;border-radius:8px}
+.pb-offer>strong{font-size:1rem;color:#205247}
+@media(max-height:690px){
+ .pb-box:has(.pb-offer){gap:5px}
+ .pb-box:has(.pb-offer) .pb-paper{padding:8px 10px}
+ .pb-box:has(.pb-offer) .pb-paper p{font-size:.92rem;line-height:1.25}
+ .pb-offer{gap:6px;padding:8px 10px}
+ .pb-offer p{font-size:.79rem;line-height:1.3}
+}

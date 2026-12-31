@@ -54,7 +54,7 @@ test('four full weeks after accepting, one penalty per overdue client, no extra 
 test('an expired slot cannot reappear during week five or grant negative reputation',()=>{
  const s=E.createGame();weeks(s,8);P.begin(s,'notes-2');L.start(s);
  weeks(s,4);
- assert.equal(rep(s),0);assert.equal(L.request(s),null);assert.throws(()=>L.start(s));
+ assert.equal(rep(s),0);assert.deepEqual(s.clientHistory.map(x=>x.change),[0,0]);assert.equal(L.request(s),null);assert.throws(()=>L.start(s));
  assert.equal(P.letters(s).length,3);assert.throws(()=>P.begin(s,'notes-2'));
  weeks(s,1);assert.equal(P.letters(s).length,4);assert.equal(L.request(s).id,'live-3');
  notes(s);assert.equal(rep(s),1);

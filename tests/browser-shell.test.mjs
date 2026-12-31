@@ -317,7 +317,7 @@ test('UI shell drives real engine through trial, launch, sale, reviews, research
   assert.equal(get().game.week,3);assert.match(html,/Minggu terakhir/);
   advanceTime(12000);assert.equal(get().tab,'letters');assert.match(html,/notes-1/);
   assert.deepEqual(get().draft,draft);assert.equal(get().game.clientHistory.length,1);
-  click('nav',{tab:'jobs'});assert.match(html,/Terlambat −2/);
+  click('nav',{tab:'jobs'});assert.match(html,/Terlambat · reputasi tetap/);
   await loadFixture(E.createGame(81),'live-timeout','buzz');
   click('live-start',{id:'live-0'});click('sheet-close');click('clock-toggle');advanceTime(48200);
   assert.equal(get().tab,'buzz');assert.match(html,/live-1/);

@@ -149,7 +149,10 @@ function nextWeek(manual=false){
  },r=>{
   if(r.jobs.change==='bankrupt')return 'Brand bangkrut. Buka Studio → Karier untuk mengambil kontrak.';
   if(r.jobs.change==='reopened')return 'Modal pulih. Brand kembali beroperasi.';
-  if(r.expiredClients.length)return r.expiredClients.length+' pesanan kedaluwarsa · −'+(2*r.expiredClients.length)+' reputasi. Lihat Karier.';
+  if(r.expiredClients.length){
+   const lost=r.expiredClients.reduce((sum,x)=>sum-x.change,0);
+   return r.expiredClients.length+' pesanan kedaluwarsa · '+(lost?'−'+lost+' reputasi':'Reputasi tetap')+'. Lihat Karier.';
+  }
   const last=E.deadlines(G()).filter(d=>d.left===1);
   if(last.length)return 'Minggu terakhir · '+last.map(x=>x.house??'Bespoke').join(', ')+'. Lihat Studio.';
   if(r.jobs.expired)return 'Tenggat '+r.jobs.expired+' terlewat. Lihat Karier.';

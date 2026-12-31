@@ -59,7 +59,7 @@ function story(s,e){
   hidden_gem:'Sempat terlewat saat rilis. Kini komunitas mulai menemukan keunikan aromanya.',
   controversial_review:'Satu ulasan memicu perdebatan. Makin banyak yang kenal, tapi sentimen ikut turun.',
   nostalgia_revival:'Para kolektor berbagi kenangan tentang parfum ini. Siapa yang masih menyimpannya?',
-  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit. ${e.learning?gains(e.learning)+' · +1 reputasi.':''}${e.settled?' Tunggakan dibayar '+fmt(e.settled)+' kredit.':''}`
+  bespoke_live:`“${e.bonus?'Pilihan penonton ternyata pas banget!':'Ini aroma yang aku bayangkan!'}” · ${e.customer} memberi nilai ${e.score}/100. Honor 80 + tip ${e.tip} = ${e.fee} kredit. ${e.learning?gains(e.learning)+(e.reputation===0?' · Reputasi penuh.':' · +1 reputasi.'):''}${e.settled?' Tunggakan dibayar '+fmt(e.settled)+' kredit.':''}`
  };
  return {host,product,tag:headline(e)??'Selamat datang',
   title:e.type==='welcome'?'Studio kamu bisa siaran!':e.type==='bespoke_live'?e.title:e.type==='trend_emergence'?notes(e.topicId):title,

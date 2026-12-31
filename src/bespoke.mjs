@@ -59,7 +59,7 @@ export function deliver(s){
  transact(s,'bespoke_fee',{cash:amount,income:amount,details:{orderId:order.id}});
  s.bespoke={completed:s.bespoke.completed+1,paidMonth:month,active:null};
  entry.learning=learnClient(s,{kind:'live',id:order.id,score:result.score});
- clientResult(s,'live',order,true);
+ entry.reputation=clientResult(s,'live',order,true).change;
  s.events.push(entry);
  const {settled}=settleFee(s,result.fee,{orderId:order.id});
  if(settled)entry.settled=settled;

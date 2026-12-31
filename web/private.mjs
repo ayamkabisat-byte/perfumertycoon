@@ -33,10 +33,10 @@ export function inbox(s,selected){
  const orders=letters(s),count=orders.filter(o=>o.receipt).length;
  const cal=calendar(s),picked=orders.find(o=>o.id===selected&&!o.receipt&&!o.due);
  if(picked)return `<section class="pb-box"><header><h2>Surat pribadi</h2><button data-action="close-letter">Tutup</button></header>
- ${letterView(picked)}<article class="pb-request pb-reply">
+ ${letterView(picked)}<article class="pb-request pb-offer">
  <strong>Honor ${picked.fee} kredit + tip</strong>
- <p>${gains(previewLearning(s,picked))} jika dikirim sekarang. Nilai 90+ memberi tambahan 2 XP dasar.</p>
- <p>Terima dalam ${cal.weeksUntilReset} minggu. Setelah menerima, selesaikan dalam ${clientWeeks} minggu. Tepat waktu +1 reputasi, terlambat −2.</p>
+ <p>${gains(previewLearning(s,picked))}. Skor 90+ memberi 2 XP dasar ekstra.</p>
+ <p>Tawaran ${cal.weeksUntilReset} minggu · Waktu kerja ${clientWeeks} minggu. Selesai +1 reputasi, telat −2.</p>
  <button class="gold-key block" data-action="accept-letter" data-id="${picked.id}">Terima & racik</button>
  <button class="secondary block" data-action="close-letter">Kembali tanpa menerima</button></article></section>`;
  return `<section class="pb-box">
@@ -55,7 +55,7 @@ export function receipt(o){
  <article class="pb-reply">${sketch(o)}<h3>${o.title}</h3><p>“${o.reply}”</p><em>— ${o.house}</em>
  <b>Nilai ${o.receipt.score}/100</b><span>Honor ${o.fee} + tip ${o.receipt.tip}</span>
  ${o.receipt.settled?`<span>Tunggakan dibayar ${ml(o.receipt.settled)} kredit</span>`:''}
- <strong>+${ml(o.receipt.amount-(o.receipt.settled??0))} kredit</strong>${o.receipt.learning?`<span>${gains(o.receipt.learning)} · +1 reputasi</span>`:''}<div class="pb-stamp">TERKIRIM</div></article></section>`;
+ <strong>+${ml(o.receipt.amount-(o.receipt.settled??0))} kredit</strong>${o.receipt.learning?`<span>${gains(o.receipt.learning)} · ${o.receipt.reputation===0?'Reputasi penuh':'+1 reputasi'}</span>`:''}<div class="pb-stamp">TERKIRIM</div></article></section>`;
 }
 export function privateHint(s,o,layer){
  const r=review(s,o),failed=r.checks.find(t=>t.over);

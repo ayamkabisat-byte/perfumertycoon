@@ -1,3 +1,4 @@
+import {perfumerProfile} from './commissions.mjs';
 
 export const clientWeeks=4;
 export function commitments(s){
@@ -18,8 +19,10 @@ export function migrateClients(s){
  }
 }
 export function clientResult(s,kind,order,paid){
+ const before=perfumerProfile(s).reputation;
+ const change=paid?Math.min(1,100-before):-Math.min(2,before);
  const row={week:s.week,afterJobs:s.jobs?.history?.length??0,kind,month:order.month,
-  house:order.house,change:paid?1:-2};
+  house:order.house,paid,change:change||0};
  (s.clientHistory??=[]).push(row);
  return row;
 }

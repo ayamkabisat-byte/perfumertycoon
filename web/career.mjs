@@ -93,7 +93,7 @@ export function careerPage(s,avatar,escapedName,esc){
  <div class="job-id">${avatar}<div><small>KARIER PERFUMER</small><h2>${escapedName}</h2><span>${v.title} · Reputasi ${p.reputation}/100</span></div></div>
  ${crisis(s)}
  ${learningPanel(s)}
- ${s.clientHistory?.length?`<details class="job-file" data-keep="clients"><summary>Riwayat klien bespoke</summary>${s.clientHistory.slice(-12).reverse().map(x=>`<p>M${x.week+1} · ${x.house??'Klien'} · ${x.kind==='live'?'LIVE':'Private'} · ${x.change>0?'Selesai +1':'Terlambat −2'}</p>`).join('')}</details>`:''}
+ ${s.clientHistory?.length?`<details class="job-file" data-keep="clients"><summary>Riwayat klien bespoke</summary>${s.clientHistory.slice(-12).reverse().map(x=>`<p>M${x.week+1} · ${x.house??'Klien'} · ${x.kind==='live'?'LIVE':'Private'} · ${(x.paid??(x.change>0))?(x.change?'Selesai +1':'Selesai · reputasi penuh'):(x.change?'Terlambat −'+Math.abs(x.change):'Terlambat · reputasi tetap')}</p>`).join('')}</details>`:''}
  ${a?`<article class="job-letter offer"><div class="job-line"><small>Kontrak aktif</small><b>Sisa ${a.due-s.week} minggu</b></div><h3>${a.house}</h3>
  <strong>${a.title}</strong>${brief(a,a.draft)}<strong class="job-pay">${fee(a)}</strong>
  <button class="gold-key block" data-action="nav" data-tab="commission">${a.draft.length?'Lanjutkan racikan':'Racik untuk '+a.house}</button>
@@ -105,7 +105,7 @@ export function careerPage(s,avatar,escapedName,esc){
  ${j.history.slice().reverse().filter(h=>a||h!==last||last.week!==s.week).map(result).join('')}
  ${s.products.slice().reverse().map(x=>'<p><b>'+esc(x.name)+'</b> · '+money(x.sold)+' terjual</p>').join('')}</details>
  ${a?'<p>Satu proyek klien aktif. Racikan brand tersimpan terpisah. Membatalkan atau melewati tenggat mengurangi 3 reputasi.</p>':
- `<header><h2>Lowongan & tawaran</h2><p>Lowongan berganti dalam ${E.calendar(s).weeksUntilReset} minggu. Lewati tanpa penalti. Tenggat kerja dimulai saat diterima. Klien menanggung biaya. Kuota rilis tetap utuh. Batal atau terlambat mengurangi 3 reputasi. Waktu dijeda saat memilih dan meracik. Tekan ▶ untuk menjalankannya.</p></header>
+ `<header><h2>Lowongan & tawaran</h2><p>Lowongan berganti dalam ${E.calendar(s).weeksUntilReset} minggu. Lewati tanpa penalti. Setelah diterima, batal atau telat −3 reputasi. Bahan dari klien. Tekan ▶ untuk menjalankan waktu.</p></header>
  ${rows.map(b=>'<p>'+b.house+' · '+status[b.status]+'</p>').join('')}
  ${open.map(b=>listing(b,s)).join('')||'<p>Tidak ada lowongan tersisa. Jalankan waktu untuk menunggu bulan depan.</p>'}`}
  </section>`;
