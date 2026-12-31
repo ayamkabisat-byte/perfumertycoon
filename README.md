@@ -180,3 +180,7 @@ Racik LIVE membuka satu pesanan pribadi per bulan permainan. Penuhi takaran Hear
 Studio → amplop Private. Empat surat per bulan permainan, dengan 12 cerita yang bergiliran selama tiga bulan. Satu pesanan per jenis dapat dibayar setiap bulan. Surat dengan draf yang belum kosong ikut ke bulan berikutnya. Ketuk kartu gambar untuk membaca surat atau buku formula untuk mengurangi dan menghapus takaran. Setiap pesanan memakai draf 20 ml terpisah. Klien menanggung bahan. Tidak ada stok, trial, siaran, perubahan kuota rilis, atau berita publik.
 
 Cerita aroma menerima alternatif dan kombinasi bahan dalam tiap kelompok. Pilihan note memakai bahan spesifik. Parfum + twist menilai kemiripan aroma dengan satu referensi fiktif (minimal 52%) serta sentuhan baru. Dua parfum memeriksa masing-masing referensi (minimal 38%) dan memberi nilai lebih untuk keseimbangan. Kemiripan dihitung dari profil aroma keseluruhan, pembuka, dan aroma akhir. Honor awal 85–125 kredit dengan tip 5–25. Semua angka adalah parameter permainan.
+
+## v0.20.1 · Perbaikan hasil audit
+
+[Laporan audit v0.20.0](docs/audit-v0.20.0.md) memuat hasil simulasi sepuluh tahun, detail perbaikan dan batas pengujian. Jalankan `npm run audit:game` untuk mengulang enam strategi dengan tiga seed.
