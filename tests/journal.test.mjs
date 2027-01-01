@@ -1,3 +1,7 @@
+import {mkdtemp,cp,symlink,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as E from '../src/engine.mjs';
@@ -90,4 +94,21 @@ test('paid applications keep their zero XP rule and invitations never unlock bor
  E.submitJob(s,formula('lemon green_tea_accord hinoki_accord',[5,7,8]));
  assert.equal(journalEntry(s,'tea_wood').source,'offer');assert.throws(()=>recall(s,'tea_wood'),/pinjaman/);
  assert.ok(!s.materialCollection.includes('hinoki_accord'));
+});
+
+test('free hints stay anonymous and trial notes name special accords even after olfactory research',async tcase=>{
+ const dir=await mkdtemp(join(tmpdir(),'perfume-notes-'));
+ tcase.after(()=>rm(dir,{recursive:true,force:true}));
+ for(const file of ['journal.mjs','illustrations.mjs'])await cp(resolve('web',file),join(dir,file));
+ await symlink(resolve('src'),join(dir,'src'),'dir');
+ const {trialAccords,forecast}=await import(pathToFileURL(join(dir,'journal.mjs')));
+ const s=E.createGame(),f=recipes.barbershop;
+ assert.match(forecast(s,f),/jejak/);assert.doesNotMatch(forecast(s,f),/Barbershop/);
+ const t=E.runTrial(s,f);
+ assert.equal(forecast(s,f),'');
+ const early=trialAccords(t,E.trialFeedback(s,t));
+ assert.match(early,/Citrus Barbershop/);assert.doesNotMatch(early,/Harmony/);
+ s.progression.completed.push('olfactory_basics');
+ const full=trialAccords(t,E.trialFeedback(s,t));
+ assert.match(full,/Citrus Barbershop/);assert.match(full,/Harmony/);assert.doesNotMatch(full,/—/);
 });

@@ -1,4 +1,4 @@
-import {journalList,journalEntries,journalEntry,getAccord,previewDiscoveries} from './src/journal.mjs';
+import {journalList,journalEntries,journalEntry,getAccord,detect,previewDiscoveries} from './src/journal.mjs';
 import {calendar} from './src/calendar.mjs';
 import {INGREDIENTS} from './src/config.mjs';
 import {materialIcon} from './illustrations.mjs';
@@ -11,6 +11,13 @@ const short=id=>INGREDIENTS[id].name.replace(/ (EO|Accord)$/,'');
 const tiers=['Common','Uncommon','Rare','Experimental','Signature'];
 export function journalKey(s){
  return `<button class="journal-key" data-action="journal-open" aria-label="Perfumer Journal">${book}<span>Jurnal <b>${journalEntries(s).length}/${journalList.length}</b></span></button>`;
+}
+export function trialAccords(trial,feedback){
+ const matched=detect(trial.formula,trial.profile).map(a=>a.name);
+ const profile=feedback.accords?.filter(name=>!matched.includes(name));
+ const journal=matched.length?'<p>Accord jurnal · '+matched.join(', ')+'</p>':'';
+ const details=profile?.length?'Profil aroma · '+profile.join(', ')+' · ':'';
+ return journal+(profile?'<p>'+details+'Harmony · '+feedback.harmony+'</p>':'');
 }
 export function forecast(s,formula,profile){
  const results=previewDiscoveries(s,formula,profile);
