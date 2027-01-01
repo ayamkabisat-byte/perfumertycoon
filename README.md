@@ -1,4 +1,4 @@
-# Perfume Tycoon — v0.21.0
+# Perfume Tycoon — v0.22.0
 
 Game simulasi bisnis parfum portrait untuk browser. Pemain berkembang dari perfumer rumahan menjadi master perfumer, dengan jalur artisan niche atau mass production.
 
@@ -194,4 +194,15 @@ Cerita aroma menerima alternatif dan kombinasi bahan dalam tiap kelompok. Piliha
 - Private memberi 4 XP dasar untuk pilihan note, 6 untuk cerita, 5 untuk twist, 6 untuk dua parfum. LIVE memberi 5 XP dasar. Semua pesanan bespoke yang selesai memberi 1 RP dan tambahan 2 XP dasar untuk skor minimal 90. Bonus 12 XP dasar dan 1 RP dibagi oleh undangan, Private dan LIVE satu kali per bulan, dihitung ketika pekerjaan pertama dibayar.
 - XP bulanan dihitung penuh sampai 30, lalu 10% untuk 100 berikutnya, kemudian 2%. Pecahan tersimpan dalam satuan 1/50 dan tetap dibawa lintas bulan. Hanya XP yang terkena pengurangan. Ambang level tetap 0/100/300/820/1.750 dan XP lama tidak dihitung ulang.
 - Jalankan `npm run audit:career -- 7 60` untuk 13 strategi dengan seed 7 selama 60 bulan. Contoh uji lanjutan `npm run audit:career -- 53 120 live casual contest`. Skrip memakai mesin permainan yang sama dan memeriksa level, saldo, kuota, riwayat XP dan muat ulang tahunan.
+
+
+## v0.22.0 · Accord Discovery dan Perfumer Journal
+
+Buka Jurnal di Studio atau Catatan Trial. Koleksi berisi delapan accord berdasarkan profil aroma dan delapan komposisi khas permainan. Coba **Racik → Formula → Contoh formula → Test Blend**. Uji gratis memberi petunjuk. Blend resmi akan mencatat Citrus Barbershop untuk kombinasi 5 ml lemon, 10 ml lavender dan 5 ml cedar.
+
+- Profil klasik perlu skor minimal 28 dan setidaknya dua bahan yang menyumbang sisi aroma terkait, masing-masing minimal 2 ml. Komposisi khas punya rentang takaran per bahan yang dihitung lintas lapisan dan mencakup minimal 16 dari 20 ml.
+- Penemuan tercatat saat trial resmi, Private dan LIVE yang selesai, undangan yang dibayar, atau kompetisi yang dimenangi. Kontrak hasil melamar tetap hanya memberi honor dan rekam kerja. Bahan pinjaman tetap memerlukan akses sebelum resep bisa disalin ke brand.
+- Setiap ID accord memberi satu bonus. Common 3 XP dasar + 1 RP, Uncommon 6 + 1, Rare 12 + 2, Experimental 18 + 3, Signature 25 + 4. XP efektif mengikuti pengali bulanan. Penemuan tidak memakai bonus klien pertama.
+- Jurnal menyimpan formula pertama, sumber, waktu, bonus dan catatan pribadi maksimal 120 karakter secara lokal. Menyalin hanya mengisi draft brand. Trial lama yang memenuhi syarat masuk sebagai arsip tanpa menghitung ulang XP. Temukan ulang untuk memperoleh bonus sekali. Riwayat lama yang tidak menyimpan formula klien tidak direkonstruksi.
+- Uji dengan `npm test`, `npm run audit:career -- 7 60`, `npm run audit:game` dan `npm run build`.
 

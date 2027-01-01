@@ -1,3 +1,4 @@
+import {discover} from './journal.mjs';
 import {calendar,evaluate,settleFee} from './engine.mjs';
 import {INGREDIENTS} from './config.mjs';
 import {clientResult,clientWeeks} from './clients.mjs';
@@ -119,6 +120,7 @@ export function deliver(s,kind){
  transact(s,'bespoke_fee',{cash:amount*100,income:amount*100,details:{orderId:'private-'+o.id}});
  s.privateOrders[kind]={month:o.month,paidMonth:calendar(s).monthKey,receipt};
  receipt.learning=learnClient(s,{kind,score,id:o.id});
+ discover(s,o.draft,'private',o.house);
  receipt.reputation=clientResult(s,kind,o,true).change;
  const {settled}=settleFee(s,amount,{orderId:'private-'+o.id});
  if(settled)receipt.settled=settled;

@@ -29,8 +29,10 @@ test('12 private letters can be fulfilled at level one, each paid once without a
    assert.equal(r.amount,result.amount);assert.equal(s.cash,before.cash+r.amount);
    assert.equal(financeView(s).categories.bespoke_fee.income,total);
    for(const key of ['rng','products','materialCollection','trials','releases','jobs'])assert.deepEqual(s[key],before[key]);
-   assert.equal(s.progression.rp,before.progression.rp+r.learning.rp);
-   assert.ok(r.learning.effective>0);assert.equal(s.progression.xp,before.progression.xp+r.learning.xp);
+   const awards=s.progression.experienceLog.slice(before.progression.experienceLog.length+1);
+   assert.ok(awards.every(e=>e.source==='accord_discovery'));
+   assert.equal(s.progression.rp,before.progression.rp+r.learning.rp+awards.reduce((n,e)=>n+e.rp,0));
+   assert.ok(r.learning.effective>0);assert.equal(s.progression.xp,before.progression.xp+r.learning.xp+awards.reduce((n,e)=>n+e.xp,0));
    assert.throws(()=>deliver(s,kind));assert.throws(()=>begin(s,brief.id));
    assert.equal(current(s,kind),null);
   }

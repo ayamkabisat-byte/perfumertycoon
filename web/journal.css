@@ -1,0 +1,48 @@
+/* Perfumer's field notebook */
+.journal-key,.accord-reveal{display:flex;align-items:center;justify-content:center;gap:7px}
+.journal-key{flex:none;border:1px solid #ab7935;border-radius:10px;padding:4px 9px 4px 6px;color:#fff6d6;background:linear-gradient(#326452,#184136);min-height:44px;font-size:.8rem;line-height:1.1}
+.journal-key b{color:#f6d098;display:block;font-size:.72rem}
+.journal-key svg,.accord-reveal svg{width:32px;flex:none}
+.accord-reveal{flex:1;padding:0 6px;color:#fff8df;min-height:44px;background:none;text-align:left;justify-content:start}
+.accord-reveal b{font:bold 1rem Georgia,serif}
+.accord-reveal small{display:block;color:#ffe0a0;font-size:.75rem}
+.accord-reveal i{margin-left:auto;font-size:1.5rem}
+.accord-hint{color:#175643;font-weight:700}
+.shell[data-page="journal"] .main{background:repeating-linear-gradient(90deg,#42281910 0 1px,transparent 1px 7px),linear-gradient(118deg,#945733,#bd8452 48%,#764424);padding:10px}
+.scent-book{max-width:540px;margin:0 auto;color:#3c3329;background:#fff4d9;border-radius:6px 18px 18px 6px;box-shadow:0 3px 0 #bea075,0 6px 0 #724631,0 10px 16px #452c1d85;overflow:hidden;border:2px solid #664327}
+.scent-book header{padding:13px 10px;background:linear-gradient(110deg,#204539,#38665a);color:#fff0c7;display:flex;gap:9px;align-items:center;border-bottom:3px solid #d7ac63}
+.scent-book header svg{width:38px;flex:none}
+.scent-book header small,.accord-card summary small{display:block;letter-spacing:.09em;font-weight:700;font-size:.64rem;text-transform:uppercase}
+.scent-book header h2{font:bold 1.24rem/1.18 Georgia,serif;color:#fff4dc;margin:3px 0}
+.scent-book header button{margin-left:auto;background:#17392f;color:#fff0bf;border:1px solid #bb995c;font-size:.77rem;min-height:44px;padding:6px 9px}
+.journal-count,.journal-filters{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:.81rem}
+.journal-count progress{height:9px;accent-color:#2f644f;min-width:0;flex:1}
+.journal-filters{padding:0 10px 10px;gap:5px}
+.journal-filters button{flex:1;padding:4px 1px;font-size:.78rem;min-height:44px;border:1px solid #c7a974;background:#f7e8c4;color:#5e4529}
+.journal-filters button[aria-pressed=true]{color:#fff6dc;background:#245344;border-color:#17392d}
+.journal-start{color:#634224;background:#ffe6ab;padding:10px 13px;font:.95rem/1.44 Georgia,serif}
+.accord-card{--ink:#336951;border-top:1px solid #d4bc91}
+.accord-card.rank-1{--ink:#30626c}.accord-card.rank-2{--ink:#815327}.accord-card.rank-3{--ink:#754573}.accord-card.rank-4{--ink:#983c2e}
+.accord-card summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 12px;list-style:none;color:var(--ink);min-height:64px}
+.accord-card summary::-webkit-details-marker{display:none}
+.accord-card summary strong{display:block;font:bold 1.14rem/1.2 Georgia,serif;color:#383426;margin-top:3px}
+.accord-card summary i{margin-left:auto;font-size:1.32rem;font-style:normal}
+.accord-card[open] summary i{transform:rotate(45deg)}
+.accord-card[open] summary{background:#efdfba}
+.accord-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid var(--ink);border-radius:50%;background:#fffaec;font:italic bold 1.33rem Georgia,serif}
+.accord-mark .aroma-art{height:34px;width:34px}
+.accord-body{background:repeating-linear-gradient(#fff9e9 0 23px,#eae2cc 23px 24px);display:grid;gap:11px;padding:12px 14px 18px;overflow-wrap:anywhere}
+.accord-body p{font:italic 1.03rem/1.45 Georgia,serif;color:#3d3729;margin:0}
+.accord-body small,.journal-guide p{font-size:.82rem;line-height:1.4;color:#55462e}
+.accord-formula{display:grid;gap:5px}
+.accord-formula div{font-size:.81rem;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:baseline;gap:4px}
+.accord-formula span{color:var(--ink)}.accord-formula strong{white-space:nowrap}
+.accord-body label{font-size:.77rem;color:#604326}
+.accord-body input{min-height:44px;width:100%;color:#1d4939;background:#fffaf0;font-size:1rem}
+.journal-guide{padding:4px 14px 12px;border-top:1px solid #ccb48b}
+.journal-guide summary{font-weight:700;min-height:44px;padding:12px 0;cursor:pointer}
+.journal-guide p{padding-bottom:8px}
+@media(prefers-reduced-motion:no-preference){
+ .accord-reveal svg{animation:journal-pop .55s ease-out}
+ @keyframes journal-pop{0%{transform:rotate(-15deg) scale(.5)}55%{transform:rotate(6deg) scale(1.15)}100%{transform:none}}
+}

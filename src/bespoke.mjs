@@ -1,3 +1,4 @@
+import {discover} from './journal.mjs';
 import {clientResult,clientWeeks} from './clients.mjs';
 import {capability,learnClient} from './progression.mjs';
 import {calendar, evaluate, perfumerProfile, settleFee} from './engine.mjs';
@@ -59,6 +60,7 @@ export function deliver(s){
  transact(s,'bespoke_fee',{cash:amount,income:amount,details:{orderId:order.id}});
  s.bespoke={completed:s.bespoke.completed+1,paidMonth:month,active:null};
  entry.learning=learnClient(s,{kind:'live',id:order.id,score:result.score});
+ discover(s,order.draft,'live',order.house);
  entry.reputation=clientResult(s,'live',order,true).change;
  s.events.push(entry);
  const {settled}=settleFee(s,result.fee,{orderId:order.id});

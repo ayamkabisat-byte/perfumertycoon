@@ -73,7 +73,9 @@ test('bonus shared by invitation, Private and LIVE, then reset after 4/4/5 weeks
  const r=contract(s,'offer');assert.equal(r.learning.bonus,true);
  assert.equal(r.learning.raw,24);assert.equal(r.learning.rp,4);
  assert.equal(notes(s).bonus,false);assert.equal(live(s).bonus,false);
- assert.equal(s.progression.rp,14);const t=restore(s);
+ const discoveries=s.progression.experienceLog.filter(e=>e.source==='accord_discovery');
+ assert.equal(discoveries.reduce((sum,d)=>sum+d.rp,0),1);
+ assert.equal(s.progression.rp,14+1);const t=restore(s);
  weeks(t,4);assert.equal(live(t).bonus,true);weeks(t,4);
  assert.equal(notes(t).bonus,false);weeks(t,1);assert.equal(notes(t).bonus,true);
  const before=structuredClone(t);assert.throws(()=>P.deliver(t,'notes'));assert.deepEqual(t,before);

@@ -188,3 +188,8 @@ export function marketResearchReport(s){
  return {week:s.week,topNotes:rank(s.trend),topFamilies:rank(s.market.families)};
 }
 
+
+// Discoveries use the same monthly XP curve as all other learning actions.
+export function learnDiscovery(s,accord){
+ return reward(s,'accord_discovery',accord.xp,accord.rp,{accordId:accord.id});
+}

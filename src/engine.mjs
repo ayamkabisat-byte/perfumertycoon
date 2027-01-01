@@ -1,3 +1,4 @@
+import {initJournal,discover} from './journal.mjs';
 import {migrateClients,expireClients} from './clients.mjs';
 export {deadlines,migrateClients,clientWeeks} from './clients.mjs';
 import {calendar} from './calendar.mjs';
@@ -18,7 +19,7 @@ const assert=(ok,msg)=>{if(!ok) throw new Error(msg)};
 export function createGame(seed=12345){
   assert(Number.isInteger(seed),'Seed must be integer');
   const game={version:3,releaseMonth:0,rng:seed>>>0,week:0,level:1,cash:RULES.initialCash,materialCollection:Object.values(INGREDIENTS).filter(i=>i.unlockLevel===1).map(i=>i.id),trials:[],products:[],events:[],releases:0,trend:Object.fromEntries(Object.keys(INGREDIENTS).map(i=>[i,{popularity:50,momentum:0}]))};
-  initMarket(game);initProgression(game);initEconomy(game);jobBoard(game);return game;
+  initMarket(game);initProgression(game);initEconomy(game);jobBoard(game);initJournal(game);return game;
 }
 function random(s){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;return s.rng/4294967296;}
 export function syncReleaseMonth(s){
@@ -111,7 +112,8 @@ export function runTrial(s,formula){
   const profile=evaluate(formula,career(s).blending);
   const cost=consume(s,used,fees,"trial")/100;
   const t={id:'T'+(s.trials.length+1),season:seasonKey(s),month:s.releaseMonth,project:s.releases,formula:structuredClone(formula),profile,cost,cashCost,status:'candidate'};
-  s.trials.push(t);learnTrial(s,t);return t;
+  initJournal(s);s.trials.push(t);learnTrial(s,t);
+  discover(s,t.formula,'trial',t.id,profile);return t;
 }
 export function quoteProduction(formula,opts,s=null){
   // Retail fill is selected per launch, independently of the reusable bottle art.
@@ -236,7 +238,10 @@ export function previewJob(s,formula){
 }
 export function submitJob(s,formula){
  const entry=deliverJob(s,formula,previewJob(s,formula));
- if(entry.result==='paid')Object.assign(entry,settleFee(s,entry.fee,{jobId:entry.id}));
+ if(entry.result==='paid'){
+  Object.assign(entry,settleFee(s,entry.fee,{jobId:entry.id}));
+  if(entry.kind==='offer'||entry.kind==='contest')discover(s,entry.formula,entry.kind,entry.house);
+ }
  return entry;
 }
 // A client fee is income in full. Paying previously booked upkeep reduces

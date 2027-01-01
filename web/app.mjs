@@ -1,3 +1,5 @@
+import {initJournal,journalEntries,journalEntry,recall} from './src/journal.mjs';
+import {journalKey,journalPage,reveal,forecast} from './journal.mjs';
 import {decodeSave,encodeSave} from './save.mjs';
 import * as Private from './src/private.mjs';
 import {envelope,inbox,receipt,privateHint,deskView,requestSheet} from './private.mjs';
@@ -19,7 +21,7 @@ import {PACKAGING_ART} from './src/packaging-art.mjs';
 
 const line=linePlayer();
 const KEY='perfume-tycoon-v06';
-const tabs={letters:'Surat',private:'Private Bespoke',reply:'Balasan',buzz:'ScentBuzz',live:'Bespoke',jobs:'Karier',commission:'Kontrak',office:'Office',lab:'Laboratory',shop:'Material Shop',production:'Production',catalog:'Catalog',market:'Market',research:'R&D'};
+const tabs={journal:'Jurnal',letters:'Surat',private:'Private Bespoke',reply:'Balasan',buzz:'ScentBuzz',live:'Bespoke',jobs:'Karier',commission:'Kontrak',office:'Office',lab:'Laboratory',shop:'Material Shop',production:'Production',catalog:'Catalog',market:'Market',research:'R&D'};
 const componentNames={plastic:'Plastic',metal:'Metal',none:'Tanpa',paper:'Paper',basic:'Basic',fine:'Fine'};
 const categories={bottles:'Botol',caps:'Cap',labels:'Label',sprayers:'Sprayer',boxes:'Box'};
 const layers={top:'Top notes',heart:'Heart notes',base:'Base notes'};
@@ -35,7 +37,7 @@ try{
   if(!g?.economy||!g.progression||!Array.isArray(g.trials)||!Array.isArray(g.products)||
      !Array.isArray(g.economy.ledger)||!Array.isArray(g.progression.completed)||!Number.isFinite(g.cash)||
      !Number.isSafeInteger(g.week)||!Array.isArray(x.draft)||!Object.hasOwn(tabs,x.tab))throw Error('Invalid save');
-  E.materialCatalog(g);E.syncReleaseMonth(g);E.syncBusiness(g);
+  E.materialCatalog(g);E.syncReleaseMonth(g);E.syncBusiness(g);initJournal(g);
   data=x;
  }
 }catch{
@@ -56,6 +58,7 @@ const G=()=>data.game;
 E.migrateClients(G());
 E.jobBoard(G());
 if(data.tab==='commission'&&!G().jobs.active)data.tab='jobs';
+let journalFrom='office',journalFilter='all',journalFocus=null,discoveries=[];
 let buzzIndex=0,buzzFrom='office',letterPreview=null;
 if(data.tab==='live'&&!G().bespoke?.active)data.tab='buzz';
 if(data.tab==='live')activeLayer='heart';
@@ -98,7 +101,7 @@ function clockSettings(){
  return data.clock;
 }
 function editing(){
- return !!client()||['letters','reply','buzz'].includes(data.tab)||data.tab==='jobs'||(data.tab==='lab'||data.tab==='production')&&G().releases<E.career(G()).releases;
+ return !!client()||['journal','letters','reply','buzz'].includes(data.tab)||data.tab==='jobs'||(data.tab==='lab'||data.tab==='production')&&G().releases<E.career(G()).releases;
 }
 function isHeld(){
  return conflict||!storageOK&&!saveLock||line.active||!!roomPreview||!!labPanel||document.hidden||avatarOpen||releaseReveal||document.activeElement?.matches?.('input,select,textarea')||
@@ -232,7 +235,7 @@ function save(){
   lastSave=next;storageOK=true;
  }catch{storageOK=false;}finally{storageWarning();}
 }
-function setNotice(t,isError=false){notice=t;error=isError;}
+function setNotice(t,isError=false){discoveries=[];notice=t;error=isError;}
 function go(tab){
  letterPreview=null;
  if(client()&&tab!=='commission'){trayFamily='all';showLocked=false;trayPage=0;}
@@ -246,6 +249,7 @@ function mutate(fn,msg){
  try{
   const result=fn();
   setNotice(typeof msg==='function'?msg(result):msg);
+  discoveries=journalEntries(data.game).filter(x=>x.learning&&!journalEntry(before.game,x.id)?.learning).map(x=>x.id);
   render({resetScroll:before.tab!==data.tab});save();
  }catch(e){data=before;releaseReveal=null;setNotice(e.message,true);render();}
 }
@@ -406,7 +410,7 @@ function updateLook(action,button){
  Array.from(modal.querySelectorAll('button')).find(sameControl)?.focus({preventScroll:true});
 }
 function office(){const v=E.financeView(G()),p=E.progressionView(G()),c=E.career(G());
-return `<section class="studio"><div class="studio-header"><div><h2>${esc(p.lab.name)}</h2><p>${esc(data.brand)}</p></div>${pill('Level '+p.level)}</div>
+return `<section class="studio"><div class="studio-header"><div><h2>${esc(p.lab.name)}</h2><p>${esc(data.brand)}</p></div>${journalKey(G())}</div>
 ${studioScene(p.lab)}</section>
 ${crisis(G(),true)}
 ${timeline(G())}
@@ -454,10 +458,10 @@ function lab(){
  <p>${total?'Batang magnet di dasar gelas berputar untuk mengaduk racikan.':'Tambahkan bahan di rak untuk melihat cairan dan putaran mixer.'}</p>
  ${total&&data.motion!==false?btn('Ulangi animasi','mixer-replay','','gold-key block')+ '<small>Gratis · tanpa trial</small>':''}</div>`:''}
  <section ${focus||zoom?'hidden':''}>
- ${personal()?requestSheet(G(),personal()):live()?liveSheet(G()):client()?jobSheet(G()):`${practice?`<div class="practice-result" role="status">${labPanel==='notes'?tasting(room,mood):''}<strong>Hasil Test Blend · ${esc(practice.feedback.reaction)}</strong><p>Kualitas ${esc(practice.feedback.quality)} · Proyeksi ${esc(practice.feedback.projection)} · Ketahanan ${esc(practice.feedback.longevity)}</p><p>Simulasi gratis. ${esc(state.message)}</p>${state.code==='ready'?btn('Blend resmi · '+money(E.quoteTrial(desk().draft).cashCost)+' kredit','trial','','gold-key block'):''}</div>`:''}
+ ${personal()?requestSheet(G(),personal()):live()?liveSheet(G()):client()?jobSheet(G()):`${practice?`<div class="practice-result" role="status">${labPanel==='notes'?tasting(room,mood):''}<strong>Hasil Test Blend · ${esc(practice.feedback.reaction)}</strong><p>Kualitas ${esc(practice.feedback.quality)} · Proyeksi ${esc(practice.feedback.projection)} · Ketahanan ${esc(practice.feedback.longevity)}</p><p>Simulasi gratis. ${esc(state.message)}</p>${forecast(G(),desk().draft)}${state.code==='ready'?btn('Blend resmi · '+money(E.quoteTrial(desk().draft).cashCost)+' kredit','trial','','gold-key block'):''}</div>`:''}
  
 <details class="card drawer" id="trial-results" data-keep="trials" open><summary>Trial proyek ini (${ts.length})</summary>${ts.length?ts.map(t=>{const f=E.trialFeedback(G(),t);return `<div class="line"><div class="between"><strong>${t.id} · ${esc(f.reaction)}</strong>${pill(t.status)}</div><p>Quality: ${f.quality} · Projection: ${f.projection} · Longevity: ${f.longevity}</p>${f.accords?`<p>Accords: ${esc(f.accords.join(', '))||'—'} · Harmony: ${f.harmony}</p>`:''}${f.technicalQuality!==undefined?`<p>Quality ${f.technicalQuality} · Originality ${f.originality} · Harshness ${f.harshness}</p>`:''}<p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p><p>Biaya total: ${money(t.cost)} kredit.</p>${btn('Pilih untuk produksi','choose',`data-id="${t.id}"`,'secondary block')}</div>`;}).join(''):'<p>Belum ada trial pada proyek ini.</p>'}</details>
-<details class="card drawer" data-keep="book"><summary>Formula Book</summary>${labPanel!=='notes'?'':G().trials.filter(t=>t.status!=='candidate').slice().reverse().map(t=>`<details><summary>${t.id} · ${esc(t.status)} · Musim ${t.season+1}</summary><p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p>${btn('Salin ke draft','copy',`data-id="${t.id}"`,'secondary small')}</details>`).join('')||'<p>Formula lama akan muncul setelah rilis atau pergantian musim.</p>'}</details>`}</section></div></dialog>`;}
+${journalKey(G())}<details class="card drawer" data-keep="book"><summary>Formula Book</summary>${labPanel!=='notes'?'':G().trials.filter(t=>t.status!=='candidate').slice().reverse().map(t=>`<details><summary>${t.id} · ${esc(t.status)} · Musim ${t.season+1}</summary><p>${t.formula.map(x=>esc(name(x.id))+' '+num(x.ul/1000)+' ml').join(' · ')}</p>${btn('Salin ke draft','copy',`data-id="${t.id}"`,'secondary small')}</details>`).join('')||'<p>Formula lama akan muncul setelah rilis atau pergantian musim.</p>'}</details>`}</section></div></dialog>`;}
 function shop(){
  const materials=E.materialCatalog(G()),owned=materials.filter(m=>m.owned),buyable=materials.filter(m=>!m.owned&&m.eligible),locked=materials.filter(m=>!m.owned&&!m.eligible);
  const researchFor=new Map(E.researchCatalog(G()).flatMap(r=>r.materials.map(id=>[id,r.name])));
@@ -622,7 +626,7 @@ function labTour(current,next){
 }
 function research(){const p=E.progressionView(G()),v=E.facilityView(G()),next=LABS[p.lab.tier],blocks={first_release:'Rilis parfum pertama',career_level:'Level karier',lab_tier:'Fasilitas',prerequisite:'Riset prasyarat',research_points:'Research Points',cash:'Kas',research_slot:'Slot riset'};return head('Research & Development','Buka material, wawasan aroma dan kemampuan bisnis.')+`<section class="card"><div class="between"><h3>${esc(p.lab.name)}</h3>${pill('Tier '+p.lab.tier)}</div>${labTour(p.lab,next)}${btn('Lihat semua ruangan','room-preview','aria-haspopup="dialog"','room-browse')}<div class="metrics">${metric('XP',num(p.xp+E.learningMonth(G()).carry/50))}${metric('RP',p.rp)}${metric('Trial per produk',p.capabilities.trials)}${metric('Biaya mingguan',money(v.weeklyUpkeep)+' kredit')}</div>${next?`<p>Level ${next.level} · ${money(next.cost)} kredit · ${next.trials} trial per produk</p>${btn('Upgrade fasilitas','upgrade','','block',p.level<next.level||G().cash<next.cost||G().economy.arrears>0)}`:''}${p.lab.tier>1?btn('Downgrade fasilitas','downgrade','','ghost',!!p.research.active):''}${learningPanel(G())}<details><summary>Skill dari pengalaman</summary>${Object.entries(p.skills).map(([id,n])=>`<div class="between"><span>${esc(pretty(id))}</span><b>${num(n)}</b></div>`).join('')}</details></section>
 <section class="card"><div class="between"><h3>Research Tree</h3>${pill(p.research.completed.length+'/'+E.researchCatalog(G()).length)}</div>${E.researchCatalog(G()).map(r=>`<div class="line menu-item"><div class="between"><strong>${esc(r.name)}</strong>${pill(({completed:'Selesai',in_progress:'Berjalan',locked:'Terkunci',available:'Tersedia'})[r.status],r.status==='locked'?'lock':'')}</div><p>${r.rp} RP · ${money(r.cost)} kredit · ${r.weeks} minggu</p>${r.materials.length?`<p>Tersedia untuk dibeli di Inventory · ${r.materials.map(id=>esc(name(id))).join(', ')}</p>`:r.effect?`<p>${r.id==='production_management'?'Kuota permanen 2 rilis per bulan. Berlaku segera setelah riset selesai.':esc(pretty(r.effect))}</p>`:''}${r.status==='in_progress'?`<p>Selesai dalam ${p.research.active.finishWeek-G().week} minggu.</p>`:r.status==='locked'?`<p>Butuh: ${r.blockers.map(b=>b==='career_level'?'Level '+r.level:b==='lab_tier'?LABS[r.lab-1].name:blocks[b]??b).join(', ')}${r.blockers.includes('prerequisite')?' · '+r.requires.filter(id=>!p.research.completed.includes(id)).map(pretty).join(', '):''}</p>`:r.status==='available'?btn('Mulai riset','research',`data-id="${r.id}"`,'secondary block'):''}</div>`).join('')}</section>`;}
-const pages={letters:()=>inbox(G(),letterPreview),private:lab,reply:()=>receipt(reply()),buzz:()=>feed(data,buzzIndex,{esc,bottle,avatarSprite,materialIcon}),live:lab,commission:lab,jobs:()=>careerPage(G(),avatarSprite(),esc(data.avatar.name),esc),office,lab,shop,production,catalog,market,research};
+const pages={journal:()=>journalPage(G(),journalFilter,journalFocus,esc),letters:()=>inbox(G(),letterPreview),private:lab,reply:()=>receipt(reply()),buzz:()=>feed(data,buzzIndex,{esc,bottle,avatarSprite,materialIcon}),live:lab,commission:lab,jobs:()=>careerPage(G(),avatarSprite(),esc(data.avatar.name),esc),office,lab,shop,production,catalog,market,research};
 function render({resetScroll=false,anchor=null}={}){
  const sheetScroll=app.querySelector('.sheet-body')?.scrollTop??0,batchScroll=app.querySelector('.batch-page')?.scrollTop??0;
  const oldMain=app.querySelector('.main'),oldTop=oldMain?.scrollTop??0;
@@ -632,10 +636,10 @@ function render({resetScroll=false,anchor=null}={}){
  const openByKey=new Map(Array.from(oldDetails).filter(d=>d.dataset.keep).map(d=>[d.dataset.keep,d.open]));
  const previousInputs=Array.from(oldMain?.querySelectorAll?.('input[id]:not([data-field]),select[id]:not([data-field]):not([data-component]):not([data-tray-filter])')??[]).map(el=>[el.id,el.value]);
  const s=G(),cal=E.calendar(s),p=E.progressionView(s);
- app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.21.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
- <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['office','jobs','commission','buzz','live','private','letters','reply'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}${id==='market'&&data.tab!=='buzz'&&unread(data)?'<i class="buzz-dot"></i>':''}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
+ app.innerHTML=`<div class="shell" data-page="${client()?'lab':data.tab}"><header class="top"><div class="brandline"><div><h1>Perfume Tycoon</h1><small>${esc(data.brand)} · v0.22.0</small></div><div class="cash"><span>KREDIT</span><b data-testid="cash">${money(s.cash)}</b></div></div><div class="topstats"><div><span>Kalender</span><b data-testid="calendar">Y${cal.year} · ${cal.season}</b></div><div><span>Level</span><b>${s.level}</b></div><div><span>Riset</span><b>${p.rp} RP</b></div></div></header>
+ <nav class="nav" aria-label="Menu permainan">${Object.entries(tabs).filter(([id])=>!['journal','office','jobs','commission','buzz','live','private','letters','reply'].includes(id)).map(([id,label])=>`<button type="button" data-action="nav" data-tab="${id}" class="nav-game ${data.tab===id?'active':''}" ${data.tab===id?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${menuIcon(id)}${id==='market'&&data.tab!=='buzz'&&unread(data)?'<i class="buzz-dot"></i>':''}</span><span>${({lab:'Racik',shop:'Bahan',production:'Produksi',catalog:'Katalog',market:'Pasar'})[id]??label}</span></button>`).join('')}</nav>
  <main class="main ${data.tab==='office'?'studio-main':'panel-main'}"><div id="storage-warning" role="alert" class="status warning" ${storageOK?'hidden':''}>${storageOK?'':esc(saveLock||'Autosave gagal. Jangan tutup tab ini.')}</div>${pages[data.tab]()}</main>
- ${notice?`<div role="status" class="toast ${error?'error':''}">${esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
+ ${notice||discoveries.length?`<div role="status" class="toast ${error?'error':''}">${discoveries.length?reveal(s,discoveries):esc(notice)} ${btn('×','dismiss','aria-label="Tutup pesan"','toast-close')}</div>`:''}
  ${clockBar(cal)}${avatarModal()}${releaseModal()}</div>`;
  mountMotion(cal,data.motion!==false,!!(labPanel||avatarOpen||releaseReveal));
  if(!storageOK)storageWarning();
@@ -710,10 +714,31 @@ app.addEventListener('touchend',e=>{
 },{passive:false});
 app.addEventListener('touchcancel',()=>{swipeStart=null;});
 app.addEventListener('change',e=>{const el=e.target;if(el.matches('[data-tray-filter]')){trayFamily=el.value;trayPage=0;render();return;}if(el.matches('select[data-field],select[data-component]')){updateField(el);save();render();}});
-app.addEventListener('input',e=>{const el=e.target;if(el.matches('input[data-field]')){updateField(el);save();refreshQuote();}});
+app.addEventListener('input',e=>{const el=e.target;
+ if(data.tab==='journal'&&el.dataset.journalNote){
+  const entry=journalEntry(G(),el.dataset.journalNote);
+  if(entry&&currentSave()){entry.note=el.value.slice(0,120);save();}
+  return;
+ }
+ if(el.matches('input[data-field]')){updateField(el);save();refreshQuote();}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const {action,id,layer,tab}=b.dataset;
 if(conflict&&!['sheet-close','avatar-close','release-close','dismiss','nav'].includes(action)){storageWarning();return;}
 switch(action){
+case 'journal-open':
+ journalFrom=data.tab;journalFocus=id??null;journalFilter='all';setNotice('');go('journal');break;
+case 'journal-back':setNotice('');go(journalFrom==='reply'&&!reply()?'letters':journalFrom);break;
+case 'journal-filter':journalFilter=id;journalFocus=null;render({resetScroll:true});break;
+case 'journal-copy':{
+ if(data.tab!=='journal')break;
+ const row=journalEntry(G(),id);
+ if(!row)break;
+ if(data.draft.length&&draftSignature(data.draft)!==draftSignature(row.formula)&&!confirm('Ganti draft brand dengan racikan jurnal? Trial dan pesanan klien tetap tersimpan.'))break;
+ mutate(()=>{
+  data.draft=recall(G(),id);data.tab='lab';labPanel='';practiceResult=null;overrideTab=null;lastTick=null;
+  activeLayer='top';trayFamily='all';trayPage=0;showLocked=false;
+ },'Formula disalin. Trial dan kredit tetap utuh.');
+ break;
+}
 case 'close-letter':letterPreview=null;render({resetScroll:true});break;
 case 'read-letter':case 'accept-letter':if(data.tab==='letters')mutate(()=>{
  const o=Private.letters(G()).find(x=>x.id===id);
@@ -805,7 +830,7 @@ case 'reset':if(currentSave()&&confirm('Hapus save lokal dan mulai permainan bar
 case 'adjust':mutate(()=>{if(Number(b.dataset.delta)!==-500)throw Error('Tambahkan bahan dari tray.');changeDraft(id,layer,-500);},'');break;
 case 'remove':mutate(()=>{desk().draft=desk().draft.filter(x=>x.id!==id||x.layer!==layer);},'');break;
 case 'clear-draft':mutate(()=>{desk().draft=[];},'Draft dikosongkan.');break;
-case 'example':if(!desk().draft.length||confirm('Ganti draft dengan formula contoh?'))mutate(()=>{labPanel='';desk().draft=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:5000},{id:'cedarwood_accord',layer:'base',ul:10000}];},'');break;
+case 'example':if(!desk().draft.length||confirm('Ganti draft dengan formula contoh?'))mutate(()=>{labPanel='';desk().draft=[{id:'lemon',layer:'top',ul:5000},{id:'lavender',layer:'heart',ul:10000},{id:'cedarwood_accord',layer:'base',ul:5000}];},'');break;
 case 'practice':{try{if(!canPractice())throw Error('Isi formula 20 ml dengan bahan yang sudah terbuka.');const profile=E.evaluate(desk().draft,E.career(G()).blending);const feedback=E.trialFeedback(G(),{id:'practice',profile});
  labPanel='notes';practiceResult={signature:draftSignature(),week:G().week,feedback,mood:impression(feedback,profile)};setNotice('');render();
  playTest();}catch(err){setNotice(err.message,true);render();}break;}
